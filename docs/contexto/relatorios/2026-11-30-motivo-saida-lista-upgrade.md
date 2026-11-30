@@ -25,7 +25,10 @@ A Jessica colou as cinco pendências do relatório de 23/11 (`2026-11-23-manual-
 - Testes `motivos-saida` (4), `mila-upgrade` (9), `mila-agenda` (5) e `relatorio-retencao` (33): todos passaram.
 - Bateria inteira: 940 passaram e 5 falharam. São as mesmas falhas antigas, por falta de `DATABASE_URL` neste computador.
 - Checagem de tipos: backend sem erro novo (os 3 erros de `clientes.ts` em `$queryRawUnsafe` já existiam); frontend sem erro em `clientes/[id]` e `api-client`.
-- **Não verificado até a escrita deste arquivo:** a aplicação das colunas e o deploy (ver o `ESTADO.md`); a nova oferta de upgrade com as regras novas.
+- **Banco:** a primeira rodada do deploy fez backup (511M, conferido) e parou mostrando só o `ALTER TABLE Cliente ADD COLUMN` das 4 colunas. O comando foi aplicado à mão e a diferença que restou é a antiga `DROP TABLE UsuarioPerfil`, ignorada pelo script.
+- **Deploy `ba168d9f`:** novo backup de 511M, "banco sem alterações", build ok, pm2 reiniciado, backend respondendo 401. O 502 apareceu só durante o reinício.
+- **Nova oferta de upgrade (30/11, gerada em produção, esperando aprovação):** 30 farmácias; uma loja Michelli (Walker...), uma Guida Praia; Santo Antônio F02 fora. O e-mail cita só Dashboard, fluxo de caixa e atenção farmacêutica e diz "13 anos de parceria" (o menor tempo de casa é 160 meses). Ponto para a Jessica olhar: o texto diz que a atenção farmacêutica "ajuda a organizar prescrições", e o material só diz "características do cliente".
+- **Não verificado:** uma desativação feita pela tela nova (nenhuma ainda).
 
 ## Decisões e porquês
 - **Categorias iguais às de `categoriaSaida`.** O Relatório de Retenção e a Mila passam a falar a mesma língua, e os registros antigos continuam valendo, classificados pelo texto, sem reescrever dados.
