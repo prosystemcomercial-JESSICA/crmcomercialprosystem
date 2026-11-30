@@ -11,7 +11,7 @@ import { QuadroDemandas, SinoAvisos, PainelAvisos, PainelGestaoImplantacao, Conf
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import SidebarMenu from '@/components/dashboard/SidebarMenu';
-import { Menu as IconeMenu, Moon, Sun } from 'lucide-react';
+import { Menu as IconeMenu, Moon, Sun, LogOut } from 'lucide-react';
 import { useTheme } from '@/lib/theme-context';
 import {
   Wrench, Rocket, Headphones, CalendarCheck, Clock,
@@ -356,7 +356,7 @@ function CategoriaIcon({ categoria, size = 14 }: { categoria: string; size?: num
 type Tab = 'agenda' | 'inicio' | 'quadro' | 'servicos' | 'avisos' | 'painel' | 'config' | 'meudia' | 'implantacoes' | 'onboarding' | 'atendimento' | 'suporte' | 'demandas' | 'kb' | 'csat';
 
 export default function PortalTecnicoPage() {
-  const { isAuthenticated, loading, user } = useAuth();
+  const { isAuthenticated, loading, user, logout } = useAuth();
   const { mode, toggleMode } = useTheme();
   // Sem sessão (navegador sem login ou sessão vencida): vai para o login, como as outras telas. Antes o portal
   // mostrava o menu e ficava em "Carregando…" para sempre (15/10/2026).
@@ -920,6 +920,12 @@ export default function PortalTecnicoPage() {
         <button className="pt-sem-celular" onClick={toggleMode} title={mode === 'claro' ? 'Modo escuro' : 'Modo claro'} aria-label={mode === 'claro' ? 'Ativar modo escuro' : 'Ativar modo claro'}
           style={{ width: 30, height: 30, borderRadius: 6, border: '1px solid var(--t-card-border)', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--t-text-muted)' }}>
           {mode === 'claro' ? <Moon size={14} /> : <Sun size={14} />}
+        </button>
+        {/* Sair: sem ele, quem entrava com usuário Técnico ficava preso no portal, porque a tela de login manda
+            esse perfil direto para cá (30/11/2026). Aparece também no celular. */}
+        <button onClick={async () => { try { await logout(); } finally { window.location.href = '/'; } }} title="Sair (trocar de usuário)" aria-label="Sair"
+          style={{ height: 30, padding: '0 10px', borderRadius: 6, border: '1px solid var(--t-card-border)', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--t-text-muted)' }}>
+          <LogOut size={14} /><span className="pt-topo-extra">Sair</span>
         </button>
         <button className="pt-sem-celular" onClick={() => window.close()} title="Fechar portal" aria-label="Fechar portal"
           style={{ width: 30, height: 30, borderRadius: 6, border: '1px solid var(--t-card-border)', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--t-text-muted)' }}>
