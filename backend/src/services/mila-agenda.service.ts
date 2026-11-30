@@ -17,7 +17,7 @@ export async function lerDadosAgenda(prisma: PrismaClient, agora = new Date()): 
     }),
     prisma.cliente.findMany({ where: { situacao: 'ATIVA', risco_atencao: true }, select: { id: true, nome: true, nome_fantasia: true, cnpj: true, segmento: true } }),
     prisma.casoChurn.findMany({ where: { status: { in: ['NOVO', 'DIAGNOSTICADO', 'PLANEJADO', 'EXECUTANDO'] } }, select: { status: true, motivo_principal: true, updated_at: true, cliente: { select: { nome: true, nome_fantasia: true } } } }),
-    prisma.cliente.findMany({ where: { situacao: 'INATIVA', inativado_em: { gte: tresMeses } }, select: { nome: true, nome_fantasia: true, cnpj: true, motivo_inativacao: true, inativado_em: true } }),
+    prisma.cliente.findMany({ where: { situacao: 'INATIVA', inativado_em: { gte: tresMeses } }, select: { nome: true, nome_fantasia: true, cnpj: true, motivo_inativacao: true, motivo_categoria: true, inativado_em: true } }),
     prisma.cliente.findMany({ where: { situacao: 'ATIVA', cnpj: { not: null } }, select: { id: true, nome: true, nome_fantasia: true, cnpj: true, segmento: true } }),
   ]);
   const nome = (c: { nome: string; nome_fantasia?: string | null }) => c.nome_fantasia || c.nome;
@@ -25,7 +25,7 @@ export async function lerDadosAgenda(prisma: PrismaClient, agora = new Date()): 
     implantacoes,
     emAtencao: emAtencao.map(c => ({ ...c, nome: nome(c) })),
     casos: casos.map(c => ({ cliente: nome(c.cliente), status: c.status, motivo: c.motivo_principal, updated_at: c.updated_at })),
-    inativos: inativos.map(c => ({ nome: nome(c), cnpj: c.cnpj, motivo: c.motivo_inativacao, inativado_em: c.inativado_em })),
+    inativos: inativos.map(c => ({ nome: nome(c), cnpj: c.cnpj, motivo: c.motivo_inativacao, categoria: c.motivo_categoria, inativado_em: c.inativado_em })),
     ativos: ativos.map(c => ({ ...c, nome: nome(c) })),
   };
 }

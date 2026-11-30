@@ -3,6 +3,7 @@
 import { PrismaClient } from '@prisma/client';
 import { STATUS_PERDA } from '@/lib/caso-churn-status';
 import { categoriaSaida, faixaTempoDeCasa, FAIXAS_TEMPO, ltvDoCliente, montarRankingSaida, montarSaidasPorAno, segmentoDoCliente, type Saida } from '@/lib/relatorio-retencao';
+import { categoriaDoCliente } from '@/lib/motivos-saida';
 
 const PERDA = STATUS_PERDA;
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -12,7 +13,7 @@ export async function montarRelatorioRetencao(prisma: PrismaClient, agora = new 
     prisma.cliente.findMany({
       select: {
         id: true, codigo: true, nome: true, razao_social: true, nome_fantasia: true, segmento: true, cidade: true, estado: true, plano: true,
-        situacao: true, data_entrada: true, inativado_em: true, mensalidade_base: true, valor_instalacao: true, mrr_perdido: true, motivo_inativacao: true,
+        situacao: true, data_entrada: true, inativado_em: true, mensalidade_base: true, valor_instalacao: true, mrr_perdido: true, motivo_inativacao: true, motivo_categoria: true,
       },
     }),
     prisma.vendaAdicional.findMany({ where: { status: { in: ['CONFIRMADA', 'PAGA'] } }, select: { cliente_id: true, valor_venda: true, acrescimo_mensal: true, data_venda: true, created_at: true } }),
@@ -29,7 +30,7 @@ export async function montarRelatorioRetencao(prisma: PrismaClient, agora = new 
     else if (c.status === 'RECUPERADO') saidas.push({ origem: 'CASO', texto: c.motivo_principal, resultado: 'RECUPERADO', mrr: 0 });
   }
   // Base histórica: cliente inativo sem caso de churn perdido (para não contar duas vezes).
-  for (const c of clientes) if (c.situacao === 'INATIVA' && !comCasoPerdido.has(c.id)) saidas.push({ origem: 'BASE', texto: c.motivo_inativacao, resultado: 'PERDIDO', mrr: mrrDe(c) });
+  for (const c of clientes) if (c.situacao === 'INATIVA' && !comCasoPerdido.has(c.id)) saidas.push({ origem: 'BASE', texto: c.motivo_inativacao, categoria: c.motivo_categoria, resultado: 'PERDIDO', mrr: mrrDe(c) });
   const ranking = {
     todos: montarRankingSaida(saidas),
     casos: montarRankingSaida(saidas.filter(s => s.origem === 'CASO')),
@@ -49,7 +50,7 @@ export async function montarRelatorioRetencao(prisma: PrismaClient, agora = new 
       id: c.id, codigo: c.codigo, nome: (c.nome_fantasia || c.razao_social || c.nome || '').trim(), razao_social: c.razao_social,
       segmento: segmentoDoCliente(c.segmento, c.nome_fantasia, c.razao_social, c.nome), cidade: [c.cidade, c.estado].filter(Boolean).join('/') || null, plano: c.plano, situacao: c.situacao,
       data_entrada: c.data_entrada, inativado_em: c.inativado_em, mensalidade: Number(c.mensalidade_base || 0), ...l,
-      motivo_saida: c.situacao === 'INATIVA' ? categoriaSaida(c.motivo_inativacao) : null,
+      motivo_saida: c.situacao === 'INATIVA' ? categoriaDoCliente(c) : null,
       motivo_texto: c.situacao === 'INATIVA' ? (c.motivo_inativacao || null) : null,
     };
   }).sort((a, b) => b.ltv - a.ltv);

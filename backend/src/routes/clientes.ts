@@ -6,6 +6,7 @@ import { randomUUID } from 'crypto';
 import { requireGestor } from '@/lib/scope';
 import { consultarCnpj, cnpjValido } from '@/lib/cnpj';
 import { registrarAuditoriaAcao } from '@/lib/auditoria';
+import { MOTIVOS_SAIDA, RECUPERAVEL } from '@/lib/motivos-saida';
 
 const FERRAMENTAS_LISTA = [
   'API Domínios','Backup Mega - Externo - Terminal','CoteFácil','D-Pharma',
@@ -778,6 +779,12 @@ export async function clientesRoutes(fastify: FastifyInstance, options: { prisma
     const body = z.object({
       motivo: z.string().min(3),
       mrr_perdido: z.coerce.number().optional(),
+      // Lista fechada e as 3 perguntas do manual da Mila (30/11/2026). Opcionais aqui para não quebrar chamadas antigas;
+      // a tela exige a categoria.
+      motivo_categoria: z.enum(MOTIVOS_SAIDA).optional(),
+      motivo_confirmado: z.boolean().nullable().optional(),
+      motivo_recuperavel: z.enum(RECUPERAVEL).nullable().optional(),
+      contato_futuro: z.boolean().nullable().optional(),
     }).safeParse(request.body);
     if (!body.success) return reply.status(400).send({ status: 'error', message: 'Informe o motivo detalhado da desativação.' });
 
@@ -790,6 +797,10 @@ export async function clientesRoutes(fastify: FastifyInstance, options: { prisma
       data: {
         situacao: 'INATIVA',
         motivo_inativacao: body.data.motivo,
+        motivo_categoria: body.data.motivo_categoria ?? null,
+        motivo_confirmado: body.data.motivo_confirmado ?? null,
+        motivo_recuperavel: body.data.motivo_recuperavel ?? null,
+        contato_futuro: body.data.contato_futuro ?? null,
         inativado_em: new Date(),
         mrr_perdido: mrrPerdido,
         risco_atencao: false,
@@ -821,7 +832,7 @@ export async function clientesRoutes(fastify: FastifyInstance, options: { prisma
     if (!requireGestor(request, reply)) return;
     const { id } = request.params as { id: string };
     const cliente = await prisma.cliente.update({
-      where: { id }, data: { situacao: 'ATIVA', motivo_inativacao: null, inativado_em: null, mrr_perdido: null },
+      where: { id }, data: { situacao: 'ATIVA', motivo_inativacao: null, motivo_categoria: null, motivo_confirmado: null, motivo_recuperavel: null, contato_futuro: null, inativado_em: null, mrr_perdido: null },
     }).catch(() => null);
     if (!cliente) return reply.status(404).send({ status: 'error', message: 'Cliente não encontrado' });
     await registrarEvento(id, 'REATIVACAO', 'Cliente reativado', { user: (request as any).user });

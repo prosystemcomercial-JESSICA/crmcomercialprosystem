@@ -1870,3 +1870,14 @@ Cada linha diz quem, quando e o que fazer, com a mensagem sugerida e a seção d
 **Oferta de upgrade.** Agora a lista sai sem quem tem caso de churn aberto e sem quem é do mesmo grupo de quem saiu nos últimos 90 dias. Cada oferta tem um segmento só (farmácia, padaria ou varejo), com uma loja por grupo, e a coluna "Não conhece (pela pesquisa)" mostra "sem pesquisa" quando o cliente nunca respondeu. A oferta de 11/11 que está esperando você foi montada pela regra antiga: o melhor é descartar, para a Mila montar uma nova.
 
 **Para mudar uma regra** (um prazo, uma mensagem, um critério), peça a mudança no manual. O que você aprovar da Mila serve de sugestão para a próxima versão do manual.
+
+## Desativar cliente: motivo em lista e 3 perguntas (desde 30/11/2026)
+
+Em **Clientes › ficha do cliente › Desativar cliente**, agora você escolhe o **motivo principal** numa lista (as mesmas categorias do Relatório de Retenção) e escreve o **detalhe nas palavras do cliente**. Os dois são obrigatórios. Depois, três perguntas:
+- **O cliente confirmou o motivo?** "Sim, ele disse" ou "Não (suposição)".
+- **Dava para recuperar?** Recuperável, Estrutural (fechou, vendeu, a rede decidiu) ou Não confirmado.
+- **Autoriza contato no futuro?** Quem disse "não" ou não foi perguntado fica fora de qualquer tentativa de recuperação.
+
+Pergunte o motivo uma vez. Se o cliente não quiser dizer, escolha "Não informou o motivo" e escreva "cliente não quis informar". Os clientes antigos continuam com o texto que já tinham.
+
+**Oferta de upgrade da Mila:** agora sai uma loja por dono, também pelo nome (as quatro lojas Michelli contam como uma), e o e-mail só cita recursos do Plus que estão no material oficial. A oferta de 25/11 foi arquivada por isso; a Mila monta outra.

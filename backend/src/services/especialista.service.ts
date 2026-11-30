@@ -683,17 +683,19 @@ export async function retratoDaBase(prisma: PrismaClient): Promise<string> {
     const umAno = new Date(Date.now() - 365 * 864e5);
     const [ativos, inativos] = await Promise.all([
       prisma.cliente.count({ where: { situacao: 'ATIVA' } }),
-      prisma.cliente.findMany({ where: { situacao: 'INATIVA' }, select: { motivo_inativacao: true, inativado_em: true, mrr_perdido: true } }),
+      prisma.cliente.findMany({ where: { situacao: 'INATIVA' }, select: { motivo_inativacao: true, motivo_categoria: true, motivo_confirmado: true, inativado_em: true, mrr_perdido: true } }),
     ]);
-    const motivos = new Map<string, number>();
-    for (const c of inativos) {
-      const m = (c.motivo_inativacao || '').trim().replace(/\s+/g, ' ').slice(0, 80) || 'sem motivo registrado';
-      motivos.set(m, (motivos.get(m) || 0) + 1);
-    }
+    // 30/11/2026: agrupa pela categoria da lista fechada (ou deduzida do texto nos registros antigos), a mesma do Relatório de Retenção.
+    const { categoriaDoCliente } = await import('@/lib/motivos-saida');
+    const contar = (cs: typeof inativos) => {
+      const m = new Map<string, number>();
+      for (const c of cs) m.set(categoriaDoCliente(c), (m.get(categoriaDoCliente(c)) || 0) + 1);
+      return [...m.entries()].sort((x, y) => y[1] - x[1]).slice(0, 12).map(([k, n]) => `- ${k}: ${n}`).join('\n');
+    };
     const ultimoAno = inativos.filter(c => c.inativado_em && c.inativado_em >= umAno);
     const mrr = ultimoAno.reduce((t, c) => t + (c.mrr_perdido || 0), 0);
-    const lista = [...motivos.entries()].sort((x, y) => y[1] - x[1]).slice(0, 10).map(([m, n]) => `- ${m}: ${n}`).join('\n');
-    return `\n### Base real da Prosystem (dados do CRM)\nClientes ativos: ${ativos}. Inativos no total: ${inativos.length}. Saíram nos últimos 12 meses: ${ultimoAno.length}${mrr ? ` (MRR perdido R$ ${Math.round(mrr).toLocaleString('pt-BR')})` : ''}.\nMotivos de saída registrados (mais comuns):\n${lista}`;
+    const pelaLista = ultimoAno.filter(c => c.motivo_categoria).length, confirmados = ultimoAno.filter(c => c.motivo_confirmado).length;
+    return `\n### Base real da Prosystem (dados do CRM)\nClientes ativos: ${ativos}. Inativos no total: ${inativos.length}. Saíram nos últimos 12 meses: ${ultimoAno.length}${mrr ? ` (MRR perdido R$ ${Math.round(mrr).toLocaleString('pt-BR')})` : ''}.\nMotivos de saída de toda a base, por categoria (registros antigos classificados pelo texto):\n${contar(inativos)}\nÚltimos 12 meses, por categoria:\n${contar(ultimoAno)}\nDos últimos 12 meses, ${pelaLista} saída(s) registradas pela lista fechada e ${confirmados} com o motivo confirmado pelo cliente.`;
   } catch { return ''; }
 }
 

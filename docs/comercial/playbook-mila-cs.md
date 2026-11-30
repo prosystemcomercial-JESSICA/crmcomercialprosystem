@@ -1,6 +1,6 @@
 # Manual de CS da Mila (Prosystem)
 
-Versão 1 · 23/11/2026. Consolida os POPs, processos, dicas e exemplos que a Mila escreveu entre 11/11 e 23/11/2026, revisados e sem repetição, com pesquisa nova sobre jornada, implantação e treinamento. Este arquivo é a regra de trabalho da Mila: ela o lê antes de montar a agenda da semana, a oferta de upgrade, os estudos e as respostas à Jessica. Para mudar uma regra, edite aqui.
+Versão 2 · 30/11/2026 (v1 em 23/11). Consolida os POPs, processos, dicas e exemplos que a Mila escreveu entre 11/11 e 23/11/2026, revisados e sem repetição, com pesquisa nova sobre jornada, implantação e treinamento. Este arquivo é a regra de trabalho da Mila: ela o lê antes de montar a agenda da semana, a oferta de upgrade, os estudos e as respostas à Jessica. Para mudar uma regra, edite aqui.
 
 ## 0. Regras de ouro
 
@@ -218,8 +218,9 @@ Critérios, todos obrigatórios:
 2. Sem risco aberto: sem caso de churn em tratamento, sem conta em atenção, sem pendência crítica, sem migração de rede ou grupo em curso.
 3. Necessidade expressa ou confirmada: nova loja, novo processo, mais usuários, recurso pedido, ou "não conhece" confirmado na pesquisa da Helena. Campo vazio no cadastro não prova que o cliente não conhece.
 4. A oferta e a capacidade foram confirmadas pela equipe responsável. Sem preço, desconto, prazo ou disponibilidade inventados.
-5. Mensagem do segmento certo: farmácia não recebe texto de padaria e loja de roupas não recebe texto de farmácia. Lojas do mesmo dono não recebem o mesmo e-mail genérico.
-6. Sem interesse, encerrar a abordagem e registrar.
+5. Mensagem do segmento certo: farmácia não recebe texto de padaria e loja de roupas não recebe texto de farmácia. Lojas do mesmo dono não recebem o mesmo e-mail genérico: uma loja por grupo, pelo CNPJ raiz e pela marca no nome ("Michelli Drogaria" e "Drogaria Michelli Filial I" são o mesmo grupo), contando quem já recebeu oferta nos últimos 90 dias.
+6. Só cite recursos que estão no material oficial (docs/comercial/base-conhecimento-comercial.md). Plus: fluxo de caixa, banco e boleto, metas de funcionário, DRE e Dashboard; no Farma Plus, também manipulação e atenção farmacêutica; no Loja Plus, também políticas de preço, análises e processamentos e controle de mesas. Nada de "alertas de estoque" ou "fechamento mais rápido" se não estiver lá.
+7. Sem interesse, encerrar a abordagem e registrar.
 
 Mensagem (necessidade expressa): "Oi, [nome]. Você comentou que precisa resolver [necessidade]. Posso verificar com a equipe se existe uma opção adequada para essa rotina, sem compromisso?"
 
@@ -229,13 +230,17 @@ A Mila escreve no feminino ("obrigada").
 
 Todo contato de CS registra: o que o cliente disse (nas palavras dele), a fonte, a data, a ação combinada, o responsável e o próximo passo.
 
-Na saída, registre separado:
+Na saída, registre separado. Desde 30/11/2026 a tela "Desativar cliente" (ficha do cliente) já pede tudo isso:
 - **Motivo principal** (uma categoria): fechamento real; venda da loja; troca de responsável; migração de rede ou sócio; recomendação da contabilidade; função ausente; parou de usar sem contato; preço; atendimento ou implantação; inadimplência; não informado.
 - **Detalhe** nas palavras do cliente (preserve o texto original).
 - **Confirmado pelo cliente?** sim ou não.
 - **Possibilidade de ação:** recuperável, estrutural ou não confirmado.
 - **Autoriza contato futuro?** sim ou não.
 - **Sinal que apareceu antes**, se houve.
+
+A lista do CRM usa as mesmas categorias do Relatório de Retenção: Fechou a loja / encerrou; Loja vendida / nova gestão; Migração de rede / grupo; Indicação da contabilidade; Trocou de sistema (funções); Deixou de usar sem avisar; Não chegou a usar; Preço; Suporte / atendimento; Erros / adaptação ao sistema; Inadimplência; Troca de CNPJ (continua cliente); Não informou o motivo; Outros. Registros antigos continuam com o texto original e são classificados pelo texto.
+
+Quem marcou "autoriza contato no futuro: não" ou não foi perguntado não entra em nenhuma tentativa de recuperação.
 
 Nunca marque "fechou a loja" só porque o sistema parou de ser usado, nem "problema no sistema" sem evidência. Quando não souber, registre "não informado" e a tentativa feita.
 

@@ -6,6 +6,10 @@ import { useRouter, useParams } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { apiClient } from '@/lib/api-client';
 
+// Motivo de saída em lista fechada (30/11/2026): mesma lista de backend/src/lib/motivos-saida.ts.
+const MOTIVOS_SAIDA = ['Fechou a loja / encerrou', 'Loja vendida / nova gestão', 'Migração de rede / grupo', 'Indicação da contabilidade', 'Trocou de sistema (funções)', 'Deixou de usar sem avisar', 'Não chegou a usar', 'Preço', 'Suporte / atendimento', 'Erros / adaptação ao sistema', 'Inadimplência', 'Troca de CNPJ (continua cliente)', 'Não informou o motivo', 'Outros'];
+const ROTULO_RECUPERAVEL: Record<string, string> = { RECUPERAVEL: 'Recuperável', ESTRUTURAL: 'Estrutural (fechou, vendeu, rede decidiu)', NAO_CONFIRMADO: 'Não confirmado' };
+
 // ─── Constants ────────────────────────────────────────────────
 const FERRAMENTAS_LISTA = [
   'API Domínios','Backup Mega - Externo - Terminal','CoteFácil','D-Pharma',
@@ -77,6 +81,7 @@ interface ClienteDetalhe {
   // Base / gestão
   situacao?: string; segmento?: string; grupo_tecnico?: string; plano?: string;
   motivo_inativacao?: string; mrr_perdido?: number;
+  motivo_categoria?: string | null; motivo_confirmado?: boolean | null; motivo_recuperavel?: string | null; contato_futuro?: boolean | null;
   contato?: string; data_entrada?: string; observacoes?: string;
   // Campanha de ativos
   apresentou_plus?: boolean; conhece_dashboard?: boolean; conhece_mensageria?: boolean;
@@ -320,6 +325,12 @@ export default function ClienteDetailPage() {
   const [showDesativar, setShowDesativar] = useState(false);
   const [desativaMotivo, setDesativaMotivo] = useState('');
   const [desativaMrr, setDesativaMrr] = useState('');
+  // Motivo em lista fechada e as 3 perguntas do manual da Mila (30/11/2026).
+  const [desativaCategoria, setDesativaCategoria] = useState('');
+  const [desativaConfirmado, setDesativaConfirmado] = useState<'' | 'sim' | 'nao'>('');
+  const [desativaRecuperavel, setDesativaRecuperavel] = useState('');
+  const [desativaContato, setDesativaContato] = useState<'' | 'sim' | 'nao'>('');
+  const [desativaErro, setDesativaErro] = useState('');
   // Troca de CNPJ (mantém o código; dados antigos vão p/ o histórico)
   const [showTrocaCnpj, setShowTrocaCnpj] = useState(false);
   const [trocaForm, setTrocaForm] = useState({ cnpj_novo: '', razao_social_nova: '', nome_fantasia_nova: '', inscricao_nova: '', motivo: '' });
@@ -419,10 +430,18 @@ export default function ClienteDetailPage() {
   };
 
   const desativarCliente = async () => {
-    if (desativaMotivo.trim().length < 3) { console.warn('Descreva o motivo da desativação.'); return; }
+    if (!desativaCategoria) { setDesativaErro('Escolha o motivo principal na lista.'); return; }
+    if (desativaMotivo.trim().length < 3) { setDesativaErro('Escreva o detalhe, nas palavras do cliente (ou "cliente não quis informar").'); return; }
+    setDesativaErro('');
     try {
-      await apiClient.desativarCliente(id as string, desativaMotivo, desativaMrr ? Number(desativaMrr) : undefined);
+      await apiClient.desativarCliente(id as string, desativaMotivo, desativaMrr ? Number(desativaMrr) : undefined, {
+        motivo_categoria: desativaCategoria,
+        motivo_confirmado: desativaConfirmado ? desativaConfirmado === 'sim' : null,
+        motivo_recuperavel: desativaRecuperavel || null,
+        contato_futuro: desativaContato ? desativaContato === 'sim' : null,
+      });
       setShowDesativar(false); setDesativaMotivo(''); setDesativaMrr('');
+      setDesativaCategoria(''); setDesativaConfirmado(''); setDesativaRecuperavel(''); setDesativaContato('');
       fetchCliente();
     } catch (e: any) { console.error('Falha ao desativar', e); }
   };
@@ -628,6 +647,7 @@ export default function ClienteDetailPage() {
         {cliente?.situacao === 'INATIVA' && (
           <div className="rounded-lg p-3 mb-3" style={{ background: '#fef2f2', border: '1px solid #fecaca' }}>
             <p className="text-sm font-semibold text-red-700">⚠️ Cliente inativo (churn)</p>
+            {cliente.motivo_categoria && <p className="text-xs text-red-700 mt-0.5 font-semibold">{cliente.motivo_categoria}{cliente.motivo_confirmado === true ? ' · confirmado pelo cliente' : cliente.motivo_confirmado === false ? ' · não confirmado' : ''}{cliente.motivo_recuperavel ? ' · ' + (ROTULO_RECUPERAVEL[cliente.motivo_recuperavel] || cliente.motivo_recuperavel) : ''}{cliente.contato_futuro === true ? ' · autoriza contato futuro' : cliente.contato_futuro === false ? ' · não quer contato futuro' : ''}</p>}
             {cliente.motivo_inativacao && <p className="text-xs text-red-600 mt-0.5">Motivo: {cliente.motivo_inativacao}</p>}
             {cliente.mrr_perdido ? <p className="text-xs text-red-600">MRR perdido: R$ {Number(cliente.mrr_perdido).toLocaleString('pt-BR')}</p> : null}
           </div>
@@ -638,15 +658,39 @@ export default function ClienteDetailPage() {
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
             <div className="ps-card rounded-xl p-5 w-full max-w-md">
               <h3 className="text-lg font-bold text-sm font-semibold mb-1">Desativar cliente</h3>
-              <p className="text-sm  mb-4">Registre o motivo detalhado e o MRR perdido (churn).</p>
-              <label className="block text-xs font-medium  mb-1">Motivo detalhado *</label>
+              <p className="text-sm  mb-4">Registre o motivo e o MRR perdido (churn). Pergunte o motivo uma vez; se o cliente não quiser dizer, escolha "Não informou o motivo".</p>
+              <label className="block text-xs font-medium  mb-1">Motivo principal *</label>
+              <select value={desativaCategoria} onChange={e => setDesativaCategoria(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm mb-3">
+                <option value="">Escolha…</option>
+                {MOTIVOS_SAIDA.map(m => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <label className="block text-xs font-medium  mb-1">Detalhe, nas palavras do cliente *</label>
               <textarea value={desativaMotivo} onChange={e => setDesativaMotivo(e.target.value)} rows={3}
-                placeholder="Ex.: trocou de sistema; insatisfação com suporte…"
+                placeholder="Ex.: a rede decidiu usar outro sistema em todas as lojas a partir de janeiro"
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm mb-3" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+                <label className="text-xs font-medium">O cliente confirmou o motivo?
+                  <select value={desativaConfirmado} onChange={e => setDesativaConfirmado(e.target.value as '' | 'sim' | 'nao')} className="mt-1 w-full px-2 py-2 border border-gray-200 rounded-lg text-sm">
+                    <option value="">Não registrado</option><option value="sim">Sim, ele disse</option><option value="nao">Não (suposição)</option>
+                  </select>
+                </label>
+                <label className="text-xs font-medium">Dava para recuperar?
+                  <select value={desativaRecuperavel} onChange={e => setDesativaRecuperavel(e.target.value)} className="mt-1 w-full px-2 py-2 border border-gray-200 rounded-lg text-sm">
+                    <option value="">Não registrado</option>{Object.entries(ROTULO_RECUPERAVEL).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs font-medium">Autoriza contato no futuro?
+                  <select value={desativaContato} onChange={e => setDesativaContato(e.target.value as '' | 'sim' | 'nao')} className="mt-1 w-full px-2 py-2 border border-gray-200 rounded-lg text-sm">
+                    <option value="">Não perguntado</option><option value="sim">Sim</option><option value="nao">Não</option>
+                  </select>
+                </label>
+              </div>
               <label className="block text-xs font-medium  mb-1">MRR perdido (R$)</label>
               <input type="number" value={desativaMrr} onChange={e => setDesativaMrr(e.target.value)}
                 placeholder={`Mensalidade do cliente (${Number(cliente?.mensalidade_base || 0).toLocaleString('pt-BR')})`}
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm mb-4" />
+              {desativaErro && <p className="text-xs text-red-600 mb-2" role="alert">{desativaErro}</p>}
               <div className="flex justify-end gap-2">
                 <button onClick={() => setShowDesativar(false)} className="px-4 py-2 text-sm ">Cancelar</button>
                 <button onClick={desativarCliente} className="px-4 py-2 text-sm font-semibold text-white rounded-lg" style={{ background: '#dc2626' }}>Confirmar desativação</button>

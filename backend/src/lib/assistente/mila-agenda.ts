@@ -15,7 +15,7 @@ export type ImplantacaoAg = {
 };
 export type ClienteAg = { id: string; nome: string; cnpj?: string | null; segmento?: string | null };
 export type CasoAg = { cliente: string; status: string; motivo?: string | null; updated_at: Date };
-export type InativoAg = { nome: string; cnpj?: string | null; motivo?: string | null; inativado_em: Date | null };
+export type InativoAg = { nome: string; cnpj?: string | null; motivo?: string | null; categoria?: string | null; inativado_em: Date | null };
 
 export type DadosAgenda = {
   implantacoes: ImplantacaoAg[];
@@ -80,7 +80,7 @@ export function montarAgendaCs(d: DadosAgenda, agora: Date): SecaoAgenda[] {
       acao: `Cobrar o dono interno e dar retorno ao cliente.${semMotivo(c.motivo) ? ' Motivo ainda não confirmado: registrar como "não confirmado" até o cliente dizer.' : ''}` })) });
 
   // 5) Saídas recentes sem motivo.
-  const sem = d.inativos.filter(c => c.inativado_em && dias(c.inativado_em, agora) <= 30 && semMotivo(c.motivo));
+  const sem = d.inativos.filter(c => c.inativado_em && dias(c.inativado_em, agora) <= 30 && (c.categoria ? c.categoria === 'Não informou o motivo' : semMotivo(c.motivo)));
   secoes.push({ id: 'sem_motivo', titulo: 'Saiu nos últimos 30 dias sem motivo registrado', secaoManual: '13',
     mensagem: 'Entendi, [nome]. Para eu registrar corretamente e ajudar a equipe a melhorar, qual foi o principal motivo da decisão? Se preferir, pode responder só com uma frase.',
     itens: sem.map(c => ({ cliente: c.nome, quando: `saiu em ${fmt(c.inativado_em!)}`, acao: 'Tentar uma vez com quem decidiu. Sem resposta, registrar "não informado" e a tentativa.' })) });

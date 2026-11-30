@@ -3,7 +3,7 @@ import { chamarGemini } from './ia-gemini.service';
 import { lerJsonIa } from '@/lib/assistente/ia-texto';
 import { TEXTO_DE_GENTE } from '@/lib/assistente/texto-de-gente';
 import { registrarAcaoAgente } from '@/lib/assistente/escritorio';
-import { escolherParaUpgrade, ferramentasConfirmadas, familiaSegmento, mesesDeCasa, emailValido, DIAS_ENTRE_OFERTAS, MESES_MINIMOS, type ClienteBase } from '@/lib/assistente/mila-upgrade';
+import { escolherParaUpgrade, ferramentasConfirmadas, familiaSegmento, recursosDoPlus, mesesDeCasa, emailValido, DIAS_ENTRE_OFERTAS, MESES_MINIMOS, type ClienteBase } from '@/lib/assistente/mila-upgrade';
 
 /**
  * MILA · oferta de upgrade para clientes da base (11/11/2026).
@@ -25,9 +25,10 @@ const LOTE = 20; // e-mails por rodada do agendador
 type Fontes = { oferta: { assunto: string; email: string }; clientes: { id: string; nome: string; email: string | null }[]; envio: null | { fila: { id: string; email: string }[]; enviados: number; falhas: number; total: number } };
 
 /** Quem já entrou numa oferta (proposta ou aprovada) nos últimos 90 dias. */
-async function jaOfertados(prisma: PrismaClient, agora: Date): Promise<Set<string>> {
+async function jaOfertados(prisma: PrismaClient, agora: Date): Promise<{ ids: Set<string>; nomes: string[] }> {
   const docs = await prisma.especialistaDoc.findMany({ where: { origem: 'mila', tipo: 'UPGRADE', status: { not: 'ARQUIVADO' }, created_at: { gte: new Date(+agora - DIAS_ENTRE_OFERTAS * 864e5) } }, select: { fontes: true } });
-  return new Set(docs.flatMap(d => ((d.fontes as any)?.clientes || []).map((c: any) => String(c.id))));
+  const cs = docs.flatMap(d => ((d.fontes as any)?.clientes || []) as { id: string; nome: string }[]);
+  return { ids: new Set(cs.map(c => String(c.id))), nomes: cs.map(c => String(c.nome || '')) };
 }
 
 /** A Mila monta a oferta e deixa para aprovar. Devolve null quando não há o que oferecer. */
@@ -52,20 +53,26 @@ export async function proporOfertaUpgrade(prisma: PrismaClient, agora = new Date
   const bloqueados = new Set([...casosAbertos.map(x => x.clienteId), ...base.filter(c => { const r = raiz(c.cnpj); return r && raizesSaida.has(r); }).map(c => c.id)]);
   const responderam = new Set(respostas.map(x => x.cliente_id!));
   const novas = (c: ClienteBase) => ferramentasConfirmadas(c, responderam.has(c.id));
-  const escolhidos = escolherParaUpgrade(base, agora, await jaOfertados(prisma, agora), undefined, bloqueados);
+  // 30/11/2026: uma loja por grupo também pelo nome (CNPJs diferentes do mesmo dono), contando quem já recebeu oferta em 90 dias.
+  const ja = await jaOfertados(prisma, agora);
+  const escolhidos = escolherParaUpgrade(base, agora, ja.ids, undefined, bloqueados, ja.nomes);
   if (!escolhidos.length) { registrarAcaoAgente('mila', 'conferiu a base: ninguém novo para a oferta de upgrade'); return null; }
 
   const conta = (xs: string[]) => Object.entries(xs.reduce<Record<string, number>>((m, x) => (m[x] = (m[x] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n}`).join(', ');
   const ferramentas = conta(escolhidos.flatMap(novas));
   const SEG = { farmacia: 'farmácias e drogarias', padaria: 'padarias', varejo: 'lojas de varejo (não são farmácias)' } as const;
   const segmentoOferta = SEG[familiaSegmento(escolhidos[0])];
+  const menor = Math.min(...escolhidos.map(c => mesesDeCasa(c, agora)));
+  const tempoMinimo = menor >= 24 ? `${Math.floor(menor / 12)} anos` : `${Math.max(MESES_MINIMOS, menor)} meses`;
   const { playbookParaPrompt } = await import('@/lib/assistente/playbook-mila');
   const { instrucoesPara } = await import('./agentes-conversa.service');
   const pergunta = [
-    `Escreva UM e-mail de convite para ${escolhidos.length} clientes antigos (${MESES_MINIMOS} meses ou mais de casa) que ainda não estão no plano Plus.`,
+    `Escreva UM e-mail de convite para ${escolhidos.length} clientes antigos que ainda não estão no plano Plus. Todos têm ${tempoMinimo} ou mais de casa (não diga um tempo menor que esse).`,
     `Segmento desta oferta: ${segmentoOferta}. Escreva só para esse tipo de loja.`,
     `Perfil do grupo: segmentos (${conta(escolhidos.map(c => c.segmento || 'não informado'))}); planos atuais (${conta(escolhidos.map(c => c.plano || 'não informado'))}).`,
-    ferramentas ? `Ferramentas que eles disseram na pesquisa não conhecer (use só estas): ${ferramentas}.` : 'Não há pesquisa dizendo o que eles conhecem: fale do plano Plus de forma geral, sem listar recursos e sem dizer que eles não conhecem algo.',
+    ferramentas ? `Ferramentas que eles disseram na pesquisa não conhecer (use só estas): ${ferramentas}.` : 'Não há pesquisa dizendo o que eles conhecem: não diga que eles não conhecem algo.',
+    // 30/11/2026: a oferta de 25/11 inventou "alertas de estoque" e "fechamento de caixa mais rápido". Só o que está no material oficial.
+    `Recursos do Plus que você PODE citar (material oficial; nenhum outro, nem parecido): ${recursosDoPlus(familiaSegmento(escolhidos[0])).join(', ')}. Cite no máximo 3.`,
     'O e-mail: agradece o tempo de parceria, diz em 2 ou 3 linhas o que o cliente ganha no dia a dia da loja com essas ferramentas e convida para uma apresentação de 20 minutos, sem compromisso. Chamada final: responder este e-mail ou chamar no WhatsApp da Prosystem.',
     'Markdown simples, até 170 palavras, sem o nome do cliente (o mesmo texto vai para todos). Assunto curto e específico, sem caixa alta.',
     'Responda APENAS com JSON: {"assunto": string, "email": string}',

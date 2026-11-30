@@ -28,14 +28,14 @@ export function categoriaSaida(texto: string | null | undefined): string {
   return 'Outros';
 }
 
-export type Saida = { origem: 'CASO' | 'BASE'; texto: string | null; resultado: 'PERDIDO' | 'RECUPERADO'; mrr: number };
+export type Saida = { origem: 'CASO' | 'BASE'; texto: string | null; categoria?: string | null; resultado: 'PERDIDO' | 'RECUPERADO'; mrr: number };
 
 /** Ranking por categoria: saídas (perdidos), % do total, MRR perdido, recuperados (casos), origem e exemplos reais. */
 export function montarRankingSaida(linhas: Saida[]) {
   const r2 = (v: number) => Math.round(v * 100) / 100;
   const cats = new Map<string, { categoria: string; saidas: number; recuperados: number; mrr_perdido: number; casos: number; base: number; textos: Map<string, number> }>();
   for (const l of linhas) {
-    const c = categoriaSaida(l.texto);
+    const c = l.categoria || categoriaSaida(l.texto); // categoria da lista fechada (30/11/2026) ou deduzida do texto
     const x = cats.get(c) || { categoria: c, saidas: 0, recuperados: 0, mrr_perdido: 0, casos: 0, base: 0, textos: new Map() };
     if (l.resultado === 'RECUPERADO') x.recuperados++;
     else {

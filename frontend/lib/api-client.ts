@@ -339,8 +339,8 @@ class ApiClient {
     return this.client.get('/clientes', { params });
   }
 
-  async desativarCliente(id: string, motivo: string, mrr_perdido?: number) {
-    return this.client.post(`/clientes/${id}/desativar`, { motivo, mrr_perdido });
+  async desativarCliente(id: string, motivo: string, mrr_perdido?: number, extra?: { motivo_categoria?: string; motivo_confirmado?: boolean | null; motivo_recuperavel?: string | null; contato_futuro?: boolean | null }) {
+    return this.client.post(`/clientes/${id}/desativar`, { motivo, mrr_perdido, ...(extra || {}) });
   }
   async reativarCliente(id: string) {
     return this.client.post(`/clientes/${id}/reativar`);

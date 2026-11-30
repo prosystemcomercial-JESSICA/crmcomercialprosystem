@@ -34,20 +34,48 @@ export function familiaSegmento(c: Pick<ClienteBase, 'segmento' | 'plano'>): 'fa
 
 const raiz = (cnpj?: string | null) => { const d = (cnpj || '').replace(/\D/g, ''); return d.length === 14 ? d.slice(0, 8) : null; };
 
+// Palavras comuns em nome de loja: não identificam o dono (30/11/2026).
+const GENERICAS = new Set(('farmacia farmacias drogaria drogarias droga drogas farma pharma filial matriz loja lojas ltda me epp eireli comercio ' +
+  'saude vida bem mais nova novo central popular brasil praia centro express sao santa santo bom boa dois tres verde master federal ' +
+  'economica ideal pague menos rede grupo unidade cia confeccoes modas cosmeticos tintas').split(' '));
+
+/**
+ * Palavras do nome que identificam o dono (30/11/2026: CNPJs diferentes do mesmo dono passavam juntos na oferta,
+ * ex.: "MICHELLI DROGARIA", "DROGARIA MICHELLI FILIAL I" e "WALKER ... - MICHELI DROGARIA"). Sem acento, letra dobrada
+ * vira uma (Michelli = Micheli), só palavras de 5 letras ou mais e fora das genéricas.
+ */
+export function marcasDoNome(nome: string): string[] {
+  return [...new Set(nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/)
+    .map(p => p.replace(/(.)\1+/g, '$1')).filter(p => p.length >= 5 && !GENERICAS.has(p)))];
+}
+
 /**
  * Os mais antigos de casa primeiro; quem tem e-mail na frente (é por onde a oferta sai).
- * Só a família de segmento com mais elegíveis entra nesta oferta (as outras ficam para a próxima) e uma loja por CNPJ raiz.
+ * Só a família de segmento com mais elegíveis entra nesta oferta (as outras ficam para a próxima) e uma loja por grupo:
+ * mesmo CNPJ raiz ou nome com a mesma marca, inclusive de lojas que já receberam oferta (`nomesJaOfertados`).
  */
-export function escolherParaUpgrade(cs: ClienteBase[], agora: Date, jaOfertados: Set<string>, max = MAX_POR_OFERTA, bloqueados: Set<string> = new Set()): ClienteBase[] {
+export function escolherParaUpgrade(cs: ClienteBase[], agora: Date, jaOfertados: Set<string>, max = MAX_POR_OFERTA, bloqueados: Set<string> = new Set(), nomesJaOfertados: string[] = []): ClienteBase[] {
   const eleg = cs.filter(c => elegivelUpgrade(c, agora, jaOfertados) && !bloqueados.has(c.id));
   const porFamilia = new Map<string, number>();
   for (const c of eleg) porFamilia.set(familiaSegmento(c), (porFamilia.get(familiaSegmento(c)) || 0) + 1);
   const familia = [...porFamilia.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  const vistos = new Set<string>();
+  const raizes = new Set<string>();
+  const marcas = new Set(nomesJaOfertados.flatMap(marcasDoNome));
   return eleg.filter(c => familiaSegmento(c) === familia)
     .sort((a, b) => Number(emailValido(b.email)) - Number(emailValido(a.email)) || +a.data_entrada! - +b.data_entrada!)
-    .filter(c => { const r = raiz(c.cnpj); if (!r) return true; if (vistos.has(r)) return false; vistos.add(r); return true; })
+    .filter(c => {
+      const r = raiz(c.cnpj); const ms = marcasDoNome(`${c.nome} ${c.nome_fantasia || ''}`);
+      if ((r && raizes.has(r)) || ms.some(m => marcas.has(m))) return false;
+      if (r) raizes.add(r); ms.forEach(m => marcas.add(m)); return true;
+    })
     .slice(0, max);
+}
+
+/** Recursos do Plus no material oficial (docs/comercial/base-conhecimento-comercial.md): a oferta só pode citar estes. */
+export function recursosDoPlus(familia: ReturnType<typeof familiaSegmento>): string[] {
+  const comuns = ['fluxo de caixa', 'banco e boleto', 'metas de funcionário', 'DRE', 'Dashboard (painel de indicadores)'];
+  if (familia === 'farmacia') return [...comuns, 'manipulação', 'atenção farmacêutica (características do cliente)'];
+  return [...comuns, 'políticas de preço', 'análises e processamentos', 'controle de mesas'];
 }
 
 /** Ferramentas que o cliente ainda não conhece (para a Mila escolher o que apresentar). */
