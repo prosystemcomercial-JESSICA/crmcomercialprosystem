@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import PerfilForm from '@/components/perfil/PerfilForm';
 import { Check, Bell, GitMerge, FileText, Info, Save, Zap, Shield, ExternalLink, DatabaseBackup, AlertTriangle, MessageSquare } from 'lucide-react';
-import { apiClient, ResumoBackup } from '@/lib/api-client';
+import { apiClient, SituacaoBackup } from '@/lib/api-client';
 import PainelTvConfig from '@/components/dashboard/PainelTvConfig';
 import AssistenteWhatsapp from '@/components/configuracoes/AssistenteWhatsapp';
 import NumerosWhatsapp from '@/components/configuracoes/NumerosWhatsapp';
@@ -110,7 +110,7 @@ export default function ConfiguracoesPage() {
   const [triagemMsg, setTriagemMsg] = useState<{ ok: boolean; texto: string } | null>(null);
 
   // Backup manual
-  const [backups, setBackups] = useState<ResumoBackup[]>([]);
+  const [backupSit, setBackupSit] = useState<SituacaoBackup | null>(null);
   const [backupsLoading, setBackupsLoading] = useState(false);
   const [backupRodando, setBackupRodando] = useState(false);
   const [backupErro, setBackupErro] = useState<string | null>(null);
@@ -232,12 +232,15 @@ export default function ConfiguracoesPage() {
     }
   };
 
-  const carregarBackups = () => {
-    setBackupsLoading(true);
+  const carregarBackups = (silencioso = false) => {
+    if (!silencioso) setBackupsLoading(true);
     apiClient.listarBackups()
-      .then(res => setBackups(res.data))
+      .then(res => {
+        setBackupSit(res.data);
+        setBackupRodando(!!res.data?.em_andamento);
+      })
       .catch(() => {})
-      .finally(() => setBackupsLoading(false));
+      .finally(() => { if (!silencioso) setBackupsLoading(false); });
   };
 
   useEffect(() => {
@@ -245,16 +248,21 @@ export default function ConfiguracoesPage() {
     carregarBackups();
   }, [isAuthenticated]);
 
+  // Enquanto o backup do servidor roda (~4 min), confere a cada 15 s até terminar.
+  useEffect(() => {
+    if (!backupRodando) return;
+    const t = setInterval(() => carregarBackups(true), 15000);
+    return () => clearInterval(t);
+  }, [backupRodando]);
+
   const handleBackupAgora = async () => {
-    setBackupRodando(true);
     setBackupErro(null);
     try {
       await apiClient.executarBackup();
-      carregarBackups();
+      setBackupRodando(true);
+      carregarBackups(true);
     } catch (err: any) {
-      setBackupErro(err?.response?.data?.error || 'Falha ao executar backup');
-    } finally {
-      setBackupRodando(false);
+      setBackupErro(err?.response?.data?.error || 'Falha ao iniciar o backup');
     }
   };
 
@@ -366,7 +374,9 @@ export default function ConfiguracoesPage() {
             <div style={{ padding: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
                 <p style={{ fontSize: 12, color: 'var(--t-text-muted)', maxWidth: 480 }}>
-                  Exporta todas as tabelas do banco agora mesmo. Mantém os 5 backups mais recentes.
+                  O servidor faz o backup completo sozinho às 3h e às 14h: banco inteiro conferido, mensagens do WhatsApp
+                  e arquivos dos clientes, com teste de restauração uma vez por dia. O botão faz um igual agora mesmo
+                  (leva uns 4 minutos; pode sair da tela).
                 </p>
                 <button
                   onClick={handleBackupAgora}
@@ -395,31 +405,63 @@ export default function ConfiguracoesPage() {
                 </div>
               )}
 
+              {(() => {
+                const u = backupSit?.ultima_execucao;
+                const avisos: string[] = [];
+                if (u && !u.ok) avisos.push(`A última execução do backup falhou${u.erros.length ? `: ${u.erros.join('; ')}` : '.'}`);
+                if (u?.ultimo_ok_em && Date.now() - new Date(u.ultimo_ok_em).getTime() > 13 * 3600 * 1000) {
+                  avisos.push(`O último backup bom é de ${new Date(u.ultimo_ok_em).toLocaleString('pt-BR')}.`);
+                }
+                if (u && !u.nuvem_configurada) avisos.push('A cópia na nuvem (MEGA) ainda não está ligada: os backups ficam no servidor e no computador da Jessica.');
+                if (u?.disco_pct != null && u.disco_pct >= 85) avisos.push(`O disco do servidor está em ${u.disco_pct}%.`);
+                if (avisos.length === 0) return null;
+                return (
+                  <div style={{
+                    marginBottom: 16, padding: '10px 14px', borderRadius: 8,
+                    background: 'var(--t-warning-bg, #fffbeb)', border: '1px solid var(--t-warning-border, #fde68a)',
+                    fontSize: 12, color: 'var(--t-warning, #92400e)', display: 'flex', flexDirection: 'column', gap: 4
+                  }}>
+                    {avisos.map(a => <span key={a} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><AlertTriangle size={13} /> {a}</span>)}
+                  </div>
+                );
+              })()}
+
+              {backupRodando && (
+                <p style={{ fontSize: 12, color: 'var(--t-text-muted)', marginBottom: 12 }}>
+                  Backup completo em andamento no servidor. A lista atualiza sozinha quando terminar.
+                </p>
+              )}
+
               {backupsLoading ? (
                 <p style={{ fontSize: 12, color: 'var(--t-text-muted)' }}>Carregando...</p>
-              ) : backups.length === 0 ? (
-                <p style={{ fontSize: 12, color: 'var(--t-text-muted)' }}>Nenhum backup manual ainda.</p>
+              ) : !backupSit || backupSit.backups.length === 0 ? (
+                <p style={{ fontSize: 12, color: 'var(--t-text-muted)' }}>Nenhum backup encontrado no servidor.</p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {backups.map(b => {
-                    const totalLinhas = Object.values(b.tabelas).reduce((a, c) => a + c, 0);
-                    const totalTabelas = Object.keys(b.tabelas).length;
+                  {backupSit.backups.map(b => {
+                    const quando = b.data ? new Date(b.data) : new Date(b.carimbo.replace(/T(\d{2})-(\d{2})-(\d{2})$/, 'T$1:$2:$3Z'));
                     return (
-                      <div key={b.timestamp} style={{
+                      <div key={b.carimbo} style={{
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                        padding: '10px 14px', borderRadius: 8,
+                        padding: '10px 14px', borderRadius: 8, gap: 10, flexWrap: 'wrap',
                         background: 'var(--t-content-bg)', border: '1px solid var(--t-card-border)',
                         fontSize: 12
                       }}>
                         <span style={{ color: 'var(--t-text-primary)', fontWeight: 600 }}>
-                          {new Date(b.data).toLocaleString('pt-BR')}
+                          {quando.toLocaleString('pt-BR')}
                         </span>
                         <span style={{ color: 'var(--t-text-muted)' }}>
-                          {totalTabelas} tabelas · {totalLinhas} linhas
+                          {b.tabelas ?? '?'} tabelas · {b.linhas?.toLocaleString('pt-BR') ?? '?'} linhas
+                          {b.tamanho_mb != null ? ` · ${b.tamanho_mb} MB` : ''}
+                          {b.restauracao === 'ok' ? ' · restauração testada' : ''}
                         </span>
-                        {b.erros.length > 0 && (
-                          <span style={{ color: 'var(--t-error)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <AlertTriangle size={12} /> {b.erros.length} erro(s)
+                        {b.ok && b.restauracao !== 'falhou' ? (
+                          <span style={{ color: 'var(--t-success, #16a34a)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
+                            <Check size={12} /> Completo
+                          </span>
+                        ) : (
+                          <span style={{ color: 'var(--t-error)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
+                            <AlertTriangle size={12} /> {b.restauracao === 'falhou' ? 'Restauração falhou' : 'Incompleto'}
                           </span>
                         )}
                       </div>

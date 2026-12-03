@@ -1881,3 +1881,7 @@ Em **Clientes › ficha do cliente › Desativar cliente**, agora você escolhe 
 Pergunte o motivo uma vez. Se o cliente não quiser dizer, escolha "Não informou o motivo" e escreva "cliente não quis informar". Os clientes antigos continuam com o texto que já tinham.
 
 **Oferta de upgrade da Mila:** agora sai uma loja por dono, também pelo nome (as quatro lojas Michelli contam como uma), e o e-mail só cita recursos do Plus que estão no material oficial. A oferta de 25/11 foi arquivada por isso; a Mila monta outra.
+
+## Backup pela tela (desde 03/12/2026)
+
+Em **Configurações › Backup**, o botão "Fazer backup agora" faz o backup completo do servidor (banco inteiro conferido, mensagens do WhatsApp e arquivos dos clientes), igual ao automático das 3h e 14h. Leva uns 4 minutos e você pode sair da tela. A lista mostra os últimos backups do servidor: selo verde "Completo" quer dizer que está tudo lá; "restauração testada" quer dizer que o servidor carregou o backup num banco à parte e as contagens bateram. A faixa amarela avisa se algo precisa de atenção (por exemplo, o MEGA ainda não ligado).

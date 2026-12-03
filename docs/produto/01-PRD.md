@@ -2585,3 +2585,8 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Manual da Mila:** versão 2 (seções 12 e 13: grupo pelo nome, recursos oficiais e a tela nova).
 - **Testes:** `backend/tests/motivos-saida.test.ts` (4, novo) e `mila-upgrade.test.ts` (9; 3 novos e 2 ajustados com nomes diferentes, porque a regra nova junta lojas com o mesmo nome).
 - **Fica com a Jessica:** dado de uso do ERP por CNPJ (último acesso ou últimas vendas), que o CRM não recebe hoje; quem da equipe humana responde as notas ruins e cuida da Agenda do CS (até lá, ela vai para a gestora); crédito da OpenAI (o estudo da Mila de 30/11 falhou por isso); revisar as 31 contas marcadas em atenção.
+
+### Atualização 03/12/2026: botão "Fazer backup agora" passa a fazer o backup completo do servidor
+
+- **Problema:** o botão de Configurações › Backup fazia um export próprio (SELECT * por tabela) que quebrava na `WhatsappMensagem` e salvava o backup **sem as mensagens do WhatsApp**; a tela só mostrava "1 erro(s)" e listava backups antigos e incompletos em `backend/backups-local`.
+- **Requisito novo:** o botão dispara o mesmo backup completo do servidor das 3h e 14h (dump inteiro conferido + sha256, JSON em lotes, arquivos dos clientes, `_ok`, MEGA quando ligado). A tela lista os 10 últimos backups do servidor (data, tabelas, linhas, tamanho, restauração testada, Completo/Incompleto) e avisa: última execução com falha, último backup bom com mais de 13 h, MEGA desligado, disco acima de 85%.

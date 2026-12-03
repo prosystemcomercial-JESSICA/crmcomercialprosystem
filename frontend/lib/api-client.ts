@@ -37,11 +37,28 @@ export interface GanhoMes {
   quantidade: number;
 }
 
-export interface ResumoBackup {
-  timestamp: string;
-  data: string;
-  tabelas: Record<string, number>;
-  erros: Array<{ tabela: string; erro: string }>;
+// Backups do servidor (Configurações › Backup). Desde 03/12/2026 o botão dispara o backup completo do servidor.
+export interface BackupServidor {
+  carimbo: string;
+  data: string | null;
+  ok: boolean;
+  tamanho_mb: number | null;
+  tabelas: number | null;
+  linhas: number | null;
+  restauracao: 'ok' | 'falhou' | null;
+}
+
+export interface SituacaoBackup {
+  em_andamento: boolean;
+  ultima_execucao: {
+    em: string | null;
+    ok: boolean;
+    erros: string[];
+    nuvem_configurada: boolean;
+    disco_pct: number | null;
+    ultimo_ok_em: string | null;
+  } | null;
+  backups: BackupServidor[];
 }
 
 class ApiClient {
@@ -807,11 +824,11 @@ class ApiClient {
   }
 
   async executarBackup() {
-    return this.client.post<ResumoBackup>('/backups');
+    return this.client.post<{ iniciado: boolean }>('/backups');
   }
 
   async listarBackups() {
-    return this.client.get<ResumoBackup[]>('/backups');
+    return this.client.get<SituacaoBackup>('/backups');
   }
 
   // Metas endpoints

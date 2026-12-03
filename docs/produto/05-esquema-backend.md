@@ -2551,3 +2551,7 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Manual da Mila:** versão 2 (seções 12 e 13: grupo pelo nome, recursos oficiais e a tela nova).
 - **Testes:** `backend/tests/motivos-saida.test.ts` (4, novo) e `mila-upgrade.test.ts` (9; 3 novos e 2 ajustados com nomes diferentes, porque a regra nova junta lojas com o mesmo nome).
 - **Fica com a Jessica:** dado de uso do ERP por CNPJ (último acesso ou últimas vendas), que o CRM não recebe hoje; quem da equipe humana responde as notas ruins e cuida da Agenda do CS (até lá, ela vai para a gestora); crédito da OpenAI (o estudo da Mila de 30/11 falhou por isso); revisar as 31 contas marcadas em atenção.
+
+### Atualização 03/12/2026: botão "Fazer backup agora" passa a fazer o backup completo do servidor
+
+Sem mudança de banco. `POST /backups` (requireAuth) → `202 {iniciado:true}` ou `409 {error}` (já em andamento / script não instalado). `GET /backups` → `{ em_andamento, ultima_execucao: {em, ok, erros[], nuvem_configurada, disco_pct, ultimo_ok_em} | null, backups: [{carimbo, data, ok, tamanho_mb, tabelas, linhas, restauracao: "ok"|"falhou"|null}] }` (10 mais novos).

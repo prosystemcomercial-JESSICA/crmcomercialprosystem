@@ -1,46 +1,31 @@
 // backend/src/routes/backups.ts
 //
-// Backup manual sob demanda: qualquer usuário logado pode disparar um export
-// completo do banco (POST /backups) e ver os 5 mais recentes (GET /backups).
-// Roda no backend Railway, salvando em BACKUP_VOLUME_PATH (Railway Volume em
-// produção). Independente do job local agendado (backup-diario.cjs + MEGA).
+// Configurações › Backup. POST /backups dispara o backup completo do servidor (o mesmo das 3h e 14h) em segundo
+// plano e responde na hora (202); GET /backups mostra se há um em andamento, a situação da última execução e os
+// últimos backups do servidor. Corrigido em 03/12/2026: o export antigo salvava sem as mensagens do WhatsApp.
+// Detalhes: docs/contexto/backup.md.
 
 import { FastifyInstance } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { requireAuth } from '@/middleware/auth';
-import { executarBackup, listarBackups } from '../lib/backup';
+import { dispararBackupServidor, situacaoBackups } from '../lib/backup';
 
-// Mutex em memória de processo único: evita duas execuções concorrentes de
-// backup (DoS via múltiplos POSTs, colisão de timestamp na mesma pasta, e
-// retenção apagando um backup que ainda está sendo escrito). Se o backend
-// algum dia escalar para múltiplas réplicas no Railway, isso deixa de ser
-// suficiente e será necessário um lock distribuído (ex.: via banco/Redis).
-let backupEmAndamento = false;
-
-export async function backupsRoutes(fastify: FastifyInstance, options: { prisma: PrismaClient }) {
-  const { prisma } = options;
-  const volumePath = process.env.BACKUP_VOLUME_PATH || './backups-local';
-
+export async function backupsRoutes(fastify: FastifyInstance, _options: { prisma: PrismaClient }) {
   fastify.post('/backups', { onRequest: [requireAuth] }, async (request, reply) => {
-    if (backupEmAndamento) {
-      return reply.status(409).send({ error: 'Backup já em andamento, aguarde terminar' });
-    }
-    backupEmAndamento = true;
     try {
-      const resumo = await executarBackup(prisma, volumePath);
-      return reply.send(resumo);
+      const r = dispararBackupServidor();
+      if (!r.iniciado) return reply.status(409).send({ error: r.motivo });
+      request.log.info('[BACKUPS] backup completo do servidor disparado pela tela');
+      return reply.status(202).send({ iniciado: true });
     } catch (err: any) {
-      request.log.error(err, '[BACKUPS] Falha ao executar backup manual');
-      return reply.status(500).send({ error: 'Falha ao executar backup' });
-    } finally {
-      backupEmAndamento = false;
+      request.log.error(err, '[BACKUPS] Falha ao disparar o backup');
+      return reply.status(500).send({ error: 'Falha ao iniciar o backup' });
     }
   });
 
   fastify.get('/backups', { onRequest: [requireAuth] }, async (request, reply) => {
     try {
-      const backups = await listarBackups(volumePath);
-      return reply.send(backups);
+      return reply.send(situacaoBackups());
     } catch (err: any) {
       request.log.error(err, '[BACKUPS] Falha ao listar backups');
       return reply.status(500).send({ error: 'Falha ao listar backups' });

@@ -2573,3 +2573,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Manual da Mila:** versão 2 (seções 12 e 13: grupo pelo nome, recursos oficiais e a tela nova).
 - **Testes:** `backend/tests/motivos-saida.test.ts` (4, novo) e `mila-upgrade.test.ts` (9; 3 novos e 2 ajustados com nomes diferentes, porque a regra nova junta lojas com o mesmo nome).
 - **Fica com a Jessica:** dado de uso do ERP por CNPJ (último acesso ou últimas vendas), que o CRM não recebe hoje; quem da equipe humana responde as notas ruins e cuida da Agenda do CS (até lá, ela vai para a gestora); crédito da OpenAI (o estudo da Mila de 30/11 falhou por isso); revisar as 31 contas marcadas em atenção.
+
+### Atualização 03/12/2026: botão "Fazer backup agora" passa a fazer o backup completo do servidor
+
+- [x] Botão de backup ligado ao backup completo do servidor; tela com a lista real e os avisos (03/12/2026).
+- [ ] Ligar o MEGA (falta a Jessica preencher `C:Usersprosymega-backup.env`).
+- [ ] Decidir se apaga a pasta antiga `backend/backups-local` no servidor (backups incompletos de 05/10 a 03/12, ~1,1 GB).
