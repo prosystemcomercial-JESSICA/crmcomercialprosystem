@@ -22,6 +22,12 @@ Refeito em 23/11/2026, a pedido da Jessica: "dados reais, preciso que sejam de f
 
 Scripts (em `backend/scripts/`): `backup-servidor.sh` (principal), `backup-diario.cjs` (JSON em lotes), `backup-testar-restauracao.sh`, `backup-nuvem-mega.sh`, `backup-configurar-mega.sh` (liga o MEGA, uma vez), `backup-instalar.sh` (aponta o cron para o repositório), `sync-backup-vps.py` + `backup-diario.bat` (cópia no computador).
 
+**Botão na tela (desde 03/12/2026):**
+- Configurações › Backup › "Fazer backup agora" roda este mesmo `backup-comercial.sh` em segundo plano (`POST /backups`, `backend/src/lib/backup.ts`).
+- Ele usa a mesma trava do cron, então o botão e o horário automático nunca rodam juntos.
+- A tela lista os 10 últimos backups de `/var/backups-comercial` e os avisos de `servidor.json`.
+- O export antigo do botão (`backend/backups-local`, sem `WhatsappMensagem`) foi aposentado. A pasta antiga continua no servidor, à espera da decisão da Jessica.
+
 Situação de cada execução: `/var/backups-comercial-status/servidor.json`. O **vigia** (`backend/src/services/backup-monitor.service.ts`, a cada hora) avisa a gestão no WhatsApp se: o último backup bom tiver mais de 13 h; a última execução falhar; o teste de restauração falhar ou parar por mais de 30 h; o MEGA estiver desligado, sem envio há mais de 30 h ou com menos de 3 GB livres; o disco do servidor passar de 85%; a cópia do computador parar por mais de 7 dias.
 
 Log: `/var/log/backup-comercial.log`. Rodar à mão (no servidor): `/usr/local/bin/backup-comercial.sh` ou, com teste de restauração, `TESTAR_RESTAURACAO=1 bash /var/www/comercial-prosystem/backend/scripts/backup-servidor.sh`.
