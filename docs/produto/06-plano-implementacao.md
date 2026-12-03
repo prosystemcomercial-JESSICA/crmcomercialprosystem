@@ -2583,5 +2583,5 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 ### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
 
 - [x] Bate-papo sem IA com os agentes do Escritório; elogio não vira regra; IA só como plano B (03/12/2026).
-- [x] Instrução de parabéns gravada por engano na Mila desativada em produção.
+- [ ] Remover a instrução de parabéns gravada por engano na Mila em 03/12 (Jessica: Escritório › Mila › Conversar › "remover"; a desativação direta no banco ficou para a confirmação dela).
 - [ ] Se a Jessica sentir falta de algum assunto na conversa, acrescentar palavras e respostas em `bate-papo-agente.ts`.

@@ -4,6 +4,12 @@ Atualizado em **14/10/2026, noite** (sessão longa com a Jessica). Ao terminar c
 
 ## Registro de mudanças após 14/10/2026 (mais novo primeiro)
 
+- **03/12/2026 (conversa com os agentes vira bate-papo, sem IA):** a Jessica deu parabéns à Mila pelo "Dar instrução" e o elogio virou regra ("Anotado! Vou seguir sempre..."). Pediu conversa natural, "um bate-bola", e depois "que não dependa de IA"; escolheu "sem IA, com plano B".
+  - **Feito:** commit `45711271`. `lib/assistente/bate-papo-agente.ts` (novo) reconhece elogio, agradecimento, saudação, pergunta sobre o dia, despedida e regra, e responde na hora com dados reais do agente. Elogio no modo instrução não vira regra. IA só para pergunta livre não reconhecida. Botão "💬 Conversar". Docs de produto, manual 5.11 e novidades atualizados (commit montado sem levar as mudanças de outra sessão nos docs).
+  - **No ar:** deploy `45711271` (backup conferido, banco sem alterações). Teste `bate-papo-agente.test.ts` 4/4.
+  - **Pendente (Jessica):** remover a instrução de parabéns da Mila (botão "remover" na conversa). A desativação direta no banco foi bloqueada pela trava de segurança.
+  - Relatório: `relatorios/2026-12-03-bate-papo-agentes-sem-ia.md`.
+
 - **03/12/2026 (backup da tela salvava sem as mensagens do WhatsApp):** a Jessica avisou "Backup do Prosystem está com problema".
   - **Causa:** o botão Configurações › Backup ainda usava o export antigo (`SELECT *` por tabela). Ele quebra na `WhatsappMensagem`, então o clique dela às 12h32 gerou um backup de 112 de 113 tabelas, e a tela só mostrava "1 erro(s)".
   - **O que estava bem:** o backup automático do servidor (3h e 14h) e a cópia no computador.
