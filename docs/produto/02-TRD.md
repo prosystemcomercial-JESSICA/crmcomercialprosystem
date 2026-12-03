@@ -2572,3 +2572,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 
 - `backend/src/lib/backup.ts` reescrito: `dispararBackupServidor()` roda `/usr/local/bin/backup-comercial.sh` em segundo plano (`spawn` destacado) e `situacaoBackups()` lê `/var/backups-comercial/<carimbo>/` (`_resumo.json`, `_ok`, `_restauracao.txt`, tamanho de `banco-completo.sql.gz`) e `/var/backups-comercial-status/servidor.json`. "Em andamento" = execução disparada pela tela ainda viva **ou** a trava `flock` `/var/lock/backup-comercial.lock` ocupada (a mesma do script, então cron e botão nunca rodam juntos). Caminhos configuráveis por `BACKUP_DESTINO`, `BACKUP_STATUS_DIR`, `BACKUP_COMANDO` (testes).
 - `BACKUP_VOLUME_PATH` e o export por Prisma deixam de ser usados. Teste: `backend/tests/backup.test.ts` (3/3).
+
+### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
+
+- `backend/src/lib/assistente/bate-papo-agente.ts` (novo, puro): `classificar()` (ELOGIO, AGRADECIMENTO, SAUDACAO, DIA, DESPEDIDA, REGRA, DESCONHECIDO, por palavras sem acento), `respostaLocal()`, `confirmacaoRegra()`, `respostaSemEntender()`, `instrucaoEhConversa()` e `AGENTES_MASCULINOS`. A frase muda com um "sorteio" (nº de mensagens + tamanho do texto).
+- `agentes-conversa.service.ts` › `falarComAgente()`: classifica primeiro; carrega status/números (`montarEscritorio`) e últimas ações (`historicoAgente`), ambos só banco. Grava a mensagem da Jessica como `INSTRUCAO` só se for regra (senão `PERGUNTA`). IA (`chamarGemini`, `agente: conversa-<id>`) só para `DESCONHECIDO` fora do modo instrução; erro da IA cai em `respostaSemEntender()`. Prompt da IA ajustado para bate-papo curto.
+- Teste: `backend/tests/bate-papo-agente.test.ts` (4, inclui o caso da Mila).

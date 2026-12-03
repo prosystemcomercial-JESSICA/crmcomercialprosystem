@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiClient } from '@/lib/api-client';
 
-// Conversa da supervisão com um agente do escritório: instruções (gravadas e
-// aplicadas na IA do agente) e perguntas (respondidas com os dados do agente).
+// Conversa da supervisão com um agente do escritório: bate-papo (respondido na hora,
+// sem IA, com os dados do agente) e instruções (gravadas e aplicadas nos prompts).
+// Elogio enviado como instrução não vira regra: o backend devolve como conversa.
 
 type Msg = { id: string; autor: 'JESSICA' | 'AGENTE'; tipo: string; texto: string; created_at: string };
 type Instr = { id: string; agente: string; texto: string; created_at: string };
@@ -63,7 +64,7 @@ export default function ChatAgente({ agente, onFechar }: { agente: { id: string;
             ))}
           </div>
         )}
-        {msgs.length === 0 && <p style={{ fontSize: 13, color: 'var(--t-text-muted)' }}>Faça uma pergunta ou deixe uma instrução para {agente.nome}. Tudo fica gravado.</p>}
+        {msgs.length === 0 && <p style={{ fontSize: 13, color: 'var(--t-text-muted)' }}>Converse com {agente.nome} ou deixe uma instrução. Tudo fica gravado.</p>}
         {msgs.map(m => (
           <div key={m.id} style={{
             justifySelf: m.autor === 'JESSICA' ? 'end' : 'start', maxWidth: '85%', padding: '8px 12px', borderRadius: 12, fontSize: 13, whiteSpace: 'pre-wrap',
@@ -82,7 +83,7 @@ export default function ChatAgente({ agente, onFechar }: { agente: { id: string;
             <button key={t} onClick={() => setTipo(t)} style={{
               padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer',
               border: `1px solid ${tipo === t ? agente.cor : 'var(--t-card-border)'}`, background: tipo === t ? agente.cor : 'transparent', color: tipo === t ? '#fff' : 'var(--t-text-secondary)',
-            }}>{t === 'PERGUNTA' ? '❓ Perguntar' : '📌 Dar instrução'}</button>
+            }}>{t === 'PERGUNTA' ? '💬 Conversar' : '📌 Dar instrução'}</button>
           ))}
           {tipo === 'INSTRUCAO' && (
             <label style={{ fontSize: 12, color: 'var(--t-text-secondary)', display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -92,7 +93,7 @@ export default function ChatAgente({ agente, onFechar }: { agente: { id: string;
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <input id={`chat-${agente.id}`} value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') enviar(); }}
-            placeholder={tipo === 'PERGUNTA' ? `Pergunte algo para ${agente.nome}…` : `Ex.: sempre ofereça demonstração no fim da resposta`}
+            placeholder={tipo === 'PERGUNTA' ? `Fale com ${agente.nome}…` : `Ex.: sempre ofereça demonstração no fim da resposta`}
             style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--t-card-border)', background: 'var(--t-card-bg)', color: 'var(--t-text-primary)', fontSize: 13 }} />
           <button onClick={enviar} disabled={enviando || texto.trim().length < 2}
             style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: agente.cor, color: '#fff', fontWeight: 700, cursor: 'pointer', opacity: enviando ? 0.6 : 1 }}>Enviar</button>

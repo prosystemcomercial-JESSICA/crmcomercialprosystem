@@ -2567,3 +2567,7 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 ### Atualização 03/12/2026: botão "Fazer backup agora" passa a fazer o backup completo do servidor
 
 Configurações › Backup: clicar em "Fazer backup agora" → o servidor começa o backup completo e responde na hora → a tela mostra "Backup completo em andamento" e confere a cada 15 s → ao terminar, o novo backup aparece no topo da lista como "Completo". Se já houver um rodando (botão ou horário automático), aparece "Já existe um backup em andamento".
+
+### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
+
+Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM reconhece o tipo de mensagem → elogio/agradecimento/saudação/despedida/pergunta sobre o dia: resposta na hora, sem IA → regra no modo "📌 Dar instrução": grava e o agente confirma → regra no modo Conversar: o agente sugere mandar pelo "Dar instrução" → pergunta que não reconhece: IA (se houver chave) ou o agente diz o que sabe responder.

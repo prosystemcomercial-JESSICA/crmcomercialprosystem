@@ -2555,3 +2555,7 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 ### Atualização 03/12/2026: botão "Fazer backup agora" passa a fazer o backup completo do servidor
 
 Sem mudança de banco. `POST /backups` (requireAuth) → `202 {iniciado:true}` ou `409 {error}` (já em andamento / script não instalado). `GET /backups` → `{ em_andamento, ultima_execucao: {em, ok, erros[], nuvem_configurada, disco_pct, ultimo_ok_em} | null, backups: [{carimbo, data, ok, tamanho_mb, tabelas, linhas, restauracao: "ok"|"falhou"|null}] }` (10 mais novos).
+
+### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
+
+Sem mudança de banco. `POST /assistente/escritorio/agentes/:id/mensagem` igual (tipo `INSTRUCAO`|`PERGUNTA`, texto, equipe). Mudou só o efeito: `AgenteInstrucao` é criada apenas quando a mensagem é regra; `AgenteMensagem.tipo` da Jessica fica `PERGUNTA` quando um elogio/saudação foi mandado como instrução.

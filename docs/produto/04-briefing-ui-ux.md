@@ -2528,3 +2528,7 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 ### Atualização 03/12/2026: botão "Fazer backup agora" passa a fazer o backup completo do servidor
 
 Cartão Backup em Configurações: texto explica o backup automático (3h e 14h) e que o botão faz um igual (~4 min, pode sair da tela). Faixa amarela de avisos (falha, backup velho, MEGA desligado, disco cheio). Cada linha: data, tabelas · linhas · MB · "restauração testada", e selo verde "Completo" ou vermelho "Incompleto"/"Restauração falhou".
+
+### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
+
+Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"; campo "Fale com <agente>…"; texto vazio "Converse com <agente> ou deixe uma instrução". Mensagem da Jessica que não virou regra aparece em azul, sem o selo "📌 Instrução". Tom das respostas: curto, caloroso, com emoji, como WhatsApp.

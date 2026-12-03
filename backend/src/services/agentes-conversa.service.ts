@@ -2,6 +2,9 @@ import { memoriaDoAgente } from '@/lib/assistente/conversas-agentes';
 import type { PrismaClient } from '@prisma/client';
 import { AGENTES, type AgenteId } from '@/lib/assistente/escritorio';
 import { chamarGemini, chaveGemini } from './ia-gemini.service';
+import {
+  AGENTES_MASCULINOS, classificar, confirmacaoRegra, instrucaoEhConversa, respostaLocal, respostaSemEntender, type ContextoBatePapo,
+} from '@/lib/assistente/bate-papo-agente';
 
 // Escritório virtual (entrega 2): instruções gravadas e conversa com os agentes.
 // As instruções ativas do agente e da "equipe" entram nos prompts de IA; as
@@ -36,18 +39,35 @@ export async function falarComAgente(
 ) {
   const info = agenteInfo(agente)!;
   const texto = entrada.texto.trim().slice(0, 2000);
-  await prisma.agenteMensagem.create({ data: { agente, autor: 'JESSICA', tipo: entrada.tipo, texto, criado_por: user.id } });
+
+  // Bate-papo sem IA (pedido da Jessica, 03/12/2026): reconhece o tipo de mensagem e responde
+  // na hora, com os dados reais do agente. Elogio marcado como instrução não vira regra.
+  const intencao = classificar(texto);
+  const { historicoAgente, montarEscritorio } = await import('./escritorio.service');
+  const [jaConversado, eu, hist] = await Promise.all([
+    prisma.agenteMensagem.count({ where: { agente } }),
+    montarEscritorio(prisma).then(e => e.find(a => a.id === agente)).catch(() => undefined),
+    historicoAgente(prisma, agente).catch(() => []),
+  ]);
+  const ctx: ContextoBatePapo = {
+    nome: info.nome, status: eu?.status, numeros: eu?.numeros, sorteio: jaConversado + texto.length,
+    ultimasAcoes: hist.slice(0, 4).map(h => `${h.em.slice(11, 16)} ${h.texto}`), equipe: !!entrada.equipe, masculino: AGENTES_MASCULINOS.has(agente),
+  };
+  const ehRegra = entrada.tipo === 'INSTRUCAO' && !instrucaoEhConversa(intencao);
+  await prisma.agenteMensagem.create({ data: { agente, autor: 'JESSICA', tipo: ehRegra ? 'INSTRUCAO' : 'PERGUNTA', texto, criado_por: user.id } });
 
   let resposta: string;
-  if (entrada.tipo === 'INSTRUCAO') {
+  const local = ehRegra ? null : respostaLocal(intencao, texto, ctx);
+  if (ehRegra) {
     await prisma.agenteInstrucao.create({ data: { agente: entrada.equipe ? EQUIPE : agente, texto, criado_por: user.id } });
-    resposta = entrada.equipe
-      ? `Anotado para toda a equipe! 📌 A partir de agora todos seguimos: "${texto}".`
-      : `Anotado! 📌 Vou seguir sempre: "${texto}".`;
+    resposta = confirmacaoRegra(ctx);
+  } else if (local) {
+    resposta = local;
   } else if (!(await chaveGemini(prisma))) {
-    resposta = 'Para eu responder perguntas preciso da chave da IA (Configurações → Assistente no WhatsApp → Chave da IA). Enquanto isso, veja minhas últimas ações em "Ver trabalho".';
+    // Plano B indisponível: o agente diz o que sabe responder.
+    resposta = respostaSemEntender(ctx);
   } else {
-    const { historicoAgente, montarEscritorio } = await import('./escritorio.service');
+    // Plano B: pergunta livre que o bate-papo local não reconheceu vai para a IA.
     const { parametrosAprovados } = await import('./assistente-ia.service');
     const [hist, escritorio, conversa, instr, aprendido] = await Promise.all([
       historicoAgente(prisma, agente), montarEscritorio(prisma), conversaDoAgente(prisma, agente), instrucoesPara(prisma, agente), parametrosAprovados(prisma),
@@ -55,7 +75,7 @@ export async function falarComAgente(
     const eu = escritorio.find(a => a.id === agente);
     const sistema = [
       `Você é ${info.nome}, agente do CRM Comercial da Prosystem Sistemas (sistemas para farmácias, padarias e varejo). Sua função: ${info.funcao}.`,
-      'Quem fala com você é a Jessica, desenvolvedora e supervisora da equipe. Responda em português do Brasil, em primeira pessoa, curto e direto, com dados quando tiver.',
+      'Quem fala com você é a Jessica, desenvolvedora e supervisora da equipe. É um bate-papo de trabalho, como no WhatsApp: responda em português do Brasil, em primeira pessoa, curto (1 a 3 frases), caloroso e natural, reagindo ao que ela disse; pode devolver uma pergunta. Não liste regras nem repita a mensagem dela entre aspas.',
       'Use apenas os dados abaixo. Se não souber, diga o que falta. Não invente números.',
       instr,
       aprendido,
@@ -68,8 +88,8 @@ export async function falarComAgente(
     const historico = conversa.mensagens.slice(-12).map(m => `${m.autor === 'JESSICA' ? 'Jessica' : info.nome}: ${m.texto}`).join('\n');
     try {
       resposta = await chamarGemini(prisma, { sistema, partes: [{ text: `${historico}\n\nResponda à última mensagem da Jessica.` }], temperatura: 0.4, simples: true, agente: `conversa-${agente}` });
-    } catch (e: any) {
-      resposta = `Não consegui pensar agora (${e?.message || 'IA indisponível'}). Tente de novo em instantes.`;
+    } catch {
+      resposta = respostaSemEntender(ctx); // IA fora: não deixa a conversa sem resposta
     }
   }
   const msg = await prisma.agenteMensagem.create({ data: { agente, autor: 'AGENTE', tipo: 'RESPOSTA', texto: resposta.slice(0, 4000) } });

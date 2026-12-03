@@ -2590,3 +2590,10 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 
 - **Problema:** o botão de Configurações › Backup fazia um export próprio (SELECT * por tabela) que quebrava na `WhatsappMensagem` e salvava o backup **sem as mensagens do WhatsApp**; a tela só mostrava "1 erro(s)" e listava backups antigos e incompletos em `backend/backups-local`.
 - **Requisito novo:** o botão dispara o mesmo backup completo do servidor das 3h e 14h (dump inteiro conferido + sha256, JSON em lotes, arquivos dos clientes, `_ok`, MEGA quando ligado). A tela lista os 10 últimos backups do servidor (data, tabelas, linhas, tamanho, restauração testada, Completo/Incompleto) e avisa: última execução com falha, último backup bom com mais de 13 h, MEGA desligado, disco acima de 85%.
+
+### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
+
+- **Pedido da Jessica:** "quero conversar com os agentes de forma natural, tem que ser um bate-bola" e "não quero que essa conversa dependa de IA". Caso real: ela deu parabéns à Mila pelo modo "Dar instrução" e o elogio virou regra, com a resposta fixa "Anotado! Vou seguir sempre: ...".
+- **Requisito novo:** a conversa do Escritório virtual responde na hora, **sem IA**, reconhecendo o tipo de mensagem pelas palavras: elogio, agradecimento, saudação, pergunta sobre o dia, despedida e regra. As respostas variam e usam os dados reais do agente (status, números do dia, últimas ações), com concordância de gênero (Rafael, Julio, Heitor... no masculino).
+- **Elogio não vira regra:** no modo "Dar instrução", elogio, agradecimento, saudação e despedida ficam como conversa. Só o resto é gravado como instrução, e o agente confirma com as próprias palavras, sem repetir a frase entre aspas.
+- **Plano B:** só a pergunta livre que o bate-papo não reconhece vai para a IA (se houver chave). Sem chave ou com a IA fora, o agente diz o que sabe responder. O botão "❓ Perguntar" passou a "💬 Conversar".

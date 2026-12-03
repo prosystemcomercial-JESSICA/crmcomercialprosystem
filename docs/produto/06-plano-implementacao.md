@@ -2579,3 +2579,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - [x] Botão de backup ligado ao backup completo do servidor; tela com a lista real e os avisos (03/12/2026).
 - [ ] Ligar o MEGA (falta a Jessica preencher `C:Usersprosymega-backup.env`).
 - [ ] Decidir se apaga a pasta antiga `backend/backups-local` no servidor (backups incompletos de 05/10 a 03/12, ~1,1 GB).
+
+### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
+
+- [x] Bate-papo sem IA com os agentes do Escritório; elogio não vira regra; IA só como plano B (03/12/2026).
+- [x] Instrução de parabéns gravada por engano na Mila desativada em produção.
+- [ ] Se a Jessica sentir falta de algum assunto na conversa, acrescentar palavras e respostas em `bate-papo-agente.ts`.
