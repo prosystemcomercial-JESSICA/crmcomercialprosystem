@@ -8,6 +8,7 @@ Palavras dela: "não quero só resumo, quero clicar e passar os dados certos par
 
 | Reunião | Documento |
 | --- | --- |
+| 08/12/2026 (semana de 01 a 08/12; com churn, CRM, campanhas × IA, plano 2027 e férias até 15/01) | https://claude.ai/artifact/HT8YwpDfP6pLyRub7iD3ZJ |
 | 09/11/2026 (semana de 02 a 09/11) | https://claude.ai/artifact/CTvaiTpsfSwa8owS2BGZRL |
 | 30/10/2026 (semana de 26 a 30/10) | https://claude.ai/artifact/BMxFFK573xn1qQLKoPf9zK |
 | 20/10/2026 (semana de 13 a 20/10) | https://claude.ai/code/artifact/0646972c-2dda-4af5-bdaa-d231fa14fd34 |
