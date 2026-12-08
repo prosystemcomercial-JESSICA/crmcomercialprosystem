@@ -2578,3 +2578,9 @@ Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM r
 2. O CRM grava, anota "Técnico de apoio: Nome" no histórico e avisa o técnico no portal e no WhatsApp com o link do card.
 3. O card passa a aparecer no Quadro, no Meu dia e na busca do apoio; o "Sua vez" e os avisos automáticos do card chegam aos dois.
 4. "Sem apoio" tira o apoio (anotado no histórico, sem aviso).
+
+
+### Atualização 08/12/2026: Quadro mostra todo card aberto, de qualquer idade
+
+- **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
+- Card aberto não sai mais do Quadro por idade; só sai ao ser concluído/finalizado ou cancelado (e, concluído, depois de 60 dias da entrada).

@@ -2585,3 +2585,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Regra única:** `backend/src/lib/implantacao/apoio.ts`: `doTecnico(uid)` (filtro Prisma `OR` responsável/apoio), `ehTecnicoDoCard(imp, uid)` e `tecnicosDoCard(imp)` (destinatários dos avisos, sem repetir). Teste `tests/implantacao-apoio.test.ts` (3).
 - **Onde vale:** `routes/implantacao-portal.ts` (quadro, busca, onboarding, pós-venda, Meu dia, "Sua vez", recados `soDoDesignado`, `demanda()` e avisos ao técnico), `routes/implantacoes.ts` (`escopoTecnico`), `routes/implantacao-cronometro.ts` (`podeNaDemanda`, resolver espera, esperas abertas), `routes/implantacao-registros.ts`, `routes/agenda-tecnico.ts` (`cardDe`), `routes/complementos.ts` (alertas de prazo) e `services/implantacao-portal.service.ts` (chamado parado e devolvido pelo WhatsApp).
 - **Designação:** `designarApoio` em `services/implantacao-designar.service.ts` grava, anota no histórico (`DESIGNACAO`) e avisa o apoio no portal e no WhatsApp (salvo se ele desligou). Indicadores por técnico continuam por `tecnico_id`.
+
+
+### Atualização 08/12/2026: Quadro mostra todo card aberto, de qualquer idade
+
+- **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
+- **Código:** `filtroQuadro(agora)` em `lib/implantacao/portal.ts` (`AND` com `data_assinatura >= CORTE_PORTAL` e `OR` janela de 60 dias / card aberto), usado em `GET /implantacoes/quadro`, `/implantacoes/busca` e `/implantacoes/onboarding`. Meu dia e a carga do seletor de técnicos (já filtravam só abertos) passaram a usar `CORTE_PORTAL` no lugar de `desdeQuadro`. Teste `tests/implantacao-quadro-abertos.test.ts`.

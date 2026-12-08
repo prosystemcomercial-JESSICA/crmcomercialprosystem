@@ -2539,3 +2539,9 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 - **Card do Quadro:** as iniciais do apoio aparecem ao lado das do responsável, com borda tracejada; dica "Apoio: Nome".
 - **Lista:** coluna Técnico mostra "Lucas + Felipe".
 - **Visão geral:** linha "Apoio" junto de Plano, Vendedor e Técnico; para a gestão, cartão "Técnico de apoio" (seletor com a carga de cada técnico, opção "Sem apoio" e a frase "Trabalha junto com o responsável: vê o card, mexe nele e recebe os avisos").
+
+
+### Atualização 08/12/2026: Quadro mostra todo card aberto, de qualquer idade
+
+- **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
+- Texto de ajuda do Quadro: "Mostra os últimos 60 dias e todos os cards ainda abertos."

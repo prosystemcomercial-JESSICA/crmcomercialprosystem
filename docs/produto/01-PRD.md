@@ -2605,3 +2605,10 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Continua no responsável:** os indicadores por técnico (viradas, prazo, retrabalho, horas), a carga do seletor e o técnico padrão dos contratos novos (Lucas Diniz). As horas contam para quem deu o Play.
 - **Quem escolhe:** só a gestão, em Visão geral › "Técnico de apoio" (aparece depois de ter responsável). "Sem apoio" tira. O apoio não pode ser o próprio responsável.
 - **Feito em produção:** Felipe Nacimento (técnico de implantação, cadastrado em 08/12/2026) entrou como apoio do card da Estação Raiz Perfumaria & Cosméticos.
+
+
+### Atualização 08/12/2026: Quadro mostra todo card aberto, de qualquer idade
+
+- **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
+- **Regra:** o Quadro, a busca e o Onboarding mostram o que entrou nos últimos 60 dias **e todo card ainda aberto** (sem conclusão, não cancelado, fora de Finalizado/Cancelados), sempre desde o recomeço do portal (02/10/2026). Concluídos antigos continuam fora do Quadro, no CRM.
+- **Feito em produção:** Felipe Nacimento como técnico de apoio no card da Sara Lauriano Perfumaria (Lucas Diniz segue responsável).

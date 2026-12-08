@@ -14,6 +14,17 @@ export const ehCargoTecnico = (role?: string | null) => CARGOS_TECNICO.includes(
 export const CORTE_PORTAL = new Date('2026-10-02T03:00:00.000Z'); // 02/10/2026 00:00 de Brasília
 /** Início da janela do quadro: últimos 60 dias, mas nunca antes do recomeço do portal. */
 export const desdeQuadro = (agora = Date.now()) => new Date(Math.max(agora - DIAS_QUADRO * 864e5, CORTE_PORTAL.getTime()));
+/**
+ * Filtro do Quadro (Prisma): o que entrou nos últimos DIAS_QUADRO dias e TODO card ainda aberto, de qualquer idade
+ * (desde o recomeço do portal). Pedido da Jessica, 08/12/2026: o card da Sara Lauriano (aberto) sumiu ao completar 60 dias.
+ * Vai num AND para não brigar com outros OR do where.
+ */
+export const filtroQuadro = (agora = Date.now()) => ({
+  AND: [
+    { data_assinatura: { gte: CORTE_PORTAL } },
+    { OR: [{ data_assinatura: { gte: desdeQuadro(agora) } }, { concluida_fila_em: null, data_conclusao: null, status: { not: 'CANCELADA' }, coluna: { notIn: ['FINALIZADO', 'CANCELADOS'] } }] },
+  ] as any[],
+});
 
 // Colunas do quadro (as mesmas do Trello). Serviços usam o mesmo quadro, filtrado pelo módulo.
 export const COLUNAS = [

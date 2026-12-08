@@ -159,7 +159,7 @@ export function QuadroDemandas({ gestao, abrirId, onAberto }: { gestao: boolean;
 
       </div>
       <div style={{ fontSize: 12, color: 'var(--t-text-muted)' }}>
-        Entram aqui sozinhos: <b>implantações</b> quando o contrato é assinado e <b>serviços</b> quando a vendedora move o card para <b>Em execução</b> no kanban de serviços. Mostra os últimos 60 dias.
+        Entram aqui sozinhos: <b>implantações</b> quando o contrato é assinado e <b>serviços</b> quando a vendedora move o card para <b>Em execução</b> no kanban de serviços. Mostra os últimos 60 dias e todos os cards ainda abertos.
       </div>
       {cards.filter(c => !['FINALIZADO', 'CANCELADOS'].includes(c.coluna)).length === 0 && (
         <div style={{ ...cartao, padding: 22, textAlign: 'center', color: 'var(--t-text-secondary)', fontSize: 14 }}>

@@ -2593,3 +2593,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - [x] Felipe Nacimento como apoio no card da Estação Raiz.
 - [ ] Decidir se o apoio entra sozinho nos contratos novos (hoje só o Lucas é designado automaticamente).
 - [ ] Decidir se o painel de indicadores conta o apoio (hoje só o responsável).
+
+
+### Atualização 08/12/2026: Quadro mostra todo card aberto, de qualquer idade
+
+- **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
+- [x] `filtroQuadro` e uso nas rotas; Felipe como apoio no card da Sara Lauriano.

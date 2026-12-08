@@ -1889,3 +1889,5 @@ Em **Configurações › Backup**, o botão "Fazer backup agora" faz o backup co
 ## Técnico de apoio no card (desde 08/12/2026)
 
 No Portal Técnico, abra o card › **Visão geral** › **Técnico de apoio** e escolha quem vai trabalhar junto com o técnico responsável. O apoio passa a ver o card no Quadro e no Meu dia, pode mexer nele (ficha, roteiro, cronômetro, agenda) e recebe os mesmos avisos do card. Ele é avisado no portal e no WhatsApp quando entra. Para tirar, escolha **Sem apoio**. Os números do painel por técnico continuam contando só o responsável. O Felipe Nacimento já está como apoio no card da Estação Raiz.
+
+**Quadro sem cards perdidos (08/12/2026):** card aberto não some mais do Quadro por ter mais de 60 dias; ele só sai depois de concluído ou cancelado. O card da Sara Lauriano Perfumaria (Comunicação) voltou para Em andamento, com o Felipe como apoio.

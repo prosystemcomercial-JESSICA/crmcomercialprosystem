@@ -5,7 +5,7 @@ import { getUser, podeVerTudo } from '@/lib/scope';
 import { STATUS_ENCERRADO } from '@/lib/caso-churn-status';
 import { confirmarImplantacao } from '@/lib/comissao-fluxo';
 import { diaSP, emSP, resumoDoDia, temposDaDemanda, relatorioDeTempo, resumoTarefasCliente, ticketsDaDemanda, NOME_ESPERA } from '@/lib/implantacao/cronometro';
-import { COLUNAS, CHAVES_COLUNA, CAMPOS_COLETA, TIPOS_SERVICO, colunaDe, situacaoSla, progresso, primeiroVencimento, ehLegado, INICIO_PORTAL, DIAS_QUADRO, onboardingOk, ONBOARDING_SECOES, ITEM_APROVACAO, PERGUNTAS_PRIMEIRO_CONTATO, CORTE_PORTAL, desdeQuadro, ehCargoTecnico, proximoPasso, pendenciasIniciarVirada, pendenciasConcluirVirada, pendenciasValidacao, etapaDaColuna, colunaIncoerente, statusAssistida, extrasDoSistema, CHECKLIST_PADRAO, saudeDoCard, perfilDe, descreverPerfil, camposColetaDoPerfil, onboardingSecoesDoPerfil, perguntasDoPerfil, montarResumoSuporte, prazoAjustado, msEsperaCliente, slaDaDemanda, indicadoresViradas, resumoDaDemanda, METAS_PADRAO, CARGOS_TECNICO, somarDiasUteis, PRAZO_TAREFA_CLIENTE_DIAS_UTEIS, TAREFA_LISTA_USUARIOS, formularioDaTarefa, respostaDoFormulario, itemPelaFicha, dadosDaFicha, rotuloCampoColeta, COLUNAS_ANTES_DO_ONBOARDING, etapaOnboarding } from '@/lib/implantacao/portal';
+import { COLUNAS, CHAVES_COLUNA, CAMPOS_COLETA, TIPOS_SERVICO, colunaDe, situacaoSla, progresso, primeiroVencimento, ehLegado, INICIO_PORTAL, DIAS_QUADRO, onboardingOk, ONBOARDING_SECOES, ITEM_APROVACAO, PERGUNTAS_PRIMEIRO_CONTATO, CORTE_PORTAL, desdeQuadro, ehCargoTecnico, proximoPasso, pendenciasIniciarVirada, pendenciasConcluirVirada, pendenciasValidacao, etapaDaColuna, colunaIncoerente, statusAssistida, extrasDoSistema, CHECKLIST_PADRAO, saudeDoCard, perfilDe, descreverPerfil, camposColetaDoPerfil, onboardingSecoesDoPerfil, filtroQuadro, perguntasDoPerfil, montarResumoSuporte, prazoAjustado, msEsperaCliente, slaDaDemanda, indicadoresViradas, resumoDaDemanda, METAS_PADRAO, CARGOS_TECNICO, somarDiasUteis, PRAZO_TAREFA_CLIENTE_DIAS_UTEIS, TAREFA_LISTA_USUARIOS, formularioDaTarefa, respostaDoFormulario, itemPelaFicha, dadosDaFicha, rotuloCampoColeta, COLUNAS_ANTES_DO_ONBOARDING, etapaOnboarding } from '@/lib/implantacao/portal';
 import { normalizarItemCatalogo } from '@/lib/implantacao/oferta';
 import { doTecnico, ehTecnicoDoCard, tecnicosDoCard } from '@/lib/implantacao/apoio';
 import { obterJornada } from './implantacao-cronometro';
@@ -49,8 +49,8 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const u = exigirLogin(request, reply); if (!u) return;
     const q = request.query as { modulo?: string };
     const modulo = q.modulo === 'SERVICO' || q.modulo === 'IMPLANTACAO' ? q.modulo : null; // sem filtro = tudo
-    // Só as demandas dos últimos 60 dias (as antigas seguem no CRM, fora do quadro).
-    const where: any = { ...(modulo ? { modulo } : {}), data_assinatura: { gte: desdeQuadro() } };
+    // As demandas dos últimos 60 dias e todas as abertas (as antigas concluídas seguem no CRM, fora do quadro).
+    const where: any = { ...(modulo ? { modulo } : {}), ...filtroQuadro() };
     if (ehTecnico(u) && !ehGestaoTecnica(u)) Object.assign(where, doTecnico(u.id));
     const lista = await prisma.implantacao.findMany({
       where, orderBy: { data_assinatura: 'desc' },
@@ -661,8 +661,8 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const dig = q.replace(/\D/g, '');
     const OR: any[] = [{ cliente_razao_social: { contains: q } }, { tecnico_nome: { contains: q } }, { tecnico_apoio_nome: { contains: q } }, { vendedor_nome: { contains: q } }];
     if (dig.length >= 3) OR.push({ cliente_cnpj: { contains: dig } }, { cliente_cnpj: { contains: q } });
-    const where: any = { OR, data_assinatura: { gte: desdeQuadro() } };
-    if (ehTecnico(u) && !ehGestaoTecnica(u)) where.AND = [doTecnico(u.id)];
+    const where: any = { OR, ...filtroQuadro() };
+    if (ehTecnico(u) && !ehGestaoTecnica(u)) where.AND.push(doTecnico(u.id));
     const lista = await prisma.implantacao.findMany({
       where, take: 12, orderBy: { data_assinatura: 'desc' },
       select: { id: true, cliente_razao_social: true, cliente_cnpj: true, modulo: true, tipo_servico: true, tipo_base: true, tecnico_nome: true, coluna: true, status: true, etapa_execucao: true },
@@ -807,7 +807,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
   // ── Onboarding técnico: implantações e em que pé está o primeiro contato
   fastify.get('/implantacoes/onboarding', async (request, reply) => {
     const u = exigirLogin(request, reply); if (!u) return;
-    const where: any = { modulo: 'IMPLANTACAO', status: { not: 'CANCELADA' }, data_assinatura: { gte: desdeQuadro() } };
+    const where: any = { modulo: 'IMPLANTACAO', status: { not: 'CANCELADA' }, ...filtroQuadro() };
     if (ehTecnico(u) && !ehGestaoTecnica(u)) Object.assign(where, doTecnico(u.id));
     const lista = await prisma.implantacao.findMany({ where, orderBy: { data_assinatura: 'asc' }, include: { checklist: { where: { grupo: 'ONBOARDING' }, select: { titulo: true, feito: true } } } });
     const agora = new Date();
@@ -884,7 +884,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
       prisma.implantacaoSessao.findMany({ where: { tecnico_id: u.id, inicio: { lt: fimHoje }, OR: [{ fim: null }, { fim: { gt: iniHoje } }] } }),
       prisma.avisoTecnico.findMany({ where: { tipo: 'TAREFA', created_at: { gte: CORTE_PORTAL }, ...(gestao ? {} : { para_id: u.id }), AND: [soDoDesignado(u)], OR: [{ concluida_em: null }, { concluida_em: { gte: new Date(agora.getTime() - 3 * 864e5) } }] }, include: { implantacao: { select: { id: true, cliente_razao_social: true } } }, orderBy: [{ concluida_em: 'asc' }, { prazo: 'asc' }, { created_at: 'desc' }], take: 40 }),
       prisma.avisoTecnico.findMany({ where: { para_id: u.id, tipo: 'AVISO', created_at: { gte: CORTE_PORTAL }, lido_em: null, AND: [soDoDesignado(u)] }, include: { implantacao: { select: { id: true, cliente_razao_social: true } } }, orderBy: { created_at: 'desc' }, take: 10 }),
-      prisma.implantacao.findMany({ where: { concluida_fila_em: null, data_conclusao: null, status: { not: 'CANCELADA' }, data_assinatura: { gte: desdeQuadro(agora.getTime()) }, ...(gestao ? {} : doTecnico(u.id)) },
+      prisma.implantacao.findMany({ where: { concluida_fila_em: null, data_conclusao: null, status: { not: 'CANCELADA' }, data_assinatura: { gte: CORTE_PORTAL }, ...(gestao ? {} : doTecnico(u.id)) },
         include: { esperas: true, treinamento_fases: true, testes: { select: { resultado: true } }, checklist: { select: { grupo: true, titulo: true, feito: true } }, ocorrencias: { where: { situacao: { not: 'RESOLVIDA' } }, select: { gravidade: true } }, assistida: { select: { dia: true } }, sessoes: { orderBy: { inicio: 'desc' }, take: 1, select: { inicio: true } } } }),
     ]);
     const viradaHoje = minhas.some(i => i.virada_inicio_em && diaSP(i.virada_inicio_em) === hoje && ehTecnicoDoCard(i, u.id));

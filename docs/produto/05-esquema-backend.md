@@ -2563,3 +2563,9 @@ Sem mudança de banco. `POST /assistente/escritorio/agentes/:id/mensagem` igual 
 ### Atualização 08/12/2026: técnico de apoio no card da implantação
 
 Banco: `ALTER TABLE Implantacao ADD COLUMN tecnico_apoio_id VARCHAR(191) NULL, ADD COLUMN tecnico_apoio_nome VARCHAR(191) NULL, ADD INDEX Implantacao_tecnico_apoio_id_idx (tecnico_apoio_id);`. Rota nova `POST /implantacoes/:id/apoio` (requireGestor) com `{ tecnico_id: string | null }` → `{ status, data: Implantacao, aviso_whatsapp }`; 404 se o técnico não existe ou está inativo; 400 se é o próprio responsável. `GET /implantacoes/quadro` devolve `tecnico_apoio_id` e `tecnico_apoio_nome`; o detalhe do card já devolve a implantação inteira.
+
+
+### Atualização 08/12/2026: Quadro mostra todo card aberto, de qualquer idade
+
+- **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
+- Sem mudança de banco. Mudou só o `where` das rotas `GET /implantacoes/quadro`, `/busca` e `/onboarding` (via `filtroQuadro`), do Meu dia e da carga em `/implantacoes/tecnicos?carga=1`.

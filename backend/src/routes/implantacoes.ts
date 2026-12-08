@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { requireGestor, podeVerTudo } from '@/lib/scope';
 import { confirmarImplantacao } from '@/lib/comissao-fluxo';
 import { doTecnico } from '@/lib/implantacao/apoio';
-import { faseDoItemTreinamento, CHECKLIST_PADRAO, checklistDoPerfil, colunaDaEtapa, onboardingItensDoPerfil, perfilDe, onboardingOk, ehLegado, ITEM_PERGUNTAS, itemPelaFicha, dadosDaFicha, rotuloCampoColeta, ehCargoTecnico, desdeQuadro } from '@/lib/implantacao/portal';
+import { faseDoItemTreinamento, CHECKLIST_PADRAO, checklistDoPerfil, colunaDaEtapa, onboardingItensDoPerfil, perfilDe, onboardingOk, ehLegado, ITEM_PERGUNTAS, itemPelaFicha, dadosDaFicha, rotuloCampoColeta, ehCargoTecnico, desdeQuadro, CORTE_PORTAL } from '@/lib/implantacao/portal';
 import { designarTecnico, designarApoio, registrarAtividade } from '@/services/implantacao-designar.service';
 import { avisarTecnico, garantirFasesTreinamento, obterConfigPortal, criarTarefasClientePadrao, segmentoDaImplantacao, perfilDaImplantacao, sincronizarOnboardingPelaFicha, moverAoIniciarOnboarding, TESTES_PADRAO } from '@/services/implantacao-portal.service';
 
@@ -368,7 +368,7 @@ export async function implantacoesRoutes(fastify: FastifyInstance, options: { pr
       const sp = new Date(Date.now() - 3 * 36e5); // relógio de Brasília (UTC-3)
       const iniMes = new Date(Date.UTC(sp.getUTCFullYear(), sp.getUTCMonth(), 1, 3)); // dia 1, 00:00 de Brasília
       const [ativas, virando, sessoes] = await Promise.all([
-        prisma.implantacao.groupBy({ by: ['tecnico_id'], where: { tecnico_id: { in: ids }, concluida_fila_em: null, data_conclusao: null, status: { not: 'CANCELADA' }, data_assinatura: { gte: desdeQuadro() }, NOT: { coluna: { in: ['CONCLUIDO', 'VALIDADO', 'FINALIZADO', 'CANCELADOS'] } } }, _count: { _all: true } }),
+        prisma.implantacao.groupBy({ by: ['tecnico_id'], where: { tecnico_id: { in: ids }, concluida_fila_em: null, data_conclusao: null, status: { not: 'CANCELADA' }, data_assinatura: { gte: CORTE_PORTAL }, NOT: { coluna: { in: ['CONCLUIDO', 'VALIDADO', 'FINALIZADO', 'CANCELADOS'] } } }, _count: { _all: true } }),
         prisma.implantacao.groupBy({ by: ['tecnico_id'], where: { tecnico_id: { in: ids }, virada_inicio_em: { not: null }, virada_fim_em: null, status: { not: 'CANCELADA' } }, _count: { _all: true } }),
         prisma.implantacaoSessao.findMany({ where: { tecnico_id: { in: ids }, inicio: { gte: iniMes } }, select: { tecnico_id: true, inicio: true, fim: true } }),
       ]);
