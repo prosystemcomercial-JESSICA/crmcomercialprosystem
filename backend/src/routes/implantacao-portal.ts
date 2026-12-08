@@ -7,6 +7,7 @@ import { confirmarImplantacao } from '@/lib/comissao-fluxo';
 import { diaSP, emSP, resumoDoDia, temposDaDemanda, relatorioDeTempo, resumoTarefasCliente, ticketsDaDemanda, NOME_ESPERA } from '@/lib/implantacao/cronometro';
 import { COLUNAS, CHAVES_COLUNA, CAMPOS_COLETA, TIPOS_SERVICO, colunaDe, situacaoSla, progresso, primeiroVencimento, ehLegado, INICIO_PORTAL, DIAS_QUADRO, onboardingOk, ONBOARDING_SECOES, ITEM_APROVACAO, PERGUNTAS_PRIMEIRO_CONTATO, CORTE_PORTAL, desdeQuadro, ehCargoTecnico, proximoPasso, pendenciasIniciarVirada, pendenciasConcluirVirada, pendenciasValidacao, etapaDaColuna, colunaIncoerente, statusAssistida, extrasDoSistema, CHECKLIST_PADRAO, saudeDoCard, perfilDe, descreverPerfil, camposColetaDoPerfil, onboardingSecoesDoPerfil, perguntasDoPerfil, montarResumoSuporte, prazoAjustado, msEsperaCliente, slaDaDemanda, indicadoresViradas, resumoDaDemanda, METAS_PADRAO, CARGOS_TECNICO, somarDiasUteis, PRAZO_TAREFA_CLIENTE_DIAS_UTEIS, TAREFA_LISTA_USUARIOS, formularioDaTarefa, respostaDoFormulario, itemPelaFicha, dadosDaFicha, rotuloCampoColeta, COLUNAS_ANTES_DO_ONBOARDING, etapaOnboarding } from '@/lib/implantacao/portal';
 import { normalizarItemCatalogo } from '@/lib/implantacao/oferta';
+import { doTecnico, ehTecnicoDoCard, tecnicosDoCard } from '@/lib/implantacao/apoio';
 import { obterJornada } from './implantacao-cronometro';
 import {
   obterConfigPortal, salvarConfigPortal, avisarTecnico, visaoCliente, novoTokenCliente, pularMarcosPassados,
@@ -21,8 +22,8 @@ import {
  */
 
 const ehGestaoTecnica = (u: any) => podeVerTudo(u) || (u?.role || '').toUpperCase() === 'SUPERVISAO_TECNICA';
-// Recado ligado a um card só aparece para o técnico designado nele (gestão vê tudo).
-const soDoDesignado = (u: any): any => ehGestaoTecnica(u) ? {} : { OR: [{ implantacao_id: null }, { implantacao: { tecnico_id: u.id } }] };
+// Recado ligado a um card só aparece para o técnico designado nele ou o de apoio (gestão vê tudo).
+const soDoDesignado = (u: any): any => ehGestaoTecnica(u) ? {} : { OR: [{ implantacao_id: null }, { implantacao: doTecnico(u.id) }] };
 const ehTecnico = (u: any) => ehCargoTecnico(u?.role);
 const fmtData = (d?: Date | null) => d ? d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—';
 
@@ -32,12 +33,12 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
   const atividade = (id: string, tipo: string, descricao: string, u?: any) =>
     prisma.implantacaoAtividade.create({ data: { implantacao_id: id, tipo, descricao, autor_id: u?.id, autor_nome: u?.nome || 'Sistema' } }).catch(() => null);
 
-  /** Demanda acessível ao usuário (técnico de implantação: só as dele). */
+  /** Demanda acessível ao usuário (técnico de implantação: só as dele, como responsável ou apoio). */
   const demanda = async (u: any, id: string) => {
     if (!u) return null;
     const imp = await prisma.implantacao.findUnique({ where: { id } });
     if (!imp) return null;
-    if (ehTecnico(u) && imp.tecnico_id !== u.id && !ehGestaoTecnica(u)) return null;
+    if (ehTecnico(u) && !ehTecnicoDoCard(imp, u.id) && !ehGestaoTecnica(u)) return null;
     return imp;
   };
   const exigirLogin = (request: any, reply: any) => { const u = getUser(request); if (!u) { reply.status(401).send({ status: 'error', message: 'Faça login' }); return null; } return u; };
@@ -50,7 +51,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const modulo = q.modulo === 'SERVICO' || q.modulo === 'IMPLANTACAO' ? q.modulo : null; // sem filtro = tudo
     // Só as demandas dos últimos 60 dias (as antigas seguem no CRM, fora do quadro).
     const where: any = { ...(modulo ? { modulo } : {}), data_assinatura: { gte: desdeQuadro() } };
-    if (ehTecnico(u) && !ehGestaoTecnica(u)) where.tecnico_id = u.id;
+    if (ehTecnico(u) && !ehGestaoTecnica(u)) Object.assign(where, doTecnico(u.id));
     const lista = await prisma.implantacao.findMany({
       where, orderBy: { data_assinatura: 'desc' },
       include: {
@@ -78,7 +79,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
       return {
         id: i.id, cliente_razao_social: i.cliente_razao_social, cliente_cnpj: i.cliente_cnpj, modulo: i.modulo, tipo_servico: i.tipo_servico,
         tipo_servico_label: i.tipo_servico ? TIPOS_SERVICO[i.tipo_servico]?.label : null, tipo_base: i.tipo_base, sistema_anterior: i.sistema_anterior,
-        plano: i.plano, vendedor_nome: i.vendedor_nome, tecnico_id: i.tecnico_id, tecnico_nome: i.tecnico_nome, coluna: colunaDe(i),
+        plano: i.plano, vendedor_nome: i.vendedor_nome, tecnico_id: i.tecnico_id, tecnico_nome: i.tecnico_nome, tecnico_apoio_id: i.tecnico_apoio_id, tecnico_apoio_nome: i.tecnico_apoio_nome, coluna: colunaDe(i),
         data_assinatura: i.data_assinatura, prazo_virada: i.prazo_virada, prazo_finalizacao: i.prazo_finalizacao,
         sla, sla_etapa: i.virada_fim_em || i.modulo === 'SERVICO' ? 'finalização' : 'virada',
         progresso: progresso(i, i.checklist), checklist_feitos: i.checklist.filter(c => c.feito).length, checklist_total: i.checklist.length,
@@ -206,7 +207,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     // Roteiro do onboarding: os itens que só confirmam dados da ficha se marcam (ou desmarcam) sozinhos.
     await sincronizarOnboardingPelaFicha(prisma, id).catch(() => 0);
     // O técnico da demanda preencheu a ficha (perguntas do primeiro contato): o onboarding começou, card vai para Em andamento.
-    if (imp.tecnico_id && imp.tecnico_id === u.id) await moverAoIniciarOnboarding(prisma, id, u, 'ficha do primeiro contato preenchida pelo técnico');
+    if (ehTecnicoDoCard(imp, u.id)) await moverAoIniciarOnboarding(prisma, id, u, 'ficha do primeiro contato preenchida pelo técnico');
     return reply.send({ status: 'success', data: { coleta, ...extra } });
   });
 
@@ -267,7 +268,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const coluna = imp.modulo === 'IMPLANTACAO' && imp.virada_fim_em ? 'ACOMPANHAMENTO' : 'EM_ANDAMENTO';
     await prisma.implantacao.update({ where: { id }, data: { coluna, etapa_execucao: etapaDaColuna(coluna, imp) } });
     await atividade(id, 'MUDANCA_ETAPA', `↩️ ${u.nome || 'Supervisão'} devolveu ao técnico: ${b.data.motivo}`, u);
-    if (imp.tecnico_id) await avisarTecnico(prisma, { para_id: imp.tecnico_id, implantacao_id: id, origem: 'GESTAO', de: { id: u.id, nome: u.nome }, prioridade: 'URGENTE', texto: `${imp.cliente_razao_social} voltou para você: ${b.data.motivo}` }).catch(() => null);
+    for (const tid of tecnicosDoCard(imp)) await avisarTecnico(prisma, { para_id: tid, implantacao_id: id, origem: 'GESTAO', de: { id: u.id, nome: u.nome }, prioridade: 'URGENTE', texto: `${imp.cliente_razao_social} voltou para você: ${b.data.motivo}` }).catch(() => null);
     return reply.send({ status: 'success' });
   });
 
@@ -553,7 +554,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const gestao = ehGestaoTecnica(u);
     const agora = new Date();
     const lista = await prisma.implantacaoPosVenda.findMany({ where: { OR: [{ feita_em: null, prevista_em: { lte: new Date(agora.getTime() + 2 * 864e5) } }, ...(gestao ? [{ risco: true, feita_em: { gte: new Date(agora.getTime() - 30 * 864e5) } }] : [])] }, orderBy: { prevista_em: 'asc' }, take: 60 });
-    const imps = await prisma.implantacao.findMany({ where: { id: { in: [...new Set(lista.map(l => l.implantacao_id))] }, ...(gestao ? {} : { tecnico_id: u.id }) }, select: { id: true, cliente_razao_social: true, tecnico_nome: true, tecnico_id: true, virada_fim_em: true, coleta: true } });
+    const imps = await prisma.implantacao.findMany({ where: { id: { in: [...new Set(lista.map(l => l.implantacao_id))] }, ...(gestao ? {} : doTecnico(u.id)) }, select: { id: true, cliente_razao_social: true, tecnico_nome: true, tecnico_id: true, virada_fim_em: true, coleta: true } });
     const porId = new Map(imps.map(i => [i.id, i]));
     return reply.send({ status: 'success', data: lista.filter(l => porId.has(l.implantacao_id)).map(l => {
       const i = porId.get(l.implantacao_id)!; const c: any = i.coleta || {};
@@ -658,10 +659,10 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const q = String((request.query as any)?.q || '').trim().slice(0, 80);
     if (q.length < 2) return reply.send({ status: 'success', data: [] });
     const dig = q.replace(/\D/g, '');
-    const OR: any[] = [{ cliente_razao_social: { contains: q } }, { tecnico_nome: { contains: q } }, { vendedor_nome: { contains: q } }];
+    const OR: any[] = [{ cliente_razao_social: { contains: q } }, { tecnico_nome: { contains: q } }, { tecnico_apoio_nome: { contains: q } }, { vendedor_nome: { contains: q } }];
     if (dig.length >= 3) OR.push({ cliente_cnpj: { contains: dig } }, { cliente_cnpj: { contains: q } });
     const where: any = { OR, data_assinatura: { gte: desdeQuadro() } };
-    if (ehTecnico(u) && !ehGestaoTecnica(u)) where.tecnico_id = u.id;
+    if (ehTecnico(u) && !ehGestaoTecnica(u)) where.AND = [doTecnico(u.id)];
     const lista = await prisma.implantacao.findMany({
       where, take: 12, orderBy: { data_assinatura: 'desc' },
       select: { id: true, cliente_razao_social: true, cliente_cnpj: true, modulo: true, tipo_servico: true, tipo_base: true, tecnico_nome: true, coluna: true, status: true, etapa_execucao: true },
@@ -807,7 +808,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
   fastify.get('/implantacoes/onboarding', async (request, reply) => {
     const u = exigirLogin(request, reply); if (!u) return;
     const where: any = { modulo: 'IMPLANTACAO', status: { not: 'CANCELADA' }, data_assinatura: { gte: desdeQuadro() } };
-    if (ehTecnico(u) && !ehGestaoTecnica(u)) where.tecnico_id = u.id;
+    if (ehTecnico(u) && !ehGestaoTecnica(u)) Object.assign(where, doTecnico(u.id));
     const lista = await prisma.implantacao.findMany({ where, orderBy: { data_assinatura: 'asc' }, include: { checklist: { where: { grupo: 'ONBOARDING' }, select: { titulo: true, feito: true } } } });
     const agora = new Date();
     const cards = lista.filter(i => !ehLegado(i)).map(i => {
@@ -845,7 +846,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const u = exigirLogin(request, reply); if (!u) return;
     const q = request.query as { enviados?: string };
     const where: any = q.enviados === '1' && ehGestaoTecnica(u) ? { created_at: { gte: CORTE_PORTAL } } : { para_id: u.id, lido_em: null, created_at: { gte: CORTE_PORTAL }, ...soDoDesignado(u) }; // lido confirmado sai da lista (fica no radar da supervisão)
-    const avisos = await prisma.avisoTecnico.findMany({ where, orderBy: { created_at: 'desc' }, take: 80, include: { implantacao: { select: { id: true, cliente_razao_social: true, tecnico_id: true } } } });
+    const avisos = await prisma.avisoTecnico.findMany({ where, orderBy: { created_at: 'desc' }, take: 80, include: { implantacao: { select: { id: true, cliente_razao_social: true, tecnico_id: true, tecnico_apoio_id: true } } } });
     const naoLidos = await prisma.avisoTecnico.count({ where: { para_id: u.id, lido_em: null, created_at: { gte: CORTE_PORTAL }, ...soDoDesignado(u) } });
     return reply.send({ status: 'success', data: { avisos, nao_lidos: naoLidos } });
   });
@@ -883,10 +884,10 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
       prisma.implantacaoSessao.findMany({ where: { tecnico_id: u.id, inicio: { lt: fimHoje }, OR: [{ fim: null }, { fim: { gt: iniHoje } }] } }),
       prisma.avisoTecnico.findMany({ where: { tipo: 'TAREFA', created_at: { gte: CORTE_PORTAL }, ...(gestao ? {} : { para_id: u.id }), AND: [soDoDesignado(u)], OR: [{ concluida_em: null }, { concluida_em: { gte: new Date(agora.getTime() - 3 * 864e5) } }] }, include: { implantacao: { select: { id: true, cliente_razao_social: true } } }, orderBy: [{ concluida_em: 'asc' }, { prazo: 'asc' }, { created_at: 'desc' }], take: 40 }),
       prisma.avisoTecnico.findMany({ where: { para_id: u.id, tipo: 'AVISO', created_at: { gte: CORTE_PORTAL }, lido_em: null, AND: [soDoDesignado(u)] }, include: { implantacao: { select: { id: true, cliente_razao_social: true } } }, orderBy: { created_at: 'desc' }, take: 10 }),
-      prisma.implantacao.findMany({ where: { concluida_fila_em: null, data_conclusao: null, status: { not: 'CANCELADA' }, data_assinatura: { gte: desdeQuadro(agora.getTime()) }, ...(gestao ? {} : { tecnico_id: u.id }) },
+      prisma.implantacao.findMany({ where: { concluida_fila_em: null, data_conclusao: null, status: { not: 'CANCELADA' }, data_assinatura: { gte: desdeQuadro(agora.getTime()) }, ...(gestao ? {} : doTecnico(u.id)) },
         include: { esperas: true, treinamento_fases: true, testes: { select: { resultado: true } }, checklist: { select: { grupo: true, titulo: true, feito: true } }, ocorrencias: { where: { situacao: { not: 'RESOLVIDA' } }, select: { gravidade: true } }, assistida: { select: { dia: true } }, sessoes: { orderBy: { inicio: 'desc' }, take: 1, select: { inicio: true } } } }),
     ]);
-    const viradaHoje = minhas.some(i => i.virada_inicio_em && diaSP(i.virada_inicio_em) === hoje && i.tecnico_id === u.id);
+    const viradaHoje = minhas.some(i => i.virada_inicio_em && diaSP(i.virada_inicio_em) === hoje && ehTecnicoDoCard(i, u.id));
     const resumo = resumoDoDia(sessoesHoje, hoje, { cfg: await obterJornada(prisma), virada: viradaHoje });
     // O que pede atenção: prazo estourado/em risco, demanda parada, virada em andamento, fases de treinamento marcadas para os próximos 7 dias.
     const atencao: { tipo: string; texto: string; implantacao_id: string; ordem: number }[] = [];
@@ -914,10 +915,10 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
       const pp = proximoPasso(i, i.checklist, i.treinamento_fases, i.ocorrencias.length, { assistida: i.assistida, agora, testes: i.testes });
       const saude = saudeDoCard({ coluna: colunaDe(i), sla: slaDaDemanda(i.data_assinatura, i.virada_fim_em || i.modulo === 'SERVICO' ? i.prazo_finalizacao : i.prazo_virada, i.esperas, null, agora), tecnico_id: i.tecnico_id, designado_em: i.designado_em, data_assinatura: i.data_assinatura,
         ultima_sessao: i.sessoes[0]?.inicio || null, esperas_abertas: i.esperas.filter(e => !e.fim), correcoes_altas: i.ocorrencias.filter(o => o.gravidade === 'ALTA').length, tarefas_vencidas: vencidas.get(i.id) || 0 }, agora);
-      return { id: i.id, cliente: i.cliente_razao_social, tecnico_id: i.tecnico_id, tecnico: i.tecnico_nome, coluna: colunaDe(i), passo: pp, saude };
+      return { id: i.id, cliente: i.cliente_razao_social, tecnico_id: i.tecnico_id, tecnico_apoio_id: i.tecnico_apoio_id, tecnico: i.tecnico_nome, coluna: colunaDe(i), passo: pp, saude };
     });
     const PESO: Record<string, number> = { VERMELHO: 0, AMARELO: 1, VERDE: 2 };
-    const sua_vez = leitura.filter(l => l.passo.quem === 'TECNICO' && l.tecnico_id === u.id)
+    const sua_vez = leitura.filter(l => l.passo.quem === 'TECNICO' && ehTecnicoDoCard({ tecnico_id: l.tecnico_id, tecnico_apoio_id: l.tecnico_apoio_id }, u.id))
       .sort((a, b) => PESO[a.saude.nivel] - PESO[b.saude.nivel]).slice(0, 12)
       .map(l => ({ implantacao_id: l.id, cliente: l.cliente, titulo: l.passo.titulo, detalhe: l.passo.detalhe || null, saude: l.saude }));
     let acao: any = null;
@@ -1126,7 +1127,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     await prisma.implantacaoTarefaCliente.update({ where: { id: t.id }, data: { status: 'ENVIADA', enviada_em: new Date(), resposta_texto: b.data.texto || t.resposta_texto, devolvida_motivo: null, ...(arq ? { arquivo_caminho: arq.caminho, arquivo_nome: arq.nome, arquivo_mime: arq.mime, arquivo_tamanho: arq.tamanho } : {}) } });
     await atividade(imp.id, 'ARQUIVO', `📎 O cliente enviou: ${t.titulo}${arq ? ` (${arq.nome})` : ''}`, { nome: 'Cliente (página de acompanhamento)' });
     await fecharEsperaDeTarefa(prisma, imp.id, 'Cliente').catch(() => {});
-    if (imp.tecnico_id) await avisarTecnico(prisma, { para_id: imp.tecnico_id, implantacao_id: imp.id, origem: 'SISTEMA', texto: `📎 ${imp.cliente_razao_social} enviou "${t.titulo}". Confira na aba Cliente › Tarefas do cliente.` }).catch(() => null);
+    for (const tid of tecnicosDoCard(imp)) await avisarTecnico(prisma, { para_id: tid, implantacao_id: imp.id, origem: 'SISTEMA', texto: `📎 ${imp.cliente_razao_social} enviou "${t.titulo}". Confira na aba Cliente › Tarefas do cliente.` }).catch(() => null);
     return reply.send({ status: 'success' });
   });
 
@@ -1157,7 +1158,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     if (!b.success) return reply.status(400).send({ status: 'error', message: 'Informe quem participou e o seu nome.' });
     await prisma.implantacaoTreinamentoFase.update({ where: { id: f.id }, data: { participantes: b.data.participantes, confirmado_em: new Date(), confirmado_por: b.data.nome } });
     await atividade(imp.id, 'TREINAMENTO', `✍️ ${b.data.nome} confirmou o treinamento da fase ${f.ordem} (${f.nome}): ${b.data.participantes.join(', ')}`, { nome: 'Cliente (página de acompanhamento)' });
-    if (imp.tecnico_id) await avisarTecnico(prisma, { para_id: imp.tecnico_id, implantacao_id: imp.id, origem: 'SISTEMA', texto: `✍️ ${imp.cliente_razao_social} confirmou o treinamento da fase ${f.ordem} (${b.data.participantes.length} participante(s)).` }).catch(() => null);
+    for (const tid of tecnicosDoCard(imp)) await avisarTecnico(prisma, { para_id: tid, implantacao_id: imp.id, origem: 'SISTEMA', texto: `✍️ ${imp.cliente_razao_social} confirmou o treinamento da fase ${f.ordem} (${b.data.participantes.length} participante(s)).` }).catch(() => null);
     return reply.send({ status: 'success' });
   });
 
@@ -1174,7 +1175,7 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
       const ob = await prisma.implantacaoChecklistItem.findMany({ where: { implantacao_id: imp.id, grupo: 'ONBOARDING' }, select: { feito: true } });
       if (ob.length && ob.every(x => x.feito)) await prisma.implantacao.update({ where: { id: imp.id }, data: { onboarding_concluido_em: new Date() } });
       await atividade(imp.id, 'NOTA', `✅ Cliente aprovou o diagnóstico do onboarding técnico: ${nome}`, { nome: `${nome} (cliente)` });
-      if (imp.tecnico_id) await avisarTecnico(prisma, { para_id: imp.tecnico_id, implantacao_id: imp.id, origem: 'SISTEMA', texto: `${imp.cliente_razao_social}: o cliente (${nome}) aprovou o diagnóstico do onboarding.` });
+      for (const tid of tecnicosDoCard(imp)) await avisarTecnico(prisma, { para_id: tid, implantacao_id: imp.id, origem: 'SISTEMA', texto: `${imp.cliente_razao_social}: o cliente (${nome}) aprovou o diagnóstico do onboarding.` });
     }
     return reply.send({ status: 'success' });
   });
@@ -1205,8 +1206,8 @@ export async function implantacaoPortalRoutes(fastify: FastifyInstance, options:
     const resposta = b.success ? (b.data.resposta || '').trim() || null : null;
     await prisma.implantacaoEspera.update({ where: { id: e.id }, data: { fim: new Date(), resolvida_por_nome: d.nome, resposta } });
     await atividade(e.implantacao_id, 'CRONOMETRO', `🧪 Chamado interno voltou para teste: ${d.nome} marcou como resolvido${resposta ? `: ${resposta}` : ''}`, { nome: d.nome });
-    const imp = await prisma.implantacao.findUnique({ where: { id: e.implantacao_id }, select: { tecnico_id: true, cliente_razao_social: true } });
-    if (imp?.tecnico_id) await avisarTecnico(prisma, { para_id: imp.tecnico_id, implantacao_id: e.implantacao_id, origem: 'SISTEMA', prioridade: 'URGENTE', texto: `${d.nome} devolveu o chamado de ${imp.cliente_razao_social}${resposta ? `: ${resposta}` : ''}. Teste e marque "Funcionou" ou "Não funcionou" no card.` });
+    const imp = await prisma.implantacao.findUnique({ where: { id: e.implantacao_id }, select: { tecnico_id: true, tecnico_apoio_id: true, cliente_razao_social: true } });
+    if (imp) for (const tid of tecnicosDoCard(imp)) await avisarTecnico(prisma, { para_id: tid, implantacao_id: e.implantacao_id, origem: 'SISTEMA', prioridade: 'URGENTE', texto: `${d.nome} devolveu o chamado de ${imp.cliente_razao_social}${resposta ? `: ${resposta}` : ''}. Teste e marque "Funcionou" ou "Não funcionou" no card.` });
     return reply.send({ status: 'success' });
   });
 

@@ -2578,3 +2578,10 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - `backend/src/lib/assistente/bate-papo-agente.ts` (novo, puro): `classificar()` (ELOGIO, AGRADECIMENTO, SAUDACAO, DIA, DESPEDIDA, REGRA, DESCONHECIDO, por palavras sem acento), `respostaLocal()`, `confirmacaoRegra()`, `respostaSemEntender()`, `instrucaoEhConversa()` e `AGENTES_MASCULINOS`. A frase muda com um "sorteio" (nº de mensagens + tamanho do texto).
 - `agentes-conversa.service.ts` › `falarComAgente()`: classifica primeiro; carrega status/números (`montarEscritorio`) e últimas ações (`historicoAgente`), ambos só banco. Grava a mensagem da Jessica como `INSTRUCAO` só se for regra (senão `PERGUNTA`). IA (`chamarGemini`, `agente: conversa-<id>`) só para `DESCONHECIDO` fora do modo instrução; erro da IA cai em `respostaSemEntender()`. Prompt da IA ajustado para bate-papo curto.
 - Teste: `backend/tests/bate-papo-agente.test.ts` (4, inclui o caso da Mila).
+
+### Atualização 08/12/2026: técnico de apoio no card da implantação
+
+- **Banco:** `Implantacao.tecnico_apoio_id` e `tecnico_apoio_nome` (texto, opcionais) + índice `tecnico_apoio_id`.
+- **Regra única:** `backend/src/lib/implantacao/apoio.ts`: `doTecnico(uid)` (filtro Prisma `OR` responsável/apoio), `ehTecnicoDoCard(imp, uid)` e `tecnicosDoCard(imp)` (destinatários dos avisos, sem repetir). Teste `tests/implantacao-apoio.test.ts` (3).
+- **Onde vale:** `routes/implantacao-portal.ts` (quadro, busca, onboarding, pós-venda, Meu dia, "Sua vez", recados `soDoDesignado`, `demanda()` e avisos ao técnico), `routes/implantacoes.ts` (`escopoTecnico`), `routes/implantacao-cronometro.ts` (`podeNaDemanda`, resolver espera, esperas abertas), `routes/implantacao-registros.ts`, `routes/agenda-tecnico.ts` (`cardDe`), `routes/complementos.ts` (alertas de prazo) e `services/implantacao-portal.service.ts` (chamado parado e devolvido pelo WhatsApp).
+- **Designação:** `designarApoio` em `services/implantacao-designar.service.ts` grava, anota no histórico (`DESIGNACAO`) e avisa o apoio no portal e no WhatsApp (salvo se ele desligou). Indicadores por técnico continuam por `tecnico_id`.

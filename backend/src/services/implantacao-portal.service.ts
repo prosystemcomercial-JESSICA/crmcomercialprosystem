@@ -8,6 +8,7 @@ import { registrarAcaoAgente } from '@/lib/assistente/escritorio';
 import { numeroWhatsapp, ultimos8 } from '@/lib/assistente/campanhas';
 import { diaSP, temposDaDemanda, ticketsDaDemanda, ESPERAS_INTERNAS } from '@/lib/implantacao/cronometro';
 import { CONTATO_GERAL, LINK_CONTATO_GERAL } from '@/lib/triagem/fluxo';
+import { tecnicosDoCard } from '@/lib/implantacao/apoio';
 import { normalizarItemCatalogo, textoPadraoOferta, instrucaoOferta, linhaHistoricoOferta, ehIntegracao, type ItemCatalogo } from '@/lib/implantacao/oferta';
 import {
   SLA_PADRAO, TIPOS_SERVICO, COLUNAS, colunaDe, situacaoSla, prazosPadrao, horasUteisEntre, inferirTipoServico,
@@ -699,7 +700,7 @@ export async function rodarPortal(prisma: PrismaClient, agora = new Date()) {
 
   // 1) Chamado interno (desenvolvimento ou N3) com o setor há mais de X horas úteis: aviso ao técnico e à gestão
   // (o Sinval só é lembrado se SINVAL_RECEBE_CHAMADOS estiver ligado).
-  const esperas = await prisma.implantacaoEspera.findMany({ where: { tipo: { in: ESPERAS_INTERNAS }, fim: null }, include: { implantacao: { select: { id: true, cliente_razao_social: true, tecnico_id: true } } } });
+  const esperas = await prisma.implantacaoEspera.findMany({ where: { tipo: { in: ESPERAS_INTERNAS }, fim: null }, include: { implantacao: { select: { id: true, cliente_razao_social: true, tecnico_id: true, tecnico_apoio_id: true } } } });
   for (const e of esperas) {
     if (horasUteisEntre(e.lembrete_em || e.inicio, agora) < cfg.programacao.lembrete_horas) continue;
     const enviou = e.tipo === 'PROGRAMACAO' ? await avisarProgramacao(prisma, e.id, true) : false;
@@ -707,7 +708,7 @@ export async function rodarPortal(prisma: PrismaClient, agora = new Date()) {
     const h = Math.round(horasUteisEntre(e.inicio, agora));
     const setor = e.tipo === 'N3' ? 'o N3' : `o desenvolvimento (${cfg.programacao.nome})`;
     await avisarGestao(prisma, `espera.${e.id}.${hoje}`, `⏳ *${e.implantacao.cliente_razao_social}*: chamado com ${setor} há ${h}h úteis.\nMotivo: ${e.motivo}`);
-    if (e.implantacao.tecnico_id) await avisarTecnico(prisma, { para_id: e.implantacao.tecnico_id, implantacao_id: e.implantacao.id, origem: 'SISTEMA', texto: `${e.implantacao.cliente_razao_social}: o chamado com ${setor} está aberto há ${h}h úteis. Cobre o setor e, quando voltar, marque no card.` });
+    for (const tid of tecnicosDoCard(e.implantacao)) await avisarTecnico(prisma, { para_id: tid, implantacao_id: e.implantacao.id, origem: 'SISTEMA', texto: `${e.implantacao.cliente_razao_social}: o chamado com ${setor} está aberto há ${h}h úteis. Cobre o setor e, quando voltar, marque no card.` });
   }
 
   // 1b) Chamado interno que voltou e está em teste há 1 dia útil (jornada de 9h): lembra o técnico de fechar ou devolver.
@@ -955,7 +956,7 @@ export async function responderOtavio(prisma: PrismaClient, token: string, numer
 
   // Programação: "resolvido ..." fecha a espera (se houver só uma, ou pelo número da lista).
   if (ehProgramacao && /^\s*resolvid/i.test(texto)) {
-    const abertas = await prisma.implantacaoEspera.findMany({ where: { tipo: 'PROGRAMACAO', fim: null }, include: { implantacao: { select: { cliente_razao_social: true, tecnico_id: true } } }, orderBy: { inicio: 'asc' } });
+    const abertas = await prisma.implantacaoEspera.findMany({ where: { tipo: 'PROGRAMACAO', fim: null }, include: { implantacao: { select: { cliente_razao_social: true, tecnico_id: true, tecnico_apoio_id: true } } }, orderBy: { inicio: 'asc' } });
     if (!abertas.length) return responder('Não há nenhuma pendência aberta para a programação agora. 👍');
     const m = texto.match(/^\s*resolvid[oa]?\s*(\d+)?\s*[:\-.,]?\s*([\s\S]*)$/i);
     const n = m?.[1] ? Number(m[1]) : null;
@@ -965,7 +966,7 @@ export async function responderOtavio(prisma: PrismaClient, token: string, numer
     const resposta = (m?.[2] || '').trim() || null;
     await prisma.implantacaoEspera.update({ where: { id: e.id }, data: { fim: new Date(), resolvida_por_nome: cfg.programacao.nome, resposta } });
     await linha(prisma, e.implantacao_id, 'CRONOMETRO', `🧪 Chamado interno voltou para teste: ${cfg.programacao.nome} marcou como resolvido pelo WhatsApp${resposta ? `: ${resposta}` : ''}`);
-    if (e.implantacao.tecnico_id) await avisarTecnico(prisma, { para_id: e.implantacao.tecnico_id, implantacao_id: e.implantacao_id, origem: 'SISTEMA', prioridade: 'URGENTE', texto: `${cfg.programacao.nome} devolveu o chamado de ${e.implantacao.cliente_razao_social}${resposta ? `: ${resposta}` : ''}. Teste e marque "Funcionou" ou "Não funcionou" no card.` });
+    for (const tid of tecnicosDoCard(e.implantacao)) await avisarTecnico(prisma, { para_id: tid, implantacao_id: e.implantacao_id, origem: 'SISTEMA', prioridade: 'URGENTE', texto: `${cfg.programacao.nome} devolveu o chamado de ${e.implantacao.cliente_razao_social}${resposta ? `: ${resposta}` : ''}. Teste e marque "Funcionou" ou "Não funcionou" no card.` });
     registrarAcaoAgente('otavio', `${cfg.programacao.nome} resolveu a pendência de ${e.implantacao.cliente_razao_social}`);
     return responder(`Obrigado! Marquei como resolvida a pendência de ${e.implantacao.cliente_razao_social} e avisei o técnico.`);
   }

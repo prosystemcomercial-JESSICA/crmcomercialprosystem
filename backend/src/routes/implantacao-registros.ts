@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { getUser, podeVerTudo } from '@/lib/scope';
 import { ehCargoTecnico } from '@/lib/implantacao/portal';
+import { ehTecnicoDoCard } from '@/lib/implantacao/apoio';
 import { montarHistorico, CATEGORIAS_PRINT } from '@/lib/implantacao/historico';
 import { registrarAuditoriaAcao } from '@/lib/auditoria';
 import { salvarArquivoCliente } from '@/services/implantacao-portal.service';
@@ -26,9 +27,9 @@ export async function implantacaoRegistrosRoutes(fastify: FastifyInstance, optio
   const exigirLogin = (request: any, reply: any) => { const u = getUser(request); if (!u) { reply.status(401).send({ status: 'error', message: 'Faça login' }); return null; } return u; };
   /** Demanda acessível ao usuário (técnico: só as dele; gestão: todas). */
   const demanda = async (u: any, id: string) => {
-    const imp = await prisma.implantacao.findUnique({ where: { id }, select: { id: true, tecnico_id: true, cliente_razao_social: true } });
+    const imp = await prisma.implantacao.findUnique({ where: { id }, select: { id: true, tecnico_id: true, tecnico_apoio_id: true, cliente_razao_social: true } });
     if (!imp) return null;
-    if (ehCargoTecnico(u?.role) && imp.tecnico_id !== u.id && !ehGestaoTecnica(u)) return null;
+    if (ehCargoTecnico(u?.role) && !ehTecnicoDoCard(imp, u.id) && !ehGestaoTecnica(u)) return null;
     return imp;
   };
   const publico = (r: any, u: any) => {

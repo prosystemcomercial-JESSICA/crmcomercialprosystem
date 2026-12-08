@@ -2532,3 +2532,10 @@ Cartão Backup em Configurações: texto explica o backup automático (3h e 14h)
 ### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
 
 Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"; campo "Fale com <agente>…"; texto vazio "Converse com <agente> ou deixe uma instrução". Mensagem da Jessica que não virou regra aparece em azul, sem o selo "📌 Instrução". Tom das respostas: curto, caloroso, com emoji, como WhatsApp.
+
+### Atualização 08/12/2026: técnico de apoio no card da implantação
+
+- **Cabeçalho do card:** "Técnico Lucas Diniz e Felipe Nacimento (apoio)".
+- **Card do Quadro:** as iniciais do apoio aparecem ao lado das do responsável, com borda tracejada; dica "Apoio: Nome".
+- **Lista:** coluna Técnico mostra "Lucas + Felipe".
+- **Visão geral:** linha "Apoio" junto de Plano, Vendedor e Técnico; para a gestão, cartão "Técnico de apoio" (seletor com a carga de cada técnico, opção "Sem apoio" e a frase "Trabalha junto com o responsável: vê o card, mexe nele e recebe os avisos").

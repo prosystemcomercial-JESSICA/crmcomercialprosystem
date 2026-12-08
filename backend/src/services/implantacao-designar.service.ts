@@ -89,6 +89,27 @@ export async function designarTecnico(
   return { imp, aviso };
 }
 
+/**
+ * Técnico de apoio do card (pedido da Jessica, 08/12/2026): trabalha junto com o responsável, vê o card e recebe
+ * os avisos. `tecnico = null` tira o apoio. O apoio recebe o aviso no portal e no WhatsApp (salvo se desligou).
+ */
+export async function designarApoio(
+  prisma: PrismaClient, id: string, tecnico: { id: string; nome: string } | null, ator?: { id?: string; nome?: string } | null,
+) {
+  const antes = await prisma.implantacao.findUnique({ where: { id }, select: { tecnico_id: true, tecnico_apoio_id: true, tecnico_apoio_nome: true } });
+  if (!antes) throw new Error('Demanda não encontrada');
+  if (tecnico && tecnico.id === antes.tecnico_id) throw new Error('Esse técnico já é o responsável pelo card');
+  if ((tecnico?.id || null) === antes.tecnico_apoio_id) return { imp: await prisma.implantacao.findUnique({ where: { id } }), aviso: null };
+  const imp = await prisma.implantacao.update({ where: { id }, data: { tecnico_apoio_id: tecnico?.id || null, tecnico_apoio_nome: tecnico?.nome || null } });
+  await registrarAtividade(prisma, id, 'DESIGNACAO', tecnico ? `Técnico de apoio: ${tecnico.nome}` : `Técnico de apoio retirado (${antes.tecnico_apoio_nome || 'sem nome'})`, ator || undefined);
+  if (!tecnico) return { imp, aviso: null };
+  const aviso = await avisarTecnico(prisma, {
+    para_id: tecnico.id, implantacao_id: id, de: { id: ator?.id, nome: ator?.nome }, whatsapp: true, titulo: '🤝 Apoio em demanda',
+    texto: `Você entrou como técnico de apoio em ${imp.cliente_razao_social}${imp.tecnico_nome ? `, junto com ${imp.tecnico_nome}` : ''} (${descricaoTipo(imp)}).\n\nAbra o card no portal: ${linkCardPortal(id)}`,
+  }).catch(() => null);
+  return { imp, aviso };
+}
+
 /** Técnico padrão ativo (Lucas Diniz), achado pelo nome; null se não houver cadastro ativo com esse nome. */
 export async function tecnicoPadrao(prisma: PrismaClient): Promise<{ id: string; nome: string; telefone: string | null } | null> {
   const rows: any[] = await prisma.$queryRawUnsafe<any[]>(

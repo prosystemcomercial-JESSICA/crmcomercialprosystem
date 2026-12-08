@@ -2559,3 +2559,7 @@ Sem mudança de banco. `POST /backups` (requireAuth) → `202 {iniciado:true}` o
 ### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
 
 Sem mudança de banco. `POST /assistente/escritorio/agentes/:id/mensagem` igual (tipo `INSTRUCAO`|`PERGUNTA`, texto, equipe). Mudou só o efeito: `AgenteInstrucao` é criada apenas quando a mensagem é regra; `AgenteMensagem.tipo` da Jessica fica `PERGUNTA` quando um elogio/saudação foi mandado como instrução.
+
+### Atualização 08/12/2026: técnico de apoio no card da implantação
+
+Banco: `ALTER TABLE Implantacao ADD COLUMN tecnico_apoio_id VARCHAR(191) NULL, ADD COLUMN tecnico_apoio_nome VARCHAR(191) NULL, ADD INDEX Implantacao_tecnico_apoio_id_idx (tecnico_apoio_id);`. Rota nova `POST /implantacoes/:id/apoio` (requireGestor) com `{ tecnico_id: string | null }` → `{ status, data: Implantacao, aviso_whatsapp }`; 404 se o técnico não existe ou está inativo; 400 se é o próprio responsável. `GET /implantacoes/quadro` devolve `tecnico_apoio_id` e `tecnico_apoio_nome`; o detalhe do card já devolve a implantação inteira.

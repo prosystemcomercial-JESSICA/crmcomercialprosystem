@@ -2597,3 +2597,11 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Requisito novo:** a conversa do Escritório virtual responde na hora, **sem IA**, reconhecendo o tipo de mensagem pelas palavras: elogio, agradecimento, saudação, pergunta sobre o dia, despedida e regra. As respostas variam e usam os dados reais do agente (status, números do dia, últimas ações), com concordância de gênero (Rafael, Julio, Heitor... no masculino).
 - **Elogio não vira regra:** no modo "Dar instrução", elogio, agradecimento, saudação e despedida ficam como conversa. Só o resto é gravado como instrução, e o agente confirma com as próprias palavras, sem repetir a frase entre aspas.
 - **Plano B:** só a pergunta livre que o bate-papo não reconhece vai para a IA (se houver chave). Sem chave ou com a IA fora, o agente diz o que sabe responder. O botão "❓ Perguntar" passou a "💬 Conversar".
+
+### Atualização 08/12/2026: técnico de apoio no card da implantação
+
+- **Pedido da Jessica (print do card da Estação Raiz):** "Coloque também o novo técnico cadastrado como usuário Felipe". Escolheu "Felipe junto no card": o card passa a ter o técnico responsável e um técnico de apoio.
+- **Regra:** o apoio vê o card no Quadro, no Meu dia e na busca, mexe nele como o responsável (ficha, roteiro, cronômetro, agenda, esperas, prints) e recebe os mesmos avisos automáticos do card (tarefa do cliente entregue, treino confirmado, diagnóstico aprovado, chamado devolvido, chamado parado, card devolvido pela supervisão). O "Sua vez" vale para os dois.
+- **Continua no responsável:** os indicadores por técnico (viradas, prazo, retrabalho, horas), a carga do seletor e o técnico padrão dos contratos novos (Lucas Diniz). As horas contam para quem deu o Play.
+- **Quem escolhe:** só a gestão, em Visão geral › "Técnico de apoio" (aparece depois de ter responsável). "Sem apoio" tira. O apoio não pode ser o próprio responsável.
+- **Feito em produção:** Felipe Nacimento (técnico de implantação, cadastrado em 08/12/2026) entrou como apoio do card da Estação Raiz Perfumaria & Cosméticos.

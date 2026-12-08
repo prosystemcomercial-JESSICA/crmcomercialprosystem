@@ -3,8 +3,9 @@ import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { requireGestor, podeVerTudo } from '@/lib/scope';
 import { confirmarImplantacao } from '@/lib/comissao-fluxo';
+import { doTecnico } from '@/lib/implantacao/apoio';
 import { faseDoItemTreinamento, CHECKLIST_PADRAO, checklistDoPerfil, colunaDaEtapa, onboardingItensDoPerfil, perfilDe, onboardingOk, ehLegado, ITEM_PERGUNTAS, itemPelaFicha, dadosDaFicha, rotuloCampoColeta, ehCargoTecnico, desdeQuadro } from '@/lib/implantacao/portal';
-import { designarTecnico, registrarAtividade } from '@/services/implantacao-designar.service';
+import { designarTecnico, designarApoio, registrarAtividade } from '@/services/implantacao-designar.service';
 import { avisarTecnico, garantirFasesTreinamento, obterConfigPortal, criarTarefasClientePadrao, segmentoDaImplantacao, perfilDaImplantacao, sincronizarOnboardingPelaFicha, moverAoIniciarOnboarding, TESTES_PADRAO } from '@/services/implantacao-portal.service';
 
 /**
@@ -45,11 +46,11 @@ function statusPrazo(prazo?: Date | string | null, concluido?: Date | string | n
 export async function implantacoesRoutes(fastify: FastifyInstance, options: { prisma: PrismaClient }) {
   const { prisma } = options;
 
-  // Filtro de escopo: técnico de implantação só vê as designadas a ele.
+  // Filtro de escopo: técnico de implantação só vê as designadas a ele (responsável ou apoio).
   const escopoTecnico = (request: any): Record<string, any> => {
     const user = request.user;
     if (podeVerTudo(user)) return {};
-    if (ehCargoTecnico(user?.role)) return { tecnico_id: user.id };
+    if (ehCargoTecnico(user?.role)) return doTecnico(user.id);
     return {}; // demais papéis (comercial) seguem regra da rota
   };
 
@@ -178,6 +179,29 @@ export async function implantacoesRoutes(fastify: FastifyInstance, options: { pr
 
     const { imp, aviso } = await designarTecnico(prisma, id, tecnico, ator);
     return reply.send({ status: 'success', data: imp, aviso_whatsapp: aviso?.whatsapp || 'FALHOU' });
+  });
+
+  // ── TÉCNICO DE APOIO (gestão), pedido da Jessica em 08/12/2026: trabalha junto com o responsável no card.
+  // tecnico_id vazio/null tira o apoio.
+  fastify.post('/implantacoes/:id/apoio', async (request, reply) => {
+    if (!requireGestor(request, reply)) return;
+    const { id } = request.params as { id: string };
+    const body = z.object({ tecnico_id: z.string().nullable().optional() }).safeParse(request.body || {});
+    if (!body.success) return reply.status(400).send({ status: 'error', message: 'Técnico inválido' });
+    let tecnico: { id: string; nome: string } | null = null;
+    if (body.data.tecnico_id) {
+      const tec: any[] = await prisma.$queryRawUnsafe<any[]>(
+        `SELECT id, nome FROM UsuarioCRM WHERE id = ? AND status = 'ATIVO' LIMIT 1`, body.data.tecnico_id
+      ).catch(() => []);
+      if (!tec.length) return reply.status(404).send({ status: 'error', message: 'Técnico não encontrado' });
+      tecnico = { id: tec[0].id, nome: String(tec[0].nome || '').trim() };
+    }
+    try {
+      const { imp, aviso } = await designarApoio(prisma, id, tecnico, (request as any).user);
+      return reply.send({ status: 'success', data: imp, aviso_whatsapp: tecnico ? (aviso?.whatsapp || 'FALHOU') : null });
+    } catch (e: any) {
+      return reply.status(400).send({ status: 'error', message: e?.message || 'Não deu para salvar o apoio' });
+    }
   });
 
   // ── MOVER etapa de execução (técnico ou gestão)

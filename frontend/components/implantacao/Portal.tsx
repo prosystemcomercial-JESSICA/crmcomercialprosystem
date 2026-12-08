@@ -99,9 +99,9 @@ export function QuadroDemandas({ gestao, abrirId, onAberto }: { gestao: boolean;
   const colunas = dados?.colunas || [];
   const filtro = busca.trim().toLowerCase();
   const doModulo = (dados?.cards || []).filter(c => !modulo || c.modulo === modulo);
-  const cards = doModulo.filter(c => !filtro || `${c.cliente_razao_social} ${c.cliente_cnpj || ''} ${c.tecnico_nome || ''}`.toLowerCase().includes(filtro))
+  const cards = doModulo.filter(c => !filtro || `${c.cliente_razao_social} ${c.cliente_cnpj || ''} ${c.tecnico_nome || ''} ${c.tecnico_apoio_nome || ''}`.toLowerCase().includes(filtro))
     .filter(c => !soRisco || (c.saude && c.saude.nivel !== 'VERDE'))
-    .filter(c => !rapidos.includes('meus') || c.tecnico_id === meuId)
+    .filter(c => !rapidos.includes('meus') || c.tecnico_id === meuId || c.tecnico_apoio_id === meuId)
     .filter(c => !rapidos.includes('virada') || (c.virada_inicio_em && !c.virada_fim_em) || (c.virada_agendada_para && !c.virada_inicio_em && new Date(c.virada_agendada_para).getTime() - Date.now() < 7 * 864e5))
     .filter(c => !rapidos.includes('cliente') || c.esperas_abertas.some((e: any) => e.tipo === 'CLIENTE'));
   const emRisco = doModulo.filter(c => c.saude && c.saude.nivel !== 'VERDE').length;
@@ -218,7 +218,7 @@ export function QuadroDemandas({ gestao, abrirId, onAberto }: { gestao: boolean;
                   {c.modulo === 'IMPLANTACAO' && !c.onboarding_ok && !c.legado && <OnboardingNoCard c={c} />}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px 8px', flexWrap: 'wrap', minWidth: 0 }}>
                     <span style={{ flex: '0 1 auto', minWidth: 0, maxWidth: '100%', display: 'flex' }}><SlaBadge sla={c.sla} etapa={c.sla_etapa} /></span>
-                    <span style={{ marginLeft: 'auto', flexShrink: 0 }}><Iniciais nome={c.tecnico_nome} /></span>
+                    <span style={{ marginLeft: 'auto', flexShrink: 0, display: 'inline-flex', gap: 3 }}><Iniciais nome={c.tecnico_nome} />{c.tecnico_apoio_nome && <Iniciais nome={c.tecnico_apoio_nome} apoio />}</span>
                   </div>
                   <div title={`${c.progresso}% concluído`} style={{ height: 3, borderRadius: 99, background: 'var(--t-content-bg)', margin: '2px -2px -4px' }}>
                     <div style={{ height: 3, borderRadius: 99, width: `${c.progresso}%`, background: c.progresso >= 100 ? '#16a34a' : '#286397' }} />
@@ -323,7 +323,7 @@ export function FichaDemanda({ id, gestao, onClose, abaInicial }: { id: string; 
           </div>
           <h2 title={i.cliente_razao_social}>{i.cliente_razao_social}</h2>
           <div className="pf-meta">
-            {[i.cliente_cnpj, i.plano, i.tecnico_nome ? `Técnico ${i.tecnico_nome}` : 'Sem técnico', d.prazo_ajuste_ms >= 36e5 ? `prazo pausado +${Math.round(d.prazo_ajuste_ms / 36e5)}h (espera do cliente)` : null].filter(Boolean).map((t, k) => <span key={k}>{k ? <span style={{ marginRight: 8, opacity: .5 }}>·</span> : null}{t}</span>)}
+            {[i.cliente_cnpj, i.plano, i.tecnico_nome ? `Técnico ${i.tecnico_nome.trim()}${i.tecnico_apoio_nome ? ` e ${i.tecnico_apoio_nome.trim()} (apoio)` : ''}` : 'Sem técnico', d.prazo_ajuste_ms >= 36e5 ? `prazo pausado +${Math.round(d.prazo_ajuste_ms / 36e5)}h (espera do cliente)` : null].filter(Boolean).map((t, k) => <span key={k}>{k ? <span style={{ marginRight: 8, opacity: .5 }}>·</span> : null}{t}</span>)}
           </div>
         </div>
         <div className="pf-marcos"><LinhaMarcos d={d} /></div>
@@ -674,6 +674,7 @@ function AbaResumo({ d, gestao, recarregar }: { d: any; gestao: boolean; recarre
         {!gestao && <span style={{ fontSize: 12, color: 'var(--t-text-muted)' }}>Só a gestão altera os prazos.</span>}
       </div>
       {gestao && <DesignarTecnico id={i.id} tecnicoId={i.tecnico_id} recarregar={recarregar} />}
+      {gestao && i.tecnico_id && <DesignarApoio id={i.id} tecnicoId={i.tecnico_id} apoioId={i.tecnico_apoio_id} recarregar={recarregar} />}
       {gestao && <EnviarAviso implantacaoId={i.id} tecnicoId={i.tecnico_id} />}
     </div>
   );
@@ -781,6 +782,31 @@ function DesignarTecnico({ id, tecnicoId, recarregar, embutido }: { id: string; 
     <div style={{ ...cartao, padding: 14, display: 'grid', gap: 8 }}>
       <div style={rotulo}>Técnico responsável</div>
       {seletor}
+    </div>
+  );
+}
+
+// Técnico de apoio (pedido da Jessica, 08/12/2026): trabalha junto com o responsável no card, vê o card e recebe os avisos.
+function DesignarApoio({ id, tecnicoId, apoioId, recarregar }: { id: string; tecnicoId?: string | null; apoioId?: string | null; recarregar: () => void }) {
+  const [tecnicos, setTecnicos] = useState<any[]>([]);
+  useEffect(() => { apiClient.getTecnicosImplantacao(true).then(r => setTecnicos(r.data.data || [])).catch(() => {}); }, []);
+  const salvar = async (tid: string) => {
+    try {
+      const r = await apiClient.designarApoio(id, tid || null);
+      recarregar();
+      const w = r.data?.aviso_whatsapp;
+      if (w && AVISO_WPP[w]) alert(AVISO_WPP[w]);
+    } catch (e) { alert(erroDe(e)); }
+  };
+  const carga = (t: any) => (t.ativas == null ? '' : ` · ${t.ativas} ativas${t.em_virada ? ` · ${t.em_virada} em virada` : ''} · ${t.horas_mes}h no mês`);
+  return (
+    <div style={{ ...cartao, padding: 14, display: 'grid', gap: 8 }}>
+      <div style={rotulo}>Técnico de apoio</div>
+      <select value={apoioId || ''} onChange={e => salvar(e.target.value)} className="ps-input" style={{ width: 'auto', maxWidth: '100%', minHeight: 40 }}>
+        <option value="">Sem apoio</option>
+        {tecnicos.filter(t => t.id !== tecnicoId).map(t => <option key={t.id} value={t.id}>{t.nome}{carga(t)}</option>)}
+      </select>
+      <span style={{ fontSize: 12, color: 'var(--t-text-muted)' }}>Trabalha junto com o responsável: vê o card, mexe nele e recebe os avisos.</span>
     </div>
   );
 }
@@ -1262,7 +1288,7 @@ function FaixaProximoPasso({ d, gestao, aba, irPara, recarregar }: { d: any; ges
   const [devolvendo, setDevolvendo] = useState(false);
   const [motivo, setMotivo] = useState('');
   if (!p || p.quem === 'NINGUEM') return null;
-  const souTecnico = !!user?.id && user.id === i.tecnico_id;
+  const souTecnico = !!user?.id && (user.id === i.tecnico_id || user.id === i.tecnico_apoio_id);
   const rodandoAqui = sessao?.implantacao_id === i.id;
   const run = async (f: () => Promise<any>, confirma?: string) => {
     if (confirma && !confirm(confirma)) return;
@@ -1743,7 +1769,7 @@ function VistaLista({ cards, abrir }: { cards: any[]; abrir: (id: string) => voi
               <td style={{ padding: '10px 12px', fontSize: 13 }}><div style={{ fontWeight: 600, color: 'var(--t-text-primary)' }}>{c.cliente_razao_social}</div><div style={{ fontSize: 12, color: 'var(--t-text-muted)' }}>{c.modulo === 'SERVICO' ? c.tipo_servico_label || 'Serviço' : c.tipo_base === 'BANCO_ZERADO' ? 'Banco zerado' : 'Conversão'}</div></td>
               <td style={{ padding: '10px 12px', fontSize: 13, color: 'var(--t-text-secondary)', whiteSpace: 'nowrap' }}>{nomeCol[c.coluna] || c.coluna}</td>
               <td style={{ padding: '10px 12px', fontSize: 13, color: 'var(--t-text-primary)' }}>{c.proximo_passo?.titulo || '—'}</td>
-              <td style={{ padding: '10px 12px', fontSize: 13, color: c.tecnico_nome ? 'var(--t-text-secondary)' : '#dc2626', whiteSpace: 'nowrap' }}>{c.tecnico_nome ? c.tecnico_nome.split(' ')[0] : 'sem técnico'}</td>
+              <td style={{ padding: '10px 12px', fontSize: 13, color: c.tecnico_nome ? 'var(--t-text-secondary)' : '#dc2626', whiteSpace: 'nowrap' }}>{c.tecnico_nome ? `${c.tecnico_nome.split(' ')[0]}${c.tecnico_apoio_nome ? ` + ${c.tecnico_apoio_nome.split(' ')[0]}` : ''}` : 'sem técnico'}</td>
               <td style={{ padding: '10px 12px' }}><SlaBadge sla={c.sla} etapa={c.sla_etapa} /></td>
             </tr>
           ))}
@@ -2257,10 +2283,10 @@ function PreferenciaAvisos() {
 }
 
 /** Iniciais do técnico no cartão do quadro (o nome completo aparece ao passar o mouse). */
-function Iniciais({ nome }: { nome?: string | null }) {
+function Iniciais({ nome, apoio }: { nome?: string | null; apoio?: boolean }) {
   if (!nome) return <span title="Sem técnico" style={{ fontSize: 11, fontWeight: 600, color: '#dc2626' }}>sem técnico</span>;
   const ini = nome.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
-  return <span title={nome} style={{ width: 26, height: 26, borderRadius: 99, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: '#286397', background: '#28639714', flexShrink: 0 }}>{ini}</span>;
+  return <span title={apoio ? `Apoio: ${nome}` : nome} style={{ width: 26, height: 26, borderRadius: 99, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: '#286397', background: '#28639714', flexShrink: 0, ...(apoio ? { border: '1px dashed #28639780' } : {}) }}>{ini}</span>;
 }
 
 // ─── Linguagem visual do card (ordem de serviço): bordas finas, cor só para ação ───
@@ -2443,7 +2469,7 @@ function AbaFichaCliente({ d }: { d: any }) {
         </div>
         {vendido && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: 'var(--t-text-primary)', textWrap: 'pretty' as any, whiteSpace: 'pre-wrap' }}>{vendido}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 28, rowGap: 10 }}>
-          {([['Plano', i.plano || c?.plano], ['Vendedor', i.vendedor_nome], ['Técnico', i.tecnico_nome], ['Entrou em', dataBR(i.data_assinatura)]] as [string, any][]).map(([l, v]) => (
+          {([['Plano', i.plano || c?.plano], ['Vendedor', i.vendedor_nome], ['Técnico', i.tecnico_nome], ...(i.tecnico_apoio_nome ? [['Apoio', i.tecnico_apoio_nome]] : []), ['Entrou em', dataBR(i.data_assinatura)]] as [string, any][]).map(([l, v]) => (
             <div key={l}>
               <div style={os.rotulo}>{l}</div>
               <div style={{ fontSize: 14, fontWeight: 600, color: l === 'Técnico' && !v ? '#b45309' : 'var(--t-text-primary)' }}>{v || (l === 'Técnico' ? 'não designado' : '—')}</div>

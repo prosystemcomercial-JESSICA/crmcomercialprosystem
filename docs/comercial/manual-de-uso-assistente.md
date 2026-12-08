@@ -1885,3 +1885,7 @@ Pergunte o motivo uma vez. Se o cliente não quiser dizer, escolha "Não informo
 ## Backup pela tela (desde 03/12/2026)
 
 Em **Configurações › Backup**, o botão "Fazer backup agora" faz o backup completo do servidor (banco inteiro conferido, mensagens do WhatsApp e arquivos dos clientes), igual ao automático das 3h e 14h. Leva uns 4 minutos e você pode sair da tela. A lista mostra os últimos backups do servidor: selo verde "Completo" quer dizer que está tudo lá; "restauração testada" quer dizer que o servidor carregou o backup num banco à parte e as contagens bateram. A faixa amarela avisa se algo precisa de atenção (por exemplo, o MEGA ainda não ligado).
+
+## Técnico de apoio no card (desde 08/12/2026)
+
+No Portal Técnico, abra o card › **Visão geral** › **Técnico de apoio** e escolha quem vai trabalhar junto com o técnico responsável. O apoio passa a ver o card no Quadro e no Meu dia, pode mexer nele (ficha, roteiro, cronômetro, agenda) e recebe os mesmos avisos do card. Ele é avisado no portal e no WhatsApp quando entra. Para tirar, escolha **Sem apoio**. Os números do painel por técnico continuam contando só o responsável. O Felipe Nacimento já está como apoio no card da Estação Raiz.

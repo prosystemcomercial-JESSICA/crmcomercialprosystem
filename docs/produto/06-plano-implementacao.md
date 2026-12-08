@@ -2585,3 +2585,11 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - [x] Bate-papo sem IA com os agentes do Escritório; elogio não vira regra; IA só como plano B (03/12/2026).
 - [ ] Remover a instrução de parabéns gravada por engano na Mila em 03/12 (Jessica: Escritório › Mila › Conversar › "remover"; a desativação direta no banco ficou para a confirmação dela).
 - [ ] Se a Jessica sentir falta de algum assunto na conversa, acrescentar palavras e respostas em `bate-papo-agente.ts`.
+
+### Atualização 08/12/2026: técnico de apoio no card da implantação
+
+- [x] Colunas `tecnico_apoio_id`/`tecnico_apoio_nome`, regra `lib/implantacao/apoio.ts` e acesso/avisos nas rotas do portal.
+- [x] `POST /implantacoes/:id/apoio` e cartão "Técnico de apoio" na Visão geral; iniciais no Quadro e no cabeçalho.
+- [x] Felipe Nacimento como apoio no card da Estação Raiz.
+- [ ] Decidir se o apoio entra sozinho nos contratos novos (hoje só o Lucas é designado automaticamente).
+- [ ] Decidir se o painel de indicadores conta o apoio (hoje só o responsável).

@@ -1470,6 +1470,9 @@ model Implantacao {
   tecnico_id     String? // técnico de implantação designado
   tecnico_nome   String?
   designado_em   DateTime?
+  // Técnico de apoio (pedido da Jessica, 08/12/2026): trabalha junto no card, vê e recebe os avisos como o responsável.
+  tecnico_apoio_id   String?
+  tecnico_apoio_nome String?
   // Etapa da execução técnica (kanban do técnico)
   etapa_execucao String    @default("AGUARDANDO_DESIGNACAO")
   // AGUARDANDO_DESIGNACAO | DESIGNADO | EM_ANALISE | EM_CONVERSAO | EM_CONFIGURACAO | EM_TREINAMENTO | FINALIZADO
@@ -1542,6 +1545,7 @@ model Implantacao {
   @@index([status])
   @@index([etapa_execucao])
   @@index([tecnico_id])
+  @@index([tecnico_apoio_id])
   @@index([vendedor_id])
   @@index([mes_pagamento_comissao])
 }

@@ -53,7 +53,7 @@ export function RadarLeitura() {
     try {
       const r = await apiClient.getAvisosTecnico(true);
       setItens((r.data.data.avisos || [])// recados da gestão + avisos automáticos que foram para o técnico do card
-        .filter((a: any) => a.tipo !== 'TAREFA' && a.para_id !== a.de_id && (a.origem === 'GESTAO' || (a.implantacao?.tecnico_id && a.para_id === a.implantacao.tecnico_id))).slice(0, 30));
+        .filter((a: any) => a.tipo !== 'TAREFA' && a.para_id !== a.de_id && (a.origem === 'GESTAO' || (a.implantacao?.tecnico_id && a.para_id === a.implantacao.tecnico_id) || (a.implantacao?.tecnico_apoio_id && a.para_id === a.implantacao.tecnico_apoio_id))).slice(0, 30));
     } catch { /* sem login */ }
   }, []);
   useEffect(() => {

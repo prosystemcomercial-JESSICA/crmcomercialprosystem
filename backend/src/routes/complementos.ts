@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { ownerWhere, getUser, podeVerTudo, requireGestor } from '@/lib/scope';
 import { CORTE_PORTAL, alertaPrazoDemanda } from '@/lib/implantacao/portal';
+import { doTecnico } from '@/lib/implantacao/apoio';
 
 export async function complementosRoutes(fastify: FastifyInstance, options: { prisma: PrismaClient }) {
   const { prisma } = options;
@@ -237,7 +238,7 @@ export async function complementosRoutes(fastify: FastifyInstance, options: { pr
       const uid = user?.id || '__no_user__';
       const verTudo = podeVerTudo(user);
       const candidatas = await prisma.implantacao.findMany({
-        where: { status: { not: 'CANCELADA' }, data_assinatura: { gte: CORTE_PORTAL }, ...(verTudo ? {} : { tecnico_id: uid }) },
+        where: { status: { not: 'CANCELADA' }, data_assinatura: { gte: CORTE_PORTAL }, ...(verTudo ? {} : doTecnico(uid)) },
         select: {
           id: true, cliente_razao_social: true, modulo: true, status: true, coluna: true, etapa_execucao: true, data_assinatura: true,
           prazo_virada: true, prazo_finalizacao: true, data_instalacao: true, data_conclusao: true, virada_fim_em: true, concluida_fila_em: true,

@@ -1062,6 +1062,10 @@ class ApiClient {
   async designarTecnico(id: string, tecnico_id: string) {
     return this.client.post(`/implantacoes/${id}/designar`, { tecnico_id });
   }
+  /** Técnico de apoio do card (null tira o apoio). */
+  async designarApoio(id: string, tecnico_id: string | null) {
+    return this.client.post(`/implantacoes/${id}/apoio`, { tecnico_id });
+  }
   async moverEtapaImplantacao(id: string, etapa: string) {
     return this.client.post(`/implantacoes/${id}/etapa`, { etapa });
   }

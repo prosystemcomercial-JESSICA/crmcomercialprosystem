@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { getUser, podeVerTudo } from '@/lib/scope';
 import { ehCargoTecnico } from '@/lib/implantacao/portal';
+import { ehTecnicoDoCard } from '@/lib/implantacao/apoio';
 import { TIPOS_COMPROMISSO, ROTULO_ANTECEDENCIA, validarCompromisso } from '@/lib/implantacao/agenda-tecnico';
 
 /**
@@ -33,9 +34,9 @@ export async function agendaTecnicoRoutes(fastify: FastifyInstance, options: { p
 
   /** Card acessível (técnico: só os dele; gestão: todos). */
   const cardDe = async (u: any, id: string) => {
-    const imp = await prisma.implantacao.findUnique({ where: { id }, select: { id: true, cliente_razao_social: true, tecnico_id: true, tecnico_nome: true } });
+    const imp = await prisma.implantacao.findUnique({ where: { id }, select: { id: true, cliente_razao_social: true, tecnico_id: true, tecnico_nome: true, tecnico_apoio_id: true } });
     if (!imp) return null;
-    if (ehCargoTecnico(u?.role) && !ehGestaoTecnica(u) && imp.tecnico_id !== u.id) return null;
+    if (ehCargoTecnico(u?.role) && !ehGestaoTecnica(u) && !ehTecnicoDoCard(imp, u.id)) return null;
     return imp;
   };
   const podeMexer = (u: any, c: { tecnico_id: string; criado_por_id: string | null }) => ehGestaoTecnica(u) || c.tecnico_id === u.id || c.criado_por_id === u.id;

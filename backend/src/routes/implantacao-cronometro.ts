@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { getUser, podeVerTudo } from '@/lib/scope';
 import { onboardingOk, ehCargoTecnico, horasUteisEntre } from '@/lib/implantacao/portal';
+import { doTecnico, ehTecnicoDoCard } from '@/lib/implantacao/apoio';
 import { ETAPAS, TIPOS_SESSAO, TIPOS_ESPERA, NOME_ESPERA, ESPERAS_INTERNAS, ticketsDaDemanda, JORNADA_PADRAO, diaSP, emSP, fimAutomatico, resumoDoDia, temposDaDemanda, type Jornada } from '@/lib/implantacao/cronometro';
 import { moverAoIniciarOnboarding } from '@/services/implantacao-portal.service';
 
@@ -52,9 +53,9 @@ export async function implantacaoCronometroRoutes(fastify: FastifyInstance, opti
   const { prisma } = options;
 
   const podeNaDemanda = async (u: any, implantacaoId: string) => {
-    const imp = await prisma.implantacao.findUnique({ where: { id: implantacaoId }, select: { id: true, tecnico_id: true, cliente_razao_social: true } });
+    const imp = await prisma.implantacao.findUnique({ where: { id: implantacaoId }, select: { id: true, tecnico_id: true, tecnico_apoio_id: true, cliente_razao_social: true } });
     if (!imp) return null;
-    if (ehGestaoTecnica(u) || !ehCargoTecnico(u?.role) || imp.tecnico_id === u.id) return imp;
+    if (ehGestaoTecnica(u) || !ehCargoTecnico(u?.role) || ehTecnicoDoCard(imp, u.id)) return imp;
     return null;
   };
 
@@ -200,8 +201,8 @@ export async function implantacaoCronometroRoutes(fastify: FastifyInstance, opti
     if (!e || e.fim) return reply.status(404).send({ status: 'error', message: 'Espera não encontrada ou já resolvida' });
     if (e.tipo === 'PRE_REQUISITO') return reply.status(400).send({ status: 'error', message: 'Esta espera termina sozinha quando o cliente entregar os itens que impedem começar (aba Tarefas do cliente). Para liberar o prazo antes, desmarque "Impede começar" no item.' });
     // Quem pode resolver: gestão, quem abriu, o responsável (ex.: Sinval) ou o técnico da demanda.
-    const imp = await prisma.implantacao.findUnique({ where: { id: e.implantacao_id }, select: { tecnico_id: true } });
-    if (!ehGestaoTecnica(u) && ![e.aberta_por_id, e.responsavel_id, imp?.tecnico_id].includes(u.id)) return reply.status(403).send({ status: 'error', message: 'Sem permissão para resolver esta espera' });
+    const imp = await prisma.implantacao.findUnique({ where: { id: e.implantacao_id }, select: { tecnico_id: true, tecnico_apoio_id: true } });
+    if (!ehGestaoTecnica(u) && ![e.aberta_por_id, e.responsavel_id].includes(u.id) && !ehTecnicoDoCard(imp, u.id)) return reply.status(403).send({ status: 'error', message: 'Sem permissão para resolver esta espera' });
     const resposta = b.success ? b.data.resposta || null : null;
     const atual = await prisma.implantacaoEspera.update({ where: { id: esperaId }, data: { fim: new Date(), resolvida_por_nome: u.nome || u.id, resposta } });
     const horas = ((atual.fim!.getTime() - e.inicio.getTime()) / 3600000).toFixed(1).replace('.', ',');
@@ -255,11 +256,11 @@ export async function implantacaoCronometroRoutes(fastify: FastifyInstance, opti
     const u = getUser(request);
     if (!u) return reply.status(401).send({ status: 'error', message: 'Faça login' });
     const where: any = { fim: null };
-    if (!ehGestaoTecnica(u)) where.OR = [{ responsavel_id: u.id }, { aberta_por_id: u.id }, { implantacao: { tecnico_id: u.id } }];
+    if (!ehGestaoTecnica(u)) where.OR = [{ responsavel_id: u.id }, { aberta_por_id: u.id }, { implantacao: doTecnico(u.id) }];
     const esperas = await prisma.implantacaoEspera.findMany({ where, include: { implantacao: { select: { id: true, cliente_razao_social: true, tecnico_nome: true } } }, orderBy: { inicio: 'asc' } });
     // Chamados internos que voltaram e esperam o teste do técnico (aparecem junto, marcados como em teste).
     const filtro: any = { tipo: { in: ESPERAS_INTERNAS }, fechado_em: null, ticket_id: null };
-    if (!ehGestaoTecnica(u)) filtro.implantacao = { tecnico_id: u.id };
+    if (!ehGestaoTecnica(u)) filtro.implantacao = doTecnico(u.id);
     const raizes = await prisma.implantacaoEspera.findMany({ where: filtro, include: { implantacao: { select: { id: true, cliente_razao_social: true, tecnico_nome: true } } } });
     const rodadas = raizes.length ? await prisma.implantacaoEspera.findMany({ where: { ticket_id: { in: raizes.map(r => r.id) } } }) : [];
     const emTeste = raizes.flatMap(r => ticketsDaDemanda([r, ...rodadas.filter(x => x.ticket_id === r.id)]).filter(t => t.situacao === 'EM_TESTE').map(t => ({ ...t, implantacao: r.implantacao })));

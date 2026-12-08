@@ -2571,3 +2571,10 @@ Configurações › Backup: clicar em "Fazer backup agora" → o servidor começ
 ### Atualização 03/12/2026: conversa com os agentes vira bate-papo, sem IA
 
 Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM reconhece o tipo de mensagem → elogio/agradecimento/saudação/despedida/pergunta sobre o dia: resposta na hora, sem IA → regra no modo "📌 Dar instrução": grava e o agente confirma → regra no modo Conversar: o agente sugere mandar pelo "Dar instrução" → pergunta que não reconhece: IA (se houver chave) ou o agente diz o que sabe responder.
+
+### Atualização 08/12/2026: técnico de apoio no card da implantação
+
+1. Gestão abre o card › Visão geral › "Técnico de apoio" (só aparece com responsável) › escolhe o técnico.
+2. O CRM grava, anota "Técnico de apoio: Nome" no histórico e avisa o técnico no portal e no WhatsApp com o link do card.
+3. O card passa a aparecer no Quadro, no Meu dia e na busca do apoio; o "Sua vez" e os avisos automáticos do card chegam aos dois.
+4. "Sem apoio" tira o apoio (anotado no histórico, sem aviso).
