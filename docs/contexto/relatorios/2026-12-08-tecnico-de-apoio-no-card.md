@@ -25,3 +25,11 @@ Print do card da Estação Raiz Perfumaria & Cosméticos (técnico Lucas Diniz):
 
 ## Próxima sessão
 Se a Jessica quiser o apoio automático, mexer em `encaminharNovaDemandaDoContrato` (`implantacao-designar.service.ts`) chamando `designarApoio`. Skills: `graphify`, `relatorio-final`.
+
+## Continuação: card da Sara Lauriano (mesmo dia)
+
+- **Pedido:** "onde esta o card da comunicação SARA LAURIANO PERFUMARIA" e depois "quero que coloque para o Tecnico Felipe tambem, ele dara continuidade".
+- **Causa:** o Quadro, a busca e o Onboarding mostravam só os últimos 60 dias (`DIAS_QUADRO`); o card (serviço de Comunicação, Em andamento, aberto, entrou em 08/10) saiu às 10h05 de 08/12.
+- **Feito:** commit `d8c35317`, `filtroQuadro` em `lib/implantacao/portal.ts`: entra o que tem até 60 dias **ou** está aberto (sem conclusão, não cancelado, fora de Finalizado/Cancelados), sempre desde `CORTE_PORTAL`. Meu dia e a carga do seletor usam `CORTE_PORTAL`. Teste `tests/implantacao-quadro-abertos.test.ts`. Felipe Nacimento como apoio no card da Sara (`designarApoio`).
+- **Verificado:** vitest `implantacao*` 103/103; tsc sem erro nos arquivos; deploy `d8c35317` ok (sem banco); em produção, o filtro novo devolve 6 cards (eram 5) e o único que voltou foi o da Sara, já com o Felipe de apoio. WhatsApp do aviso ao Felipe falhou (número da empresa desconectado); o aviso no portal saiu.
+- **Decisão:** "também" foi lido como apoio (o Lucas segue responsável). **Pendente (Jessica):** se o Felipe deve assumir como responsável, trocar em Visão geral › Técnico responsável.
