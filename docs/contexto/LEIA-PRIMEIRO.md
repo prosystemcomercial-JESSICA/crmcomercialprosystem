@@ -34,6 +34,10 @@ CRM comercial da **Prosystem Sistemas** (ERP e PDV para farmácias, drogarias, m
 - **Windows:** use Git Bash; não há `python`. `/tmp` do Bash não é o `/tmp` do Node: passe caminhos com `cygpath -m`. O disco `C:` chegou a 0 bytes livres em 14/10; confira `df -h /c` antes de builds.
 - **Documentos da Jessica (Claude Docs, privados da conta dela):** listados em ESTADO.md. Outro perfil/conta pode não enxergar; peça a ela para compartilhar se precisar editar.
 
+## Agentes: aprendizado, treinos do Rafael e autonomia (desde 14/12/2026)
+
+Antes de mexer em treinos, correções ou autonomia dos agentes, leia [agentes-escritorio.md](agentes-escritorio.md) (circuito de aprendizado, o que é decisão do código, como medir, números) ou use a skill `aprimorar-agentes`. Não releia o código para se orientar.
+
 ## Analista de Resultados (desde 21/10/2026)
 
 Toda sexta às 16h o CRM monta a análise da prospecção na página `/analista` e manda o resumo só para o WhatsApp indicado pela Jessica. Como funciona, armadilhas e edições: [analista-resultados.md](analista-resultados.md).
