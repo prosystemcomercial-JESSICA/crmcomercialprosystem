@@ -2584,3 +2584,9 @@ Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM r
 
 - **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
 - Card aberto não sai mais do Quadro por idade; só sai ao ser concluído/finalizado ou cancelado (e, concluído, depois de 60 dias da entrada).
+
+### Atualização 15/12/2026: Termo aditivo do Pacote de Arquivos Fiscais sai pronto na confirmação
+
+- Indicações › venda do Pacote Fiscal pendente › **Confirmar** → janela pede data da confirmação, nome completo e CPF de quem autorizou → **Confirmar e gerar termo** → a venda fica CONFIRMADA (comissão como antes) e o termo aditivo é guardado nos documentos do cliente; aparece um aviso com **Baixar o termo**.
+- Venda fiscal já confirmada (ou paga) → botão **📄 Termo aditivo** → baixa o termo; se ainda não existe, gera (e, se faltar quem autorizou, abre a janela pedindo nome e CPF).
+- Clientes › ficha › Cadastro › **Contratos e documentos** → lista tudo o que está guardado, com **Baixar**.

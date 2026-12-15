@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useRouter, useParams } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { apiClient } from '@/lib/api-client';
+import DocumentosCliente from '@/components/clientes/DocumentosCliente';
 
 // Motivo de saída em lista fechada (30/11/2026): mesma lista de backend/src/lib/motivos-saida.ts.
 const MOTIVOS_SAIDA = ['Fechou a loja / encerrou', 'Loja vendida / nova gestão', 'Migração de rede / grupo', 'Indicação da contabilidade', 'Trocou de sistema (funções)', 'Deixou de usar sem avisar', 'Não chegou a usar', 'Preço', 'Suporte / atendimento', 'Erros / adaptação ao sistema', 'Inadimplência', 'Troca de CNPJ (continua cliente)', 'Não informou o motivo', 'Outros'];
@@ -930,6 +931,11 @@ export default function ClienteDetailPage() {
                   ))}
                 </div>
               )}
+            </Section>
+
+            {/* Contratos e documentos (ex.: termo aditivo do Pacote Fiscal, gerado na confirmação da venda) */}
+            <Section title="📄 Contratos e documentos">
+              <DocumentosCliente clienteId={String(id)} />
             </Section>
           </div>
         )}

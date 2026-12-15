@@ -9,6 +9,7 @@ import { apiClient } from '@/lib/api-client';
 import { showToast } from '@/components/ui/Toast';
 import KanbanServicos from '@/components/crosssell/KanbanServicos';
 import { DashboardCrossSell } from '@/components/crosssell/DashboardCrossSell';
+import { abrirDocumentoCliente } from '@/components/clientes/DocumentosCliente';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell, PieChart, Pie, Legend,
 } from 'recharts';
@@ -171,6 +172,10 @@ export default function IndicacoesPage() {
   const [trocaCli, setTrocaCli] = useState<any>(null);
   const [trocaSalvando, setTrocaSalvando] = useState(false);
   const [trocaResumo, setTrocaResumo] = useState<{ texto: string; numero?: string; textoTecnico?: string; tecnico?: string | null } | null>(null);
+  // Pacote Fiscal: confirmar pede nome completo + CPF de quem autorizou; o termo aditivo vai pronto
+  // para os documentos (contrato) do cliente. modo 'termo' = venda já confirmada, só falta o termo.
+  const [fiscalModal, setFiscalModal] = useState<{ venda: VendaAdicional; modo: 'confirmar' | 'termo'; data: string; nome: string; cpf: string; erro?: string; salvando?: boolean } | null>(null);
+  const [termoAviso, setTermoAviso] = useState<{ ok: boolean; texto: string; clienteId?: string; docId?: string; nome?: string } | null>(null);
   const [abaResumoTroca, setAbaResumoTroca] = useState<'financeiro' | 'tecnico'>('financeiro');
   const [buscandoCnpj, setBuscandoCnpj] = useState(false);
   const [cnpjMsg, setCnpjMsg] = useState('');
@@ -437,8 +442,57 @@ export default function IndicacoesPage() {
     finally { setSavingVenda(false); }
   };
 
+  const abrirConfirmacaoFiscal = (v: VendaAdicional, modo: 'confirmar' | 'termo') => {
+    setFiscalModal({ venda: v, modo, data: new Date().toISOString().slice(0, 10), nome: v.autorizador_nome || '', cpf: v.autorizador_cpf || '' });
+  };
+
+  const mostrarTermo = (t: any) => {
+    if (!t) return;
+    if (t.erro) { setTermoAviso({ ok: false, texto: `A venda foi confirmada, mas o termo aditivo não foi gerado: ${t.erro}` }); return; }
+    setTermoAviso({ ok: true, texto: `Termo aditivo ${t.numero} ${t.ja_existia ? 'já estava' : 'foi guardado'} nos documentos do cliente.`, clienteId: t.cliente_id, docId: t.documento_id, nome: t.nome });
+  };
+
+  const salvarFiscal = async () => {
+    if (!fiscalModal) return;
+    const { venda, modo, data, nome, cpf } = fiscalModal;
+    if (nome.trim().split(/\s+/).length < 2) { setFiscalModal({ ...fiscalModal, erro: 'Informe o nome completo de quem autorizou.' }); return; }
+    if (cpf.replace(/\D/g, '').length !== 11) { setFiscalModal({ ...fiscalModal, erro: 'O CPF precisa ter 11 números.' }); return; }
+    setFiscalModal({ ...fiscalModal, salvando: true, erro: undefined });
+    try {
+      if (modo === 'confirmar') {
+        const res = await apiClient.updateVendaAdicional(venda.id, {
+          status: 'CONFIRMADA', data_confirmacao: new Date(`${data}T12:00:00-03:00`).toISOString(),
+          autorizador_nome: nome.trim(), autorizador_cpf: cpf,
+        });
+        mostrarTermo(res.data?.termo_fiscal);
+      } else {
+        const res = await apiClient.client.post(`/vendas-adicionais/${venda.id}/termo-fiscal`, { autorizador_nome: nome.trim(), autorizador_cpf: cpf });
+        mostrarTermo(res.data?.data);
+      }
+      setFiscalModal(null);
+      loadVendas();
+    } catch (e: any) {
+      setFiscalModal({ ...fiscalModal, salvando: false, erro: e?.response?.data?.message || 'Não foi possível salvar.' });
+    }
+  };
+
+  // Botão "Termo aditivo" de um Pacote Fiscal confirmado: baixa o termo (gera se ainda não existe).
+  const termoAditivo = async (v: VendaAdicional) => {
+    if (!v.autorizador_nome || !v.autorizador_cpf) { abrirConfirmacaoFiscal(v, 'termo'); return; }
+    try {
+      const res = await apiClient.client.post(`/vendas-adicionais/${v.id}/termo-fiscal`, {});
+      const t = res.data?.data;
+      mostrarTermo(t);
+      if (t?.documento_id) await abrirDocumentoCliente(t.cliente_id, t.documento_id, t.nome);
+    } catch (e: any) {
+      setTermoAviso({ ok: false, texto: e?.response?.data?.message || 'Não foi possível gerar o termo aditivo.' });
+    }
+  };
+
   const handleUpdateStatus = async (id: string, status: string) => {
     const payload: any = { status };
+    const vendaFiscal = status === 'CONFIRMADA' ? vendas.find(x => x.id === id && x.parceiro?.categoria === 'FISCAL') : undefined;
+    if (vendaFiscal) { abrirConfirmacaoFiscal(vendaFiscal, 'confirmar'); return; }
     // Ao CONFIRMAR, pergunta a data da confirmação (demais parceiros: base da
     // comissão = mês seguinte a ela). Default: hoje.
     if (status === 'CONFIRMADA') {
@@ -915,6 +969,13 @@ export default function IndicacoesPage() {
                             <button onClick={() => copiarResumoFinanceiro(v.id)} title="Copiar resumo para o financeiro"
                               className="mr-1 text-xs text-teal-700 border border-teal-200 rounded-lg px-2 py-1 hover:bg-teal-50 font-medium transition-colors">
                               📋 Resumo
+                            </button>
+                          )}
+                          {/* Pacote Fiscal confirmado — termo aditivo pronto (guardado nos documentos do cliente) */}
+                          {v.parceiro?.categoria === 'FISCAL' && ['CONFIRMADA', 'PAGA'].includes(v.status) && (
+                            <button onClick={() => termoAditivo(v)} title="Baixar o termo aditivo preenchido (fica nos documentos do cliente)"
+                              className="mr-1 text-xs text-blue-700 border border-blue-200 rounded-lg px-2 py-1 hover:bg-blue-50 font-medium transition-colors">
+                              📄 Termo aditivo
                             </button>
                           )}
                           {/* Troca de CNPJ — reabre o resumo (financeiro + técnico) p/ copiar */}
@@ -1859,6 +1920,59 @@ export default function IndicacoesPage() {
               <button onClick={salvarTroca} disabled={trocaSalvando || !trocaCli} className="px-4 py-2 text-sm font-semibold bg-violet-600 text-white rounded-lg disabled:opacity-50">{trocaSalvando ? 'Processando…' : 'Confirmar troca de CNPJ'}</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ─── Modal: confirmar Pacote Fiscal (quem autorizou → termo aditivo) ─── */}
+      {fiscalModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="ps-card rounded-2xl w-full max-w-md p-6 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold">🧾 {fiscalModal.modo === 'confirmar' ? 'Confirmar Pacote de Arquivos Fiscais' : 'Termo aditivo do Pacote Fiscal'}</h2>
+              <button onClick={() => setFiscalModal(null)} className="text-gray-400 text-xl">×</button>
+            </div>
+            <p className="text-xs text-gray-500">
+              {fiscalModal.venda.cliente?.empresa || fiscalModal.venda.cliente?.nome}
+              {fiscalModal.venda.acrescimo_mensal ? ` · R$ ${Number(fiscalModal.venda.acrescimo_mensal).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/mês` : ''}
+            </p>
+            {fiscalModal.modo === 'confirmar' && (
+              <label className="block text-xs font-medium">Data da confirmação
+                <input type="date" value={fiscalModal.data} onChange={e => setFiscalModal({ ...fiscalModal, data: e.target.value })}
+                  className="mt-1 w-full border rounded-lg px-3 py-2 text-sm" />
+              </label>
+            )}
+            <label className="block text-xs font-medium">Nome completo de quem autorizou
+              <input value={fiscalModal.nome} onChange={e => setFiscalModal({ ...fiscalModal, nome: e.target.value })}
+                placeholder="Nome e sobrenome, como no documento" className="mt-1 w-full border rounded-lg px-3 py-2 text-sm" />
+            </label>
+            <label className="block text-xs font-medium">CPF de quem autorizou
+              <input value={fiscalModal.cpf} onChange={e => setFiscalModal({ ...fiscalModal, cpf: e.target.value })} inputMode="numeric"
+                placeholder="000.000.000-00" className="mt-1 w-full border rounded-lg px-3 py-2 text-sm" />
+            </label>
+            <p className="text-xs text-gray-500">O termo aditivo sai preenchido com esses dados e os da empresa, e fica guardado em Clientes › ficha › Contratos e documentos.</p>
+            {fiscalModal.erro && <p className="text-xs text-red-600">{fiscalModal.erro}</p>}
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setFiscalModal(null)} className="text-sm px-4 py-2 rounded-lg border">Cancelar</button>
+              <button onClick={salvarFiscal} disabled={fiscalModal.salvando}
+                className="text-sm px-4 py-2 rounded-lg text-white bg-blue-600 disabled:opacity-60">
+                {fiscalModal.salvando ? 'Salvando…' : fiscalModal.modo === 'confirmar' ? 'Confirmar e gerar termo' : 'Gerar termo'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Aviso do termo aditivo gerado (com botão para baixar) */}
+      {termoAviso && (
+        <div className={`fixed bottom-4 right-4 z-50 max-w-sm rounded-xl shadow-lg border p-4 text-sm ${termoAviso.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+          <div className="flex items-start gap-2">
+            <span className="flex-1">{termoAviso.ok ? '✅ ' : '⚠️ '}{termoAviso.texto}</span>
+            <button onClick={() => setTermoAviso(null)} className="text-gray-400">×</button>
+          </div>
+          {termoAviso.ok && termoAviso.docId && (
+            <button onClick={() => abrirDocumentoCliente(termoAviso.clienteId!, termoAviso.docId!, termoAviso.nome || 'termo-aditivo.pdf').catch(() => {})}
+              className="mt-2 text-xs font-medium underline">⬇ Baixar o termo</button>
+          )}
         </div>
       )}
 

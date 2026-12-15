@@ -1891,3 +1891,7 @@ Em **Configurações › Backup**, o botão "Fazer backup agora" faz o backup co
 No Portal Técnico, abra o card › **Visão geral** › **Técnico de apoio** e escolha quem vai trabalhar junto com o técnico responsável. O apoio passa a ver o card no Quadro e no Meu dia, pode mexer nele (ficha, roteiro, cronômetro, agenda) e recebe os mesmos avisos do card. Ele é avisado no portal e no WhatsApp quando entra. Para tirar, escolha **Sem apoio**. Os números do painel por técnico continuam contando só o responsável. O Felipe Nacimento já está como apoio no card da Estação Raiz.
 
 **Quadro sem cards perdidos (08/12/2026):** card aberto não some mais do Quadro por ter mais de 60 dias; ele só sai depois de concluído ou cancelado. O card da Sara Lauriano Perfumaria (Comunicação) voltou para Em andamento, com o Felipe como apoio.
+
+## Termo aditivo do Pacote de Arquivos Fiscais (desde 15/12/2026)
+
+Ao vender o **Pacote de Arquivos Fiscais**, vá em **Indicações**, encontre a venda e clique em **Confirmar**. Preencha a data, o **nome completo** e o **CPF** de quem autorizou e clique em **Confirmar e gerar termo**. O termo aditivo sai preenchido (empresa, CNPJ, endereço, valor mensal, número e data) e fica guardado na ficha do cliente, em **Cadastro › Contratos e documentos**. O aviso no canto da tela tem o link para baixar. Para baixar de novo, use o botão **📄 Termo aditivo** na venda. Vendas fiscais confirmadas antes disso também podem gerar o termo pelo mesmo botão.

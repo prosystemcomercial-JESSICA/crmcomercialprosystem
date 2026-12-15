@@ -5,6 +5,7 @@ import { scopeUserId, podeVerTudo, requireGestor } from '@/lib/scope';
 import { resolverNomesUsuarios, resolverSupervisorComercial } from '@/lib/usuarios';
 import { criarComissaoValidada, ComissaoValidationError } from '@/lib/comissao-fluxo';
 import { montarDashboardCrossSell } from '@/lib/crosssell-dashboard';
+import { gerarTermoFiscalDaVenda, termoFiscalDaVenda } from '@/services/termo-aditivo-fiscal.service';
 
 const PARCEIROS_DEFAULT = [
   {
@@ -554,6 +555,13 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
     return dv(9) === Number(c[9]) && dv(10) === Number(c[10]);
   };
   const fmtCpf = (v: string) => v.replace(/\D/g, '').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  // Quem autorizou: nome completo (2+ palavras) e CPF válido; devolve já formatado.
+  const autorizadorValido = (nome?: string | null, cpf?: string | null): { nome: string; cpf: string } | { erro: string } => {
+    const n = (nome || '').trim().replace(/\s+/g, ' ');
+    if (n.split(' ').length < 2) return { erro: 'Informe o nome completo de quem autorizou.' };
+    if (!cpfValido(cpf || '')) return { erro: 'CPF de quem autorizou inválido.' };
+    return { nome: n, cpf: fmtCpf(cpf || '') };
+  };
   const brl = (n: number | null | undefined) => (n == null ? '—' : Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
   const dataBr = (d: Date | string | null | undefined) => (d ? new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—');
 
@@ -673,11 +681,14 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
       comissao_paga: z.boolean().optional(),
       data_confirmacao: z.string().optional(), // demais parceiros: base da comissão
       data_venda: z.string().optional(), // lançamento retroativo (AAAA-MM-DD)
+      // Pacote Fiscal: quem autorizou (vai no termo aditivo gerado na confirmação).
+      autorizador_nome: z.string().max(150).optional(),
+      autorizador_cpf: z.string().max(20).optional(),
     }).safeParse(request.body);
 
     if (!body.success) return reply.status(400).send({ status: 'error', message: 'Dados inválidos' });
 
-    const { data_confirmacao, data_venda, ...campos } = body.data;
+    const { data_confirmacao, data_venda, autorizador_nome, autorizador_cpf, ...campos } = body.data;
     const updateData: any = { ...campos };
     if (data_venda) updateData.data_venda = new Date(`${data_venda.slice(0, 10)}T12:00:00-03:00`);
     if (body.data.comissao_paga === true) {
@@ -692,6 +703,16 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
         include: { parceiro: true, cliente: { select: { nome: true } } },
       });
       if (!vendaAtual) return reply.status(404).send({ status: 'error', message: 'Venda não encontrada' });
+
+      // Pacote Fiscal: confirmar exige nome completo e CPF de quem autorizou (vão no termo aditivo).
+      const ehFiscal = vendaAtual.parceiro?.categoria === 'FISCAL';
+      if (body.data.status === 'CONFIRMADA' && ehFiscal) {
+        const aut = autorizadorValido(autorizador_nome ?? vendaAtual.autorizador_nome, autorizador_cpf ?? vendaAtual.autorizador_cpf);
+        if ('erro' in aut) return reply.status(400).send({ status: 'error', message: aut.erro });
+        updateData.autorizador_nome = aut.nome;
+        updateData.autorizador_cpf = aut.cpf;
+        updateData.aceite_em = vendaAtual.aceite_em || new Date();
+      }
 
       // Ao confirmar, grava a data de confirmação (informada ou hoje).
       if (body.data.status === 'CONFIRMADA') {
@@ -830,10 +851,48 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
         }
       }
 
-      return reply.send({ status: 'success', data: venda });
+      // Pacote Fiscal confirmado: o termo aditivo já preenchido vai para os documentos (contrato) do cliente.
+      let termo_fiscal: any = null;
+      if (body.data.status === 'CONFIRMADA' && ehFiscal) {
+        try {
+          termo_fiscal = await gerarTermoFiscalDaVenda(prisma, id, user);
+        } catch (e: any) {
+          console.error('[TERMO-FISCAL] não gerou:', e?.message);
+          termo_fiscal = { erro: e?.message || 'Não foi possível gerar o termo aditivo.' };
+        }
+      }
+
+      return reply.send({ status: 'success', data: venda, termo_fiscal });
     } catch (e: any) {
       if (e.code === 'P2025') return reply.status(404).send({ status: 'error', message: 'Venda não encontrada' });
       throw e;
+    }
+  });
+
+  // Termo aditivo do Pacote Fiscal: gera (uma vez por venda) e guarda nos documentos do cliente.
+  // Serve para vendas confirmadas por outro caminho (Ativos) ou antes desta função existir.
+  fastify.post('/vendas-adicionais/:id/termo-fiscal', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const user = (request as any).user;
+    const b = z.object({ autorizador_nome: z.string().max(150).optional(), autorizador_cpf: z.string().max(20).optional() }).safeParse(request.body || {});
+    if (!b.success) return reply.status(400).send({ status: 'error', message: 'Dados inválidos.' });
+    const venda: any = await prisma.vendaAdicional.findUnique({ where: { id }, include: { parceiro: { select: { categoria: true } } } });
+    if (!venda) return reply.status(404).send({ status: 'error', message: 'Venda não encontrada.' });
+    if (venda.parceiro?.categoria !== 'FISCAL') return reply.status(400).send({ status: 'error', message: 'O termo aditivo é só do Pacote de Arquivos Fiscais.' });
+    if (!['CONFIRMADA', 'PAGA'].includes(venda.status)) return reply.status(400).send({ status: 'error', message: 'Confirme a venda antes de gerar o termo.' });
+    const jaTem = await termoFiscalDaVenda(prisma, id);
+    if (!jaTem) {
+      const aut = autorizadorValido(b.data.autorizador_nome ?? venda.autorizador_nome, b.data.autorizador_cpf ?? venda.autorizador_cpf);
+      if ('erro' in aut) return reply.status(400).send({ status: 'error', message: aut.erro });
+      if (aut.nome !== venda.autorizador_nome || aut.cpf !== venda.autorizador_cpf) {
+        await prisma.vendaAdicional.update({ where: { id }, data: { autorizador_nome: aut.nome, autorizador_cpf: aut.cpf, aceite_em: venda.aceite_em || new Date() } });
+      }
+    }
+    try {
+      const termo = await gerarTermoFiscalDaVenda(prisma, id, user);
+      return reply.send({ status: 'success', data: termo });
+    } catch (e: any) {
+      return reply.status(400).send({ status: 'error', message: e?.message || 'Não foi possível gerar o termo aditivo.' });
     }
   });
 

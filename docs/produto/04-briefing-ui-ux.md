@@ -2545,3 +2545,9 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 
 - **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
 - Texto de ajuda do Quadro: "Mostra os últimos 60 dias e todos os cards ainda abertos."
+
+### Atualização 15/12/2026: Termo aditivo do Pacote de Arquivos Fiscais sai pronto na confirmação
+
+- Janela "🧾 Confirmar Pacote de Arquivos Fiscais": empresa e valor/mês no topo, campos Data da confirmação, Nome completo de quem autorizou, CPF de quem autorizou; erro em vermelho embaixo; botões Cancelar e "Confirmar e gerar termo".
+- Aviso no canto inferior direito: verde "Termo aditivo NN/AAAA foi guardado nos documentos do cliente" com link "⬇ Baixar o termo"; amarelo se a venda confirmou mas o termo não saiu (diz o motivo).
+- Botão azul "📄 Termo aditivo" na linha da venda fiscal confirmada/paga. Na ficha do cliente, bloco "📄 Contratos e documentos" com nome do arquivo, tipo, data, quem enviou, descrição e botão "⬇ Baixar".

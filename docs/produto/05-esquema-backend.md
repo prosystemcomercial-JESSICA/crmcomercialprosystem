@@ -2569,3 +2569,8 @@ Banco: `ALTER TABLE Implantacao ADD COLUMN tecnico_apoio_id VARCHAR(191) NULL, A
 
 - **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
 - Sem mudança de banco. Mudou só o `where` das rotas `GET /implantacoes/quadro`, `/busca` e `/onboarding` (via `filtroQuadro`), do Meu dia e da carga em `/implantacoes/tecnicos?carga=1`.
+
+### Atualização 15/12/2026: Termo aditivo do Pacote de Arquivos Fiscais sai pronto na confirmação
+
+- **Sem mudança de banco.** Usa campos que já existiam: `VendaAdicional.autorizador_nome`, `autorizador_cpf`, `aceite_em` (antes só no Serviço Prosystem) e a tabela `ClienteDocumento` (tipo `CONTRATO`, `conteudo` em MediumBlob).
+- Número do termo: calculado pelos nomes dos `ClienteDocumento` que começam com `Termo_Aditivo_Fiscal_` no ano; ligação com a venda pela marca `[venda:<id>]` em `descricao`.

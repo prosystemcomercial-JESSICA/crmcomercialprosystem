@@ -2599,3 +2599,8 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 
 - **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
 - [x] `filtroQuadro` e uso nas rotas; Felipe como apoio no card da Sara Lauriano.
+
+### Atualização 15/12/2026: Termo aditivo do Pacote de Arquivos Fiscais sai pronto na confirmação
+
+- [x] PDF do termo no padrão Prosystem; serviço idempotente; confirmação fiscal exige nome + CPF; rota `POST /vendas-adicionais/:id/termo-fiscal`; janela na tela Indicações; bloco "Contratos e documentos" na ficha do cliente; testes.
+- [ ] Jessica: dizer de qual número a numeração de 2026 deve partir, se já houve termos fiscais feitos à mão neste ano (o sistema começa em 01/2026); conferir o primeiro termo real.

@@ -2612,3 +2612,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Pedido da Jessica:** "onde está o card da comunicação SARA LAURIANO PERFUMARIA". O card (serviço de Comunicação, Em andamento, aberto) entrou em 08/10 e sumiu do Quadro e da busca ao completar 60 dias. Ela pediu também o Felipe nele, para dar continuidade.
 - **Regra:** o Quadro, a busca e o Onboarding mostram o que entrou nos últimos 60 dias **e todo card ainda aberto** (sem conclusão, não cancelado, fora de Finalizado/Cancelados), sempre desde o recomeço do portal (02/10/2026). Concluídos antigos continuam fora do Quadro, no CRM.
 - **Feito em produção:** Felipe Nacimento como técnico de apoio no card da Sara Lauriano Perfumaria (Lucas Diniz segue responsável).
+
+### Atualização 15/12/2026: Termo aditivo do Pacote de Arquivos Fiscais sai pronto na confirmação
+
+- **Pedido da Jessica:** o termo aditivo de arquivos fiscais (modelo em `Negociações\PAC ARQUIVOS FISCAIS`, ex.: termo 10/2025 da Drogaria Lucifarma) era preenchido à mão. Agora, ao vender o Pacote Fiscal e confirmar com nome completo e CPF de quem autorizou, o termo vai já preenchido para os documentos (contrato) do cliente.
+- **Regra:** confirmar uma venda de categoria FISCAL exige nome completo (2+ palavras) e CPF válido de quem autorizou. O termo é gerado uma vez por venda, com número sequencial no ano (01/2026, 02/2026...), data da confirmação, dados da empresa do cadastro, valor mensal (acréscimo da venda) e dia do pagamento (dia de vencimento do cliente; sem ele, dia 05, como no modelo).
+- **Onde aparece:** Clientes › ficha › aba Cadastro › **Contratos e documentos** (novo bloco que lista e baixa os documentos guardados) e o botão **📄 Termo aditivo** na venda confirmada em Indicações.
