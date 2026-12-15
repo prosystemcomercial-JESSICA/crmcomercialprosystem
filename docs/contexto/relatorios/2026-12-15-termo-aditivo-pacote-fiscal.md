@@ -23,7 +23,12 @@ A Jessica apontou o termo aditivo de arquivos fiscais que a Prosystem preenche �
 - Nome e CPF ficam nos campos `autorizador_*` que já existiam (Serviço Prosystem), para não mudar o banco.
 - Se o PDF falhar, a venda continua confirmada e o aviso diz o motivo; o botão gera depois.
 
+## Publicação e achado de segurança
+- `043773cc` no ar: CI verde, backup de 554M conferido, banco sem alterações, site 200, rota nova respondendo.
+- Achado antigo: o hook de login em `backend/src/server.ts` é opcional e muitas rotas não exigem usuário. `GET /api/clientes` devolveu clientes reais sem login. Os documentos do cliente também abriam sem login. Segundo commit desta tarefa: `cliente-documentos.ts` (hook `preHandler`) e `POST /vendas-adicionais/:id/termo-fiscal` passam a exigir login. O restante não foi mexido: precisa de uma tarefa própria, com a lista das rotas que devem continuar públicas.
+
 ## Pendente
+- Jessica: autorizar a tarefa de exigir login em todas as rotas (urgente: a base de clientes está aberta).
 - Jessica: se já houve termos fiscais feitos à mão em 2026, dizer de qual número continuar.
 - Jessica: conferir o primeiro termo real gerado.
 

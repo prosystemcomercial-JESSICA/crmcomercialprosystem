@@ -9,6 +9,13 @@ const LIMITE_BYTES = 8 * 1024 * 1024; // 8MB
 export async function clienteDocumentosRoutes(fastify: FastifyInstance, options: { prisma: PrismaClient }) {
   const { prisma } = options;
 
+  // Documentos do cliente (contratos, termos com CPF, identidade): só com login.
+  // O hook global de auth é opcional; sem esta trava, quem soubesse os ids baixava os arquivos.
+  fastify.addHook('preHandler', async (request, reply) => {
+    if (!request.url.split('?')[0].includes('/documentos')) return;
+    if (!(request as any).user) return reply.status(401).send({ status: 'error', message: 'Faça login para ver os documentos do cliente.' });
+  });
+
   // Listar documentos de um cliente (sem o conteúdo binário — só metadados)
   fastify.get('/clientes/:clienteId/documentos', async (request, reply) => {
     const { clienteId } = request.params as { clienteId: string };

@@ -874,6 +874,7 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
   fastify.post('/vendas-adicionais/:id/termo-fiscal', async (request, reply) => {
     const { id } = request.params as { id: string };
     const user = (request as any).user;
+    if (!user) return reply.status(401).send({ status: 'error', message: 'Faça login.' });
     const b = z.object({ autorizador_nome: z.string().max(150).optional(), autorizador_cpf: z.string().max(20).optional() }).safeParse(request.body || {});
     if (!b.success) return reply.status(400).send({ status: 'error', message: 'Dados inválidos.' });
     const venda: any = await prisma.vendaAdicional.findUnique({ where: { id }, include: { parceiro: { select: { categoria: true } } } });
