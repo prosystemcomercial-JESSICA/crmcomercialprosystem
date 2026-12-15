@@ -2603,4 +2603,5 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 ### Atualização 15/12/2026: Termo aditivo do Pacote de Arquivos Fiscais sai pronto na confirmação
 
 - [x] PDF do termo no padrão Prosystem; serviço idempotente; confirmação fiscal exige nome + CPF; rota `POST /vendas-adicionais/:id/termo-fiscal`; janela na tela Indicações; bloco "Contratos e documentos" na ficha do cliente; testes.
-- [ ] Jessica: dizer de qual número a numeração de 2026 deve partir, se já houve termos fiscais feitos à mão neste ano (o sistema começa em 01/2026); conferir o primeiro termo real.
+- [x] Numeração de 2026 começa no 12/2026 (pedido da Jessica, 15/12/2026; `PRIMEIRO_NUMERO_DO_ANO` em `lib/termo-aditivo-fiscal-pdf.ts`).
+- [ ] Jessica: conferir o primeiro termo real.

@@ -11,14 +11,18 @@ describe('termo aditivo do Pacote Fiscal', () => {
 
   it('próximo número é sequencial dentro do ano e recomeça no ano novo', () => {
     const nomes = [
-      'Termo_Aditivo_Fiscal_01_2026 A LTDA.pdf',
-      'Termo_Aditivo_Fiscal_03_2026 B LTDA.pdf',
+      'Termo_Aditivo_Fiscal_12_2026 A LTDA.pdf',
+      'Termo_Aditivo_Fiscal_14_2026 B LTDA.pdf',
       'Termo_Aditivo_Fiscal_07_2025 C LTDA.pdf',
       'Contrato_56_2026 GARCIA.pdf',
     ];
-    expect(proximoNumeroTermo(nomes, 2026)).toBe(4);
+    expect(proximoNumeroTermo(nomes, 2026)).toBe(15);
     expect(proximoNumeroTermo(nomes, 2027)).toBe(1);
-    expect(proximoNumeroTermo([], 2026)).toBe(1);
+  });
+
+  it('2026 começa no 12 (01 a 11 foram feitos à mão)', () => {
+    expect(proximoNumeroTermo([], 2026)).toBe(12);
+    expect(proximoNumeroTermo(['Termo_Aditivo_Fiscal_01_2026 A LTDA.pdf'], 2026)).toBe(12);
   });
 
   it('nome do arquivo tem número, ano e razão social sem caracteres proibidos', () => {

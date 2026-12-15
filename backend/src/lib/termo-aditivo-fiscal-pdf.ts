@@ -43,9 +43,15 @@ export function nomeArquivoTermoFiscal(numero: number, ano: number, razao: strin
   return `${PREFIXO_TERMO_FISCAL}${String(numero).padStart(2, '0')}_${ano} ${limpo}.pdf`;
 }
 
+/**
+ * Primeiro número de cada ano. Em 2026 os termos 01 a 11 foram feitos à mão, fora do CRM;
+ * a Jessica pediu (15/12/2026) que o sistema comece no 12/2026.
+ */
+export const PRIMEIRO_NUMERO_DO_ANO: Record<number, number> = { 2026: 12 };
+
 /** Próximo número do ano a partir dos nomes dos termos já guardados. */
 export function proximoNumeroTermo(nomesExistentes: string[], ano: number): number {
-  let max = 0;
+  let max = (PRIMEIRO_NUMERO_DO_ANO[ano] ?? 1) - 1;
   const re = new RegExp(`^${PREFIXO_TERMO_FISCAL}(\\d+)_${ano}\\b`);
   for (const n of nomesExistentes) {
     const m = re.exec(n || '');

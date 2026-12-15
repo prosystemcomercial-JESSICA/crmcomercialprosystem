@@ -18,7 +18,7 @@ A Jessica apontou o termo aditivo de arquivos fiscais que a Prosystem preenche �
 - Não verificado: a tela no navegador e uma confirmação real em produção (ver ESTADO.md para o deploy).
 
 ## Decisões e porquês
-- "Nº 10/2025" do modelo é a numeração sequencial do próprio termo no ano (pasta 1 = 01/2025, 9 = 9/2025) e a data é a do termo. O sistema numera pelos termos já guardados no ano; em 2026 começa em 01.
+- "Nº 10/2025" do modelo é a numeração sequencial do próprio termo no ano (pasta 1 = 01/2025, 9 = 9/2025) e a data é a do termo. O sistema numera pelos termos já guardados no ano. Em 2026 começa no 12/2026 (a Jessica informou que 01 a 11 foram feitos à mão; `PRIMEIRO_NUMERO_DO_ANO`). Conferido em produção: nenhum termo gerado ainda, então o próximo é o 12.
 - Dia do pagamento = dia de vencimento do cliente; sem ele, dia 05, como no modelo.
 - Nome e CPF ficam nos campos `autorizador_*` que já existiam (Serviço Prosystem), para não mudar o banco.
 - Se o PDF falhar, a venda continua confirmada e o aviso diz o motivo; o botão gera depois.
@@ -29,7 +29,6 @@ A Jessica apontou o termo aditivo de arquivos fiscais que a Prosystem preenche �
 
 ## Pendente
 - Jessica: autorizar a tarefa de exigir login em todas as rotas (urgente: a base de clientes está aberta).
-- Jessica: se já houve termos fiscais feitos à mão em 2026, dizer de qual número continuar.
 - Jessica: conferir o primeiro termo real gerado.
 
 ## Próxima sessão
