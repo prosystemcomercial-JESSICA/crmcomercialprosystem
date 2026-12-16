@@ -33,3 +33,8 @@ A Jessica apontou o termo aditivo de arquivos fiscais que a Prosystem preenche �
 
 ## Próxima sessão
 Se a Jessica informar a numeração, ajustar `proximoNumeroTermo` (ou criar um ponto de partida). Arquivos: os listados acima. Skill: `relatorio-final`.
+
+## Continuação 16/12/2026: primeiro termo real (Drogaria Moreno)
+- Pedido: "gere esse agora para o cliente poder assinar urgente" (card do Kanban de serviços, fase Aceito).
+- Feito: termo 12/2026 gerado no servidor com `gerarTermoFiscalDaVenda` (script temporário, apagado depois), guardado na ficha do cliente; cópia na pasta Downloads da Jessica. Conferido: 3 páginas, dados certos (CPF do autorizador: <REMOVIDO>).
+- Lacuna: o Kanban de serviços pede nome + CPF no Aceito, mas não gera o termo. Falta também registrar o termo assinado. Ambos dependem do sim da Jessica (proposta enviada).
