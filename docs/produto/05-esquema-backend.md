@@ -2574,3 +2574,8 @@ Banco: `ALTER TABLE Implantacao ADD COLUMN tecnico_apoio_id VARCHAR(191) NULL, A
 
 - **Sem mudança de banco.** Usa campos que já existiam: `VendaAdicional.autorizador_nome`, `autorizador_cpf`, `aceite_em` (antes só no Serviço Prosystem) e a tabela `ClienteDocumento` (tipo `CONTRATO`, `conteudo` em MediumBlob).
 - Número do termo: calculado pelos nomes dos `ClienteDocumento` que começam com `Termo_Aditivo_Fiscal_` no ano; ligação com a venda pela marca `[venda:<id>]` em `descricao`.
+
+### Atualização 16/12/2026: Termos aditivos no módulo Contratos (contam como cross-sell)
+
+- Sem tabela nova. A cópia assinada é um `ClienteDocumento` (tipo CONTRATO) com nome `Termo_Assinado_Fiscal_NN_AAAA RAZAO.pdf` e descrição com `[assinado:<vendaId>]`. A situação "assinado" é a existência dessa cópia (data = `created_at`).
+- Termos aditivos não geram `ContratoComercial` (para não contar como contrato novo em metas/MRR/comissão).

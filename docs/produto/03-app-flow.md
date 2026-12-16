@@ -2590,3 +2590,9 @@ Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM r
 - Indicações › venda do Pacote Fiscal pendente › **Confirmar** → janela pede data da confirmação, nome completo e CPF de quem autorizou → **Confirmar e gerar termo** → a venda fica CONFIRMADA (comissão como antes) e o termo aditivo é guardado nos documentos do cliente; aparece um aviso com **Baixar o termo**.
 - Venda fiscal já confirmada (ou paga) → botão **📄 Termo aditivo** → baixa o termo; se ainda não existe, gera (e, se faltar quem autorizou, abre a janela pedindo nome e CPF).
 - Clientes › ficha › Cadastro › **Contratos e documentos** → lista tudo o que está guardado, com **Baixar**.
+
+### Atualização 16/12/2026: Termos aditivos no módulo Contratos (contam como cross-sell)
+
+1. Kanban de serviços: card do Pacote Fiscal › arrastar para **Aceito** › nome + CPF › termo gerado e baixado.
+2. Contratos › **📄 Termos aditivos** › lista com "Aguardando assinatura".
+3. Cliente devolve assinado › **✍ Enviar assinado** › escolher o PDF/foto › selo "✓ Assinado em". Botões **⬇ Termo** e **⬇ Assinado** para baixar.

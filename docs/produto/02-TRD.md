@@ -2599,3 +2599,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Rotas:** `PATCH /vendas-adicionais/:id` aceita `autorizador_nome`/`autorizador_cpf`; com `status: CONFIRMADA` e parceiro FISCAL, valida (`autorizadorValido`), grava `autorizador_*` e `aceite_em`, e devolve `termo_fiscal` (ou `{ erro }` se o PDF falhar, sem desfazer a confirmação). Nova `POST /vendas-adicionais/:id/termo-fiscal` para vendas já confirmadas (ex.: pelo módulo Ativos), pedindo nome/CPF se faltarem.
 - **Frontend:** `components/clientes/DocumentosCliente.tsx` (lista e baixa via `GET /clientes/:id/documentos[/:doc/download]`), usado na ficha do cliente; em `app/indicacoes/page.tsx`, janela de confirmação do Pacote Fiscal e botão "📄 Termo aditivo".
 - **Testes:** `backend/tests/termo-aditivo-fiscal.test.ts` (5).
+
+### Atualização 16/12/2026: Termos aditivos no módulo Contratos (contam como cross-sell)
+
+- `services/termo-aditivo-fiscal.service.ts`: `listarTermosFiscais` (termos `Termo_Aditivo_Fiscal_*` com `[venda:id]` + cópias `Termo_Assinado_Fiscal_*` com `[assinado:id]`, juntando a venda) e `guardarTermoAssinado`. Marca diferente de propósito para a cópia assinada não ser tomada pelo termo original. Data do termo: `data_confirmacao`, senão `aceite_em`, senão hoje.
+- Rotas (login obrigatório): `GET /vendas-adicionais/termos-fiscais`; `POST /vendas-adicionais/:id/termo-fiscal/assinado` (PDF/JPG/PNG/WebP em base64, até 8 MB). `POST /vendas-adicionais/:id/etapa` com `ACEITO` em venda FISCAL gera o termo e devolve `termo_fiscal`. `POST /vendas-adicionais/:id/termo-fiscal` aceita também venda PENDENTE já aceita no Kanban (etapa ACEITO em diante).
+- Sem mudança de banco; nenhum `ContratoComercial` criado.

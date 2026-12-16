@@ -8,6 +8,9 @@ import {
 } from '@/lib/termo-aditivo-fiscal-pdf';
 
 const marcaVenda = (vendaId: string) => `[venda:${vendaId}]`;
+// Cópia assinada devolvida pelo cliente. Marca diferente de propósito: não pode casar com `[venda:`.
+const marcaAssinado = (vendaId: string) => `[assinado:${vendaId}]`;
+export const PREFIXO_TERMO_ASSINADO = 'Termo_Assinado_Fiscal_';
 
 export interface TermoFiscalResultado {
   documento_id: string;
@@ -49,7 +52,8 @@ export async function gerarTermoFiscalDaVenda(
   }
 
   const cli = venda.cliente || {};
-  const data: Date = venda.data_confirmacao || new Date();
+  // Data do termo: confirmação (Indicações) ou aceite (Kanban de serviços), senão hoje.
+  const data: Date = venda.data_confirmacao || venda.aceite_em || new Date();
   const ano = Number(data.toLocaleDateString('pt-BR', { year: 'numeric', timeZone: 'America/Sao_Paulo' }));
   const anteriores = await prisma.clienteDocumento.findMany({
     where: { nome: { startsWith: PREFIXO_TERMO_FISCAL } },
@@ -88,4 +92,87 @@ export async function gerarTermoFiscalDaVenda(
     select: { id: true },
   });
   return { documento_id: doc.id, cliente_id: venda.cliente_id, nome, numero: numeroTermo(numero, ano), ja_existia: false };
+}
+
+export interface TermoFiscalLinha {
+  venda_id: string;
+  cliente_id: string;
+  cliente: string;
+  numero: string;
+  documento_id: string;
+  nome: string;
+  gerado_em: Date;
+  valor_mensal: number | null;
+  vendedor_nome: string | null;
+  autorizador_nome: string | null;
+  etapa: string | null;
+  status: string | null;
+  assinado: { documento_id: string; nome: string; em: Date; por: string | null } | null;
+}
+
+/**
+ * Termos aditivos fiscais gerados, com a situação da assinatura. Mostrados na aba de termos aditivos
+ * do módulo Contratos; NÃO são ContratoComercial (não contam como contrato novo, só como cross-sell).
+ */
+export async function listarTermosFiscais(prisma: PrismaClient): Promise<TermoFiscalLinha[]> {
+  const docs = await prisma.clienteDocumento.findMany({
+    where: { OR: [{ nome: { startsWith: PREFIXO_TERMO_FISCAL } }, { nome: { startsWith: PREFIXO_TERMO_ASSINADO } }] },
+    select: { id: true, nome: true, descricao: true, cliente_id: true, created_at: true, enviado_por_nome: true },
+    orderBy: { created_at: 'desc' },
+  });
+  const assinados = new Map<string, (typeof docs)[number]>();
+  for (const d of docs) {
+    const m = /\[assinado:([^\]]+)\]/.exec(d.descricao || '');
+    if (m && !assinados.has(m[1])) assinados.set(m[1], d); // mais novo primeiro
+  }
+  const termos = docs
+    .map(d => ({ d, venda: /\[venda:([^\]]+)\]/.exec(d.descricao || '')?.[1] }))
+    .filter((x): x is { d: (typeof docs)[number]; venda: string } => !!x.venda && x.d.nome.startsWith(PREFIXO_TERMO_FISCAL));
+  const vendas = await prisma.vendaAdicional.findMany({
+    where: { id: { in: termos.map(t => t.venda) } },
+    select: {
+      id: true, acrescimo_mensal: true, valor_venda: true, vendedor_nome: true, autorizador_nome: true, etapa: true, status: true,
+      cliente: { select: { razao_social: true, nome_fantasia: true, nome: true } },
+    },
+  });
+  const porId = new Map(vendas.map(v => [v.id, v]));
+  return termos.map(({ d, venda }) => {
+    const v: any = porId.get(venda);
+    const m = new RegExp(`^${PREFIXO_TERMO_FISCAL}(\\d+)_(\\d{4})`).exec(d.nome);
+    const a = assinados.get(venda);
+    return {
+      venda_id: venda, cliente_id: d.cliente_id,
+      cliente: (v?.cliente?.razao_social || v?.cliente?.nome_fantasia || v?.cliente?.nome || '').trim(),
+      numero: m ? numeroTermo(Number(m[1]), Number(m[2])) : '',
+      documento_id: d.id, nome: d.nome, gerado_em: d.created_at,
+      valor_mensal: v ? Number(v.acrescimo_mensal || v.valor_venda || 0) || null : null,
+      vendedor_nome: v?.vendedor_nome ?? null, autorizador_nome: v?.autorizador_nome ?? null,
+      etapa: v?.etapa ?? null, status: v?.status ?? null,
+      assinado: a ? { documento_id: a.id, nome: a.nome, em: a.created_at, por: a.enviado_por_nome } : null,
+    };
+  });
+}
+
+/** Guarda a cópia assinada do termo (PDF ou foto) na ficha do cliente, ligada à venda. */
+export async function guardarTermoAssinado(
+  prisma: PrismaClient,
+  vendaId: string,
+  arquivo: { conteudo: Buffer; mime_type: string },
+  user?: { id?: string; nome?: string } | null,
+) {
+  const termo = await termoFiscalDaVenda(prisma, vendaId);
+  if (!termo) throw new Error('Esta venda ainda não tem termo aditivo gerado.');
+  const ext = arquivo.mime_type === 'application/pdf' ? 'pdf' : (arquivo.mime_type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+  const base = termo.nome.slice(PREFIXO_TERMO_FISCAL.length).replace(/\.pdf$/i, '');
+  const m = /^(\d+)_(\d{4})/.exec(base);
+  const nome = `${PREFIXO_TERMO_ASSINADO}${base}.${ext}`;
+  return prisma.clienteDocumento.create({
+    data: {
+      cliente_id: termo.cliente_id, nome, tipo: 'CONTRATO', mime_type: arquivo.mime_type,
+      tamanho: arquivo.conteudo.length, conteudo: arquivo.conteudo,
+      descricao: `Termo aditivo ${m ? numeroTermo(Number(m[1]), Number(m[2])) : ''} ASSINADO pelo cliente · Pacote de Arquivos Fiscais ${marcaAssinado(vendaId)}`,
+      enviado_por: user?.id || null, enviado_por_nome: user?.nome || null,
+    },
+    select: { id: true, nome: true, created_at: true },
+  });
 }

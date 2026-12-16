@@ -1895,3 +1895,9 @@ No Portal Técnico, abra o card › **Visão geral** › **Técnico de apoio** e
 ## Termo aditivo do Pacote de Arquivos Fiscais (desde 15/12/2026)
 
 Ao vender o **Pacote de Arquivos Fiscais**, vá em **Indicações**, encontre a venda e clique em **Confirmar**. Preencha a data, o **nome completo** e o **CPF** de quem autorizou e clique em **Confirmar e gerar termo**. O termo aditivo sai preenchido (empresa, CNPJ, endereço, valor mensal, número e data; em 2026 a numeração começa no 12/2026, seguindo os termos feitos à mão) e fica guardado na ficha do cliente, em **Cadastro › Contratos e documentos**. O aviso no canto da tela tem o link para baixar. Para baixar de novo, use o botão **📄 Termo aditivo** na venda. Vendas fiscais confirmadas antes disso também podem gerar o termo pelo mesmo botão.
+
+### Onde ficam os termos e como marcar que foi assinado (desde 16/12/2026)
+
+Todos os termos aditivos ficam em **Contratos › 📄 Termos aditivos**. Eles **não contam como contrato novo**: a venda conta só no cross-sell. Na lista aparece quem ainda está **Aguardando assinatura**. Quando o cliente devolver assinado, clique em **✍ Enviar assinado** e escolha o PDF ou a foto: o termo passa a **✓ Assinado em** e a cópia fica guardada na ficha do cliente.
+
+No **quadro de Serviços**, ao arrastar uma venda do Pacote Fiscal para **Aceito** (com nome e CPF), o termo já sai e baixa sozinho. No card, o botão **📄 Termo aditivo** baixa de novo.

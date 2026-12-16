@@ -5,7 +5,7 @@ import { scopeUserId, podeVerTudo, requireGestor } from '@/lib/scope';
 import { resolverNomesUsuarios, resolverSupervisorComercial } from '@/lib/usuarios';
 import { criarComissaoValidada, ComissaoValidationError } from '@/lib/comissao-fluxo';
 import { montarDashboardCrossSell } from '@/lib/crosssell-dashboard';
-import { gerarTermoFiscalDaVenda, termoFiscalDaVenda } from '@/services/termo-aditivo-fiscal.service';
+import { gerarTermoFiscalDaVenda, guardarTermoAssinado, listarTermosFiscais, termoFiscalDaVenda } from '@/services/termo-aditivo-fiscal.service';
 
 const PARCEIROS_DEFAULT = [
   {
@@ -602,6 +602,15 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
       data.autorizador_cpf = fmtCpf(cpf);
     }
     await prisma.vendaAdicional.update({ where: { id }, data });
+    // Pacote Fiscal aceito (nome + CPF já registrados): o termo aditivo sai na hora para o cliente assinar.
+    let termo_fiscal: any = null;
+    if (etapa === 'ACEITO') {
+      const cat = venda.parceiro_id ? (await prisma.parceiro.findUnique({ where: { id: venda.parceiro_id }, select: { categoria: true } }))?.categoria : null;
+      if (cat === 'FISCAL') {
+        termo_fiscal = await gerarTermoFiscalDaVenda(prisma, id, (request as any).user)
+          .catch((e: any) => ({ erro: e?.message || 'Não foi possível gerar o termo aditivo.' }));
+      }
+    }
     // Card foi para "Em execução": a demanda entra no módulo Serviços do Portal Técnico (uma vez por venda).
     if (etapa === 'EM_EXECUCAO') {
       const { criarServicoDaVenda } = await import('@/services/implantacao-portal.service');
@@ -616,7 +625,7 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
       if (cat !== 'COMUNICACAO') await prisma.comissao.updateMany({ where: { referencia_id: id, status: { notIn: ['PAGA', 'CANCELADA'] } }, data: { periodo: retroativa ? mesSeguinteDe(retroativa) : proximoMes() } }).catch(() => {});
       await prisma.vendaAdicional.update({ where: { id }, data: { data_confirmacao: dataFase } }).catch(() => {});
     }
-    return reply.send({ status: 'success', message: 'Etapa atualizada.' });
+    return reply.send({ status: 'success', message: 'Etapa atualizada.', termo_fiscal });
   });
 
   fastify.post('/vendas-adicionais/:id/nota', async (request, reply) => {
@@ -880,7 +889,9 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
     const venda: any = await prisma.vendaAdicional.findUnique({ where: { id }, include: { parceiro: { select: { categoria: true } } } });
     if (!venda) return reply.status(404).send({ status: 'error', message: 'Venda não encontrada.' });
     if (venda.parceiro?.categoria !== 'FISCAL') return reply.status(400).send({ status: 'error', message: 'O termo aditivo é só do Pacote de Arquivos Fiscais.' });
-    if (!['CONFIRMADA', 'PAGA'].includes(venda.status)) return reply.status(400).send({ status: 'error', message: 'Confirme a venda antes de gerar o termo.' });
+    // Vale para venda confirmada (Indicações) ou já aceita no Kanban de serviços (ainda PENDENTE até o Thiago).
+    const aceita = ['ACEITO', 'EM_EXECUCAO', 'CONCLUIDO', 'NO_FINANCEIRO', 'LANCADO'].includes(venda.etapa || '');
+    if (!['CONFIRMADA', 'PAGA'].includes(venda.status) && !aceita) return reply.status(400).send({ status: 'error', message: 'Registre o aceite (ou confirme a venda) antes de gerar o termo.' });
     const jaTem = await termoFiscalDaVenda(prisma, id);
     if (!jaTem) {
       const aut = autorizadorValido(b.data.autorizador_nome ?? venda.autorizador_nome, b.data.autorizador_cpf ?? venda.autorizador_cpf);
@@ -894,6 +905,32 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
       return reply.send({ status: 'success', data: termo });
     } catch (e: any) {
       return reply.status(400).send({ status: 'error', message: e?.message || 'Não foi possível gerar o termo aditivo.' });
+    }
+  });
+
+  // Termos aditivos fiscais (aba do módulo Contratos). Não são ContratoComercial: contam só como cross-sell.
+  fastify.get('/vendas-adicionais/termos-fiscais', async (request, reply) => {
+    if (!(request as any).user) return reply.status(401).send({ status: 'error', message: 'Faça login.' });
+    return reply.send({ status: 'success', data: await listarTermosFiscais(prisma) });
+  });
+
+  // Cópia assinada devolvida pelo cliente (PDF ou foto): fica na ficha e o termo passa a "Assinado".
+  fastify.post('/vendas-adicionais/:id/termo-fiscal/assinado', { bodyLimit: 12 * 1024 * 1024 }, async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const user = (request as any).user;
+    if (!user) return reply.status(401).send({ status: 'error', message: 'Faça login.' });
+    const b = z.object({ mime_type: z.string(), conteudo_base64: z.string().min(1) }).safeParse(request.body);
+    if (!b.success) return reply.status(400).send({ status: 'error', message: 'Envie o arquivo assinado.' });
+    if (!['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(b.data.mime_type)) {
+      return reply.status(400).send({ status: 'error', message: 'Use PDF ou foto (JPG, PNG).' });
+    }
+    const conteudo = Buffer.from(b.data.conteudo_base64.replace(/^data:[^;]+;base64,/, ''), 'base64');
+    if (!conteudo.length || conteudo.length > 8 * 1024 * 1024) return reply.status(400).send({ status: 'error', message: 'Arquivo vazio ou maior que 8 MB.' });
+    try {
+      const doc = await guardarTermoAssinado(prisma, id, { conteudo, mime_type: b.data.mime_type }, user);
+      return reply.send({ status: 'success', data: doc });
+    } catch (e: any) {
+      return reply.status(400).send({ status: 'error', message: e?.message || 'Não foi possível guardar o termo assinado.' });
     }
   });
 

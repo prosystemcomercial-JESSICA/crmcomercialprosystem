@@ -38,3 +38,9 @@ Se a Jessica informar a numeração, ajustar `proximoNumeroTermo` (ou criar um p
 - Pedido: "gere esse agora para o cliente poder assinar urgente" (card do Kanban de serviços, fase Aceito).
 - Feito: termo 12/2026 gerado no servidor com `gerarTermoFiscalDaVenda` (script temporário, apagado depois), guardado na ficha do cliente; cópia na pasta Downloads da Jessica. Conferido: 3 páginas, dados certos (CPF do autorizador: <REMOVIDO>).
 - Lacuna: o Kanban de serviços pede nome + CPF no Aceito, mas não gera o termo. Falta também registrar o termo assinado. Ambos dependem do sim da Jessica (proposta enviada).
+
+## Continuação 16/12/2026: termos aditivos no módulo Contratos
+- Pedido: "Tem que ficar lá no módulo de contrato, mas contar como cross sell e upsell, não como um novo contrato" (e onde marcar que foi assinado).
+- Feito: tela `frontend/app/contratos/aditivos/page.tsx` + botão em `frontend/app/contratos/page.tsx`; `listarTermosFiscais` e `guardarTermoAssinado` no serviço; rotas `GET /vendas-adicionais/termos-fiscais` e `POST /vendas-adicionais/:id/termo-fiscal/assinado`; Kanban (`KanbanServicos.tsx`) gera o termo no Aceito e tem botão no card.
+- Decisão: não criar `ContratoComercial` (usado em metas, MRR, comissão de setup, TV, CEO, previsão). A Troca de CNPJ faz isso e por isso entra nessas contas; o termo não. "Assinado" = existe a cópia `Termo_Assinado_Fiscal_*` com `[assinado:id]` (sem coluna nova).
+- Verificado: testes 7/7; tsc sem erro novo (back e front). Não verificado: a tela no navegador.

@@ -2551,3 +2551,9 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 - Janela "🧾 Confirmar Pacote de Arquivos Fiscais": empresa e valor/mês no topo, campos Data da confirmação, Nome completo de quem autorizou, CPF de quem autorizou; erro em vermelho embaixo; botões Cancelar e "Confirmar e gerar termo".
 - Aviso no canto inferior direito: verde "Termo aditivo NN/AAAA foi guardado nos documentos do cliente" com link "⬇ Baixar o termo"; amarelo se a venda confirmou mas o termo não saiu (diz o motivo).
 - Botão azul "📄 Termo aditivo" na linha da venda fiscal confirmada/paga. Na ficha do cliente, bloco "📄 Contratos e documentos" com nome do arquivo, tipo, data, quem enviou, descrição e botão "⬇ Baixar".
+
+### Atualização 16/12/2026: Termos aditivos no módulo Contratos (contam como cross-sell)
+
+- Nova tela `/contratos/aditivos`, no mesmo visual da lista de Contratos: tabela, filtros Todos / Aguardando assinatura / Assinados, selo amarelo "Aguardando assinatura" e verde "✓ Assinado em". Link "← Contratos Comerciais".
+- Botão "📄 Termos aditivos" no topo de Contratos, ao lado de "Nova Proposta".
+- Card do Kanban de serviços: botão roxo "📄 Termo aditivo" e dica "Para marcar como assinado: Contratos › Termos aditivos".

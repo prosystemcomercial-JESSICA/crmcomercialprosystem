@@ -501,6 +501,12 @@ export default function ContratosPage() {
                 { header: 'Assinado em', value: (c: ContratoComercial) => c.signed_at ? fmtDate(c.signed_at) : '' },
               ]}
             />
+            {/* Termos aditivos (Pacote Fiscal): ficam no módulo, mas contam como cross-sell, não como contrato novo. */}
+            <button onClick={() => router.push('/contratos/aditivos')}
+              className="h-8 flex items-center gap-1.5 px-4 rounded-lg text-xs font-semibold"
+              style={{ border: '1px solid var(--t-card-border)', background: 'var(--t-card-bg)', color: 'var(--t-text-primary)' }}>
+              📄 Termos aditivos
+            </button>
             <button onClick={() => router.push('/propostas-comerciais')}
               className="ps-btn-primary h-8 flex items-center gap-1.5 px-4 rounded-lg text-xs font-semibold text-white">
               <Plus size={13} /> Nova Proposta

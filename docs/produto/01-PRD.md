@@ -2618,3 +2618,12 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Pedido da Jessica:** o termo aditivo de arquivos fiscais (modelo em `Negociações\PAC ARQUIVOS FISCAIS`, ex.: termo 10/2025 da Drogaria Lucifarma) era preenchido à mão. Agora, ao vender o Pacote Fiscal e confirmar com nome completo e CPF de quem autorizou, o termo vai já preenchido para os documentos (contrato) do cliente.
 - **Regra:** confirmar uma venda de categoria FISCAL exige nome completo (2+ palavras) e CPF válido de quem autorizou. O termo é gerado uma vez por venda, com número sequencial no ano (em 2026 começa no 12/2026, porque 01 a 11 foram feitos à mão; nos anos seguintes começa no 01), data da confirmação, dados da empresa do cadastro, valor mensal (acréscimo da venda) e dia do pagamento (dia de vencimento do cliente; sem ele, dia 05, como no modelo).
 - **Onde aparece:** Clientes › ficha › aba Cadastro › **Contratos e documentos** (novo bloco que lista e baixa os documentos guardados) e o botão **📄 Termo aditivo** na venda confirmada em Indicações.
+
+### Atualização 16/12/2026: Termos aditivos no módulo Contratos (contam como cross-sell)
+
+Pedido da Jessica: o termo aditivo "tem que ficar lá no módulo de contrato, mas contar como cross-sell e upsell, não como um novo contrato"; e saber onde marcar que foi assinado.
+
+- **Onde fica:** Contratos › botão **📄 Termos aditivos** (`/contratos/aditivos`): número, cliente, valor/mês, quem autorizou, vendedor, data e assinatura (Aguardando / Assinado em).
+- **Não é contrato novo:** o termo NÃO cria `ContratoComercial` (essa tabela alimenta metas, MRR, comissão de setup, painel da TV e CEO). A venda continua só como `VendaAdicional` FISCAL (cross-sell).
+- **Assinado:** botão **✍ Enviar assinado** guarda o PDF ou foto devolvido pelo cliente na ficha (Contratos e documentos) e o termo passa a "Assinado em".
+- **Quadro de Serviços:** venda do Pacote Fiscal movida para **Aceito** (com nome + CPF) gera o termo na hora e baixa; botão **📄 Termo aditivo** no card; valor do card mostra o acréscimo mensal.

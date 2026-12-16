@@ -7,11 +7,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiClient } from '@/lib/api-client';
 import { showToast } from '@/components/ui/Toast';
+import { abrirDocumentoCliente } from '@/components/clientes/DocumentosCliente';
 
 type Card = {
   id: string; etapa: string | null; valor_venda: number | null; descricao_servico: string | null; observacoes: string | null;
   autorizador_nome: string | null; autorizador_cpf: string | null; vendedor_nome: string | null; status: string; created_at: string;
   cliente?: { nome?: string | null; empresa?: string | null } | null;
+  acrescimo_mensal?: number | null; cliente_id?: string;
   data_venda?: string | null; parceiro?: { nome?: string | null; categoria?: string | null } | null;
   enviado_em?: string | null; aceite_em?: string | null; execucao_em?: string | null; concluido_em?: string | null; financeiro_em?: string | null; lancado_em?: string | null;
 };
@@ -72,11 +74,27 @@ export default function KanbanServicos({ onNovaVenda, versao }: { onNovaVenda: (
       await copiar(card.id, 'financeiro').catch(() => {});
     }
     try {
-      await apiClient.etapaVendaAdicional(card.id, dados);
+      const r = await apiClient.etapaVendaAdicional(card.id, dados);
+      // Pacote Fiscal aceito: o termo aditivo sai preenchido e já baixa para mandar ao cliente.
+      const t = (r.data as any)?.termo_fiscal;
+      if (t?.documento_id) {
+        showToast.success(`Termo aditivo ${t.numero} pronto`, 'Baixando agora. Ele também fica em Contratos › Termos aditivos.');
+        abrirDocumentoCliente(t.cliente_id, t.documento_id, t.nome).catch(() => {});
+      } else if (t?.erro) showToast.error('O termo aditivo não saiu', t.erro);
       setCards(cs => cs && cs.map(c => (c.id === card.id ? { ...c, etapa } : c)));
       carregar();
     } catch (e: any) { showToast.error('Não deu certo', e?.response?.data?.message || 'Tente de novo.'); }
   };
+
+  const termoAditivo = async (card: Card) => {
+    try {
+      const r = await apiClient.client.post(`/vendas-adicionais/${card.id}/termo-fiscal`, {});
+      const t = r.data?.data;
+      await abrirDocumentoCliente(t.cliente_id, t.documento_id, t.nome);
+    } catch (e: any) { showToast.error('O termo aditivo não saiu', e?.response?.data?.message || 'Tente de novo.'); }
+  };
+  const ehFiscalAceito = (c: Card) => c.parceiro?.categoria === 'FISCAL' && !!c.autorizador_nome
+    && ['ACEITO', 'EM_EXECUCAO', 'CONCLUIDO', 'NO_FINANCEIRO', 'LANCADO'].includes(c.etapa || '');
 
   const salvarNota = async () => {
     if (!aberto || !nota.trim()) return;
@@ -175,9 +193,15 @@ export default function KanbanServicos({ onNovaVenda, versao }: { onNovaVenda: (
             </div>
             <div style={{ fontSize: 13, color: 'var(--t-text-secondary)', display: 'grid', gap: 4 }}>
               <span><b>Demanda:</b> {aberto.descricao_servico || '—'}</span>
-              <span><b>Valor:</b> {brl(aberto.valor_venda)} · <b>Vendedor:</b> {aberto.vendedor_nome || '—'}</span>
+              <span><b>Valor:</b> {aberto.parceiro?.categoria === 'FISCAL' && aberto.acrescimo_mensal ? `${brl(aberto.acrescimo_mensal)}/mês` : brl(aberto.valor_venda)} · <b>Vendedor:</b> {aberto.vendedor_nome || '—'}</span>
               <span><b>Fase:</b> {FASES.find(x => x.k === (aberto.etapa || 'ORCAMENTO'))?.rot}</span>
               {aberto.autorizador_nome && <span><b>Autorizado por:</b> {aberto.autorizador_nome} · CPF {aberto.autorizador_cpf}</span>}
+              {ehFiscalAceito(aberto) && (
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <button onClick={() => termoAditivo(aberto)} style={{ ...btnMini, borderColor: '#7c3aed', color: '#7c3aed' }}>📄 Termo aditivo</button>
+                  <span style={{ fontSize: 11, color: 'var(--t-text-muted)' }}>Para marcar como assinado: Contratos › Termos aditivos.</span>
+                </span>
+              )}
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                 <b>Data da venda:</b>
                 <input type="date" defaultValue={(aberto.data_venda || aberto.created_at || '').slice(0, 10)} onChange={e => salvarDataVenda(aberto, e.target.value)}

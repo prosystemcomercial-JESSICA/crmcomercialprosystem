@@ -2605,3 +2605,10 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - [x] PDF do termo no padrão Prosystem; serviço idempotente; confirmação fiscal exige nome + CPF; rota `POST /vendas-adicionais/:id/termo-fiscal`; janela na tela Indicações; bloco "Contratos e documentos" na ficha do cliente; testes.
 - [x] Numeração de 2026 começa no 12/2026 (pedido da Jessica, 15/12/2026; `PRIMEIRO_NUMERO_DO_ANO` em `lib/termo-aditivo-fiscal-pdf.ts`).
 - [ ] Jessica: conferir o primeiro termo real.
+
+### Atualização 16/12/2026: Termos aditivos no módulo Contratos (contam como cross-sell)
+
+- [x] Aba Termos aditivos em Contratos, com envio do assinado (contam como cross-sell).
+- [x] Termo gerado ao aceitar no Kanban de serviços.
+- [x] Termo 12/2026 da Drogaria Moreno gerado no servidor (16/12).
+- [ ] Jessica: enviar o termo assinado da Drogaria Moreno quando o cliente devolver.
