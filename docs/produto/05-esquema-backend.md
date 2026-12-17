@@ -2579,3 +2579,7 @@ Banco: `ALTER TABLE Implantacao ADD COLUMN tecnico_apoio_id VARCHAR(191) NULL, A
 
 - Sem tabela nova. A cópia assinada é um `ClienteDocumento` (tipo CONTRATO) com nome `Termo_Assinado_Fiscal_NN_AAAA RAZAO.pdf` e descrição com `[assinado:<vendaId>]`. A situação "assinado" é a existência dessa cópia (data = `created_at`).
 - Termos aditivos não geram `ContratoComercial` (para não contar como contrato novo em metas/MRR/comissão).
+
+## Proposta de upgrade de plano em Cross-sell (17/12/2026)
+- **Sem mudança de banco.** Usa os campos que `VendaAdicional` já tinha para upgrade: `plano_anterior`, `plano_novo`, `mensalidade_anterior`, `mensalidade_nova`, `acrescimo_mensal`, `valor_venda` (mão de obra), `setup_forma`, `setup_entrada`, `setup_parcelas`, `setup_primeiro_venc`, além de `Cliente` (nome, CNPJ, cidade, plano, responsável, `data_entrada`).
+- O link público é o id da venda assinado com HMAC (`JWT_SECRET`); trocar o id invalida a assinatura. Venda cancelada mostra o aviso "proposta cancelada" na página.

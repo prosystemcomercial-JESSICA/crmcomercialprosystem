@@ -2605,3 +2605,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - `services/termo-aditivo-fiscal.service.ts`: `listarTermosFiscais` (termos `Termo_Aditivo_Fiscal_*` com `[venda:id]` + cópias `Termo_Assinado_Fiscal_*` com `[assinado:id]`, juntando a venda) e `guardarTermoAssinado`. Marca diferente de propósito para a cópia assinada não ser tomada pelo termo original. Data do termo: `data_confirmacao`, senão `aceite_em`, senão hoje.
 - Rotas (login obrigatório): `GET /vendas-adicionais/termos-fiscais`; `POST /vendas-adicionais/:id/termo-fiscal/assinado` (PDF/JPG/PNG/WebP em base64, até 8 MB). `POST /vendas-adicionais/:id/etapa` com `ACEITO` em venda FISCAL gera o termo e devolve `termo_fiscal`. `POST /vendas-adicionais/:id/termo-fiscal` aceita também venda PENDENTE já aceita no Kanban (etapa ACEITO em diante).
 - Sem mudança de banco; nenhum `ContratoComercial` criado.
+
+## Proposta de upgrade de plano em Cross-sell (17/12/2026)
+- `backend/src/lib/proposta-upgrade.ts` (puro): token `<id da venda>.<HMAC>` com `JWT_SECRET` (sem coluna nova), `vendaDoToken`, `urlPropostaUpgrade`, `nivelDoPlano`, `linhaDoCliente` (farma/loja), `beneficiosDoUpgrade` (soma dos degraus Basic/Pro/Plus), `comparativo`, `VIDEOS`/`videosDoUpgrade`, `pagamentoMaoDeObra`, `montarPropostaUpgrade` (dados públicos, validade de 15 dias).
+- Rotas em `routes/vendas-adicionais.ts`: `GET /vendas-adicionais/:id/proposta-upgrade` (login; só categoria UPGRADE; vendedor vê só as próprias) devolve `url`, `caminho` e `mensagem`; `GET /proposta-upgrade/:token` (público) devolve os dados da página. Telefone da vendedora: mesmo mapa fixo de `propostas-comerciais.ts`, senão `UsuarioCRM.telefone`.
+- Frontend: `app/u/[...token]/route.ts` (HTML gerado no servidor; `?previa=1` mostra a faixa de prévia) com `lib/proposta-upgrade-html.ts`; `components/crosssell/PropostaUpgradeModal.tsx`; botão em `app/indicacoes/page.tsx`.
+- Testes: `backend/tests/proposta-upgrade.test.ts` (8).

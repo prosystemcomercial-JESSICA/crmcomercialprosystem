@@ -10,6 +10,7 @@ import { showToast } from '@/components/ui/Toast';
 import KanbanServicos from '@/components/crosssell/KanbanServicos';
 import { DashboardCrossSell } from '@/components/crosssell/DashboardCrossSell';
 import { abrirDocumentoCliente } from '@/components/clientes/DocumentosCliente';
+import PropostaUpgradeModal from '@/components/crosssell/PropostaUpgradeModal';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell, PieChart, Pie, Legend,
 } from 'recharts';
@@ -171,6 +172,7 @@ export default function IndicacoesPage() {
   const [trocaResultados, setTrocaResultados] = useState<any[]>([]);
   const [trocaCli, setTrocaCli] = useState<any>(null);
   const [trocaSalvando, setTrocaSalvando] = useState(false);
+  const [propostaUpgrade, setPropostaUpgrade] = useState<{ id: string; titulo: string } | null>(null);
   const [trocaResumo, setTrocaResumo] = useState<{ texto: string; numero?: string; textoTecnico?: string; tecnico?: string | null } | null>(null);
   // Pacote Fiscal: confirmar pede nome completo + CPF de quem autorizou; o termo aditivo vai pronto
   // para os documentos (contrato) do cliente. modo 'termo' = venda já confirmada, só falta o termo.
@@ -969,6 +971,14 @@ export default function IndicacoesPage() {
                             <button onClick={() => copiarResumoFinanceiro(v.id)} title="Copiar resumo para o financeiro"
                               className="mr-1 text-xs text-teal-700 border border-teal-200 rounded-lg px-2 py-1 hover:bg-teal-50 font-medium transition-colors">
                               📋 Resumo
+                            </button>
+                          )}
+                          {/* Upgrade de plano — proposta com link público e prévia (17/12/2026) */}
+                          {v.parceiro?.categoria === 'UPGRADE' && v.status !== 'CANCELADO' && (
+                            <button onClick={() => setPropostaUpgrade({ id: v.id, titulo: `${(v as any).cliente?.nome_fantasia || (v as any).cliente?.nome || 'Cliente'} · ${(v as any).plano_anterior || ''} → ${(v as any).plano_novo || ''}` })}
+                              title="Ver a proposta de upgrade e copiar o link para o cliente"
+                              className="mr-1 text-xs text-white bg-blue-600 hover:bg-blue-700 rounded-lg px-2 py-1 font-semibold transition-colors">
+                              🔗 Proposta
                             </button>
                           )}
                           {/* Pacote Fiscal confirmado — termo aditivo pronto (guardado nos documentos do cliente) */}
@@ -2034,6 +2044,7 @@ export default function IndicacoesPage() {
           </div>
         </div>
       )}
+      {propostaUpgrade && <PropostaUpgradeModal vendaId={propostaUpgrade.id} titulo={propostaUpgrade.titulo} onClose={() => setPropostaUpgrade(null)} />}
     </DashboardLayout>
   );
 }

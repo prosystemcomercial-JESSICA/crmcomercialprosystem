@@ -2557,3 +2557,8 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 - Nova tela `/contratos/aditivos`, no mesmo visual da lista de Contratos: tabela, filtros Todos / Aguardando assinatura / Assinados, selo amarelo "Aguardando assinatura" e verde "✓ Assinado em". Link "← Contratos Comerciais".
 - Botão "📄 Termos aditivos" no topo de Contratos, ao lado de "Nova Proposta".
 - Card do Kanban de serviços: botão roxo "📄 Termo aditivo" e dica "Para marcar como assinado: Contratos › Termos aditivos".
+
+## Proposta de upgrade de plano em Cross-sell (17/12/2026)
+- Mesmo design system da proposta comercial (`app/p`): Inter, navy #081330, azul Prosystem #417ABC, destaque ciano (linha Farma) ou laranja (linha Loja), cartões brancos com raio de 16 a 24 px.
+- Página rolável (não slides), feita para abrir pelo WhatsApp no celular. Hero navy com "Hoje → Com o upgrade"; cartões de pilares com ícones; pares "Hoje" (fundo rosado) → "Com o plano" (branco); painel escuro com KPIs e gráficos, marcado como ilustração; vídeos com capa e selo Playlist; tabela com selo "novo" nos ganhos; caixa da mensalidade em destaque; botão verde de WhatsApp.
+- Janela do CRM: Copiar mensagem (verde), Copiar link, Abrir em nova aba; link visível em texto; prévia em iframe com a faixa amarela "Prévia da vendedora".

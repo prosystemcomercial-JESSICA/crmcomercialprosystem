@@ -2612,3 +2612,10 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - [x] Termo gerado ao aceitar no Kanban de serviços.
 - [x] Termo 12/2026 da Drogaria Moreno gerado no servidor (16/12).
 - [ ] Jessica: enviar o termo assinado da Drogaria Moreno quando o cliente devolver.
+
+## Proposta de upgrade de plano em Cross-sell (17/12/2026)
+- [x] Regras puras e testes (`lib/proposta-upgrade.ts`, 8 testes).
+- [x] Rotas autenticada e pública em `vendas-adicionais.ts`.
+- [x] Página pública `/u` e janela de prévia com botão na lista de vendas.
+- [x] Benefícios da Jessica: leitor biométrico, perda de vendas, uso contínuo; 5 vídeos e playlists do canal.
+- [ ] Próximos: aviso à vendedora quando o cliente abrir o link; aceite na página com nome e CPF (como no Pacote Fiscal); termo aditivo do upgrade; mais benefícios conforme a Jessica mandar.

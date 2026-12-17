@@ -2596,3 +2596,10 @@ Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM r
 1. Kanban de serviços: card do Pacote Fiscal › arrastar para **Aceito** › nome + CPF › termo gerado e baixado.
 2. Contratos › **📄 Termos aditivos** › lista com "Aguardando assinatura".
 3. Cliente devolve assinado › **✍ Enviar assinado** › escolher o PDF/foto › selo "✓ Assinado em". Botões **⬇ Termo** e **⬇ Assinado** para baixar.
+
+## Proposta de upgrade de plano em Cross-sell (17/12/2026)
+1. Cross-sell › Vendas › **Nova venda › Upgrade de plano**: plano atual, novo plano, acréscimo na mensalidade, valor da mão de obra (setup) e forma de pagamento (parcelado ou entrada + parcelas, 1º vencimento).
+2. Na lista de vendas, botão **🔗 Proposta** → janela com a prévia da página do cliente.
+3. **Copiar mensagem p/ WhatsApp** (saudação, resumo e link) ou **Copiar link**; enviar ao cliente.
+4. O cliente abre `/u/<link>/<loja>` no celular e toca em **Quero fazer o upgrade** (WhatsApp da vendedora).
+5. Aceito: a gestão confirma a venda como hoje (Confirmar → comissão), e o plano e a mensalidade são atualizados no cadastro.

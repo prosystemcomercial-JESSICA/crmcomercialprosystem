@@ -1901,3 +1901,12 @@ Ao vender o **Pacote de Arquivos Fiscais**, vá em **Indicações**, encontre a 
 Todos os termos aditivos ficam em **Contratos › 📄 Termos aditivos**. Eles **não contam como contrato novo**: a venda conta só no cross-sell. Na lista aparece quem ainda está **Aguardando assinatura**. Quando o cliente devolver assinado, clique em **✍ Enviar assinado** e escolha o PDF ou a foto: o termo passa a **✓ Assinado em** e a cópia fica guardada na ficha do cliente.
 
 No **quadro de Serviços**, ao arrastar uma venda do Pacote Fiscal para **Aceito** (com nome e CPF), o termo já sai e baixa sozinho. No card, o botão **📄 Termo aditivo** baixa de novo.
+
+## Proposta de upgrade de plano (desde 17/12/2026)
+1. Em **Cross-sell › Vendas**, registre a venda **Upgrade de plano** com o plano atual, o novo plano, o acréscimo na mensalidade e o valor da mão de obra (parcelado ou entrada + parcelas).
+2. Na linha da venda, clique em **🔗 Proposta**. Abre a prévia, igual ao que o cliente vê.
+3. Clique em **Copiar mensagem p/ WhatsApp** e cole na conversa do cliente (ou **Copiar link**).
+4. O cliente vê os problemas que o plano novo resolve, o comparativo, os vídeos e o investimento, e responde pelo botão **Quero fazer o upgrade**.
+5. Com o aceite, confirme a venda como sempre e atualize o plano e a mensalidade no cadastro.
+
+A proposta vale 15 dias a partir da data da venda. Se a venda for cancelada, o link avisa que a proposta foi cancelada.

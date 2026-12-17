@@ -6,6 +6,17 @@ import { resolverNomesUsuarios, resolverSupervisorComercial } from '@/lib/usuari
 import { criarComissaoValidada, ComissaoValidationError } from '@/lib/comissao-fluxo';
 import { montarDashboardCrossSell } from '@/lib/crosssell-dashboard';
 import { gerarTermoFiscalDaVenda, guardarTermoAssinado, listarTermosFiscais, termoFiscalDaVenda } from '@/services/termo-aditivo-fiscal.service';
+import { montarPropostaUpgrade, tokenPropostaUpgrade, urlPropostaUpgrade, vendaDoToken } from '@/lib/proposta-upgrade';
+
+const segredoProposta = () => process.env.JWT_SECRET || 'dev-secret-change-in-production';
+const baseFrontendProposta = () => (process.env.FRONTEND_URL || '').split(',')[0]?.trim() || 'https://comercial.prosystemnet.com';
+// Telefone que vai na proposta (o do cadastro recebe os avisos da gestão). Mesmo mapa de propostas-comerciais.ts.
+const TELEFONE_COMERCIAL = '27 99752-1370';
+const TELEFONE_FIXO_VENDEDOR: Record<string, string> = {
+  'd99bc07f-160a-42ad-8741-71dd57bcd36d': TELEFONE_COMERCIAL,
+  'bd3cbf3c-8773-4377-b767-7125c9966bab': TELEFONE_COMERCIAL,
+  'c8170a2f-f931-4f1b-b820-8b23baf2a5d8': TELEFONE_COMERCIAL,
+};
 
 const PARCEIROS_DEFAULT = [
   {
@@ -675,6 +686,48 @@ export async function vendasAdicionaisRoutes(fastify: FastifyInstance, options: 
       v.observacoes ? `Observações: ${v.observacoes}` : '',
     ].filter(Boolean).join('\n');
     return reply.send({ status: 'success', data: { orcamento, financeiro } });
+  });
+
+  // ── Proposta de upgrade (17/12/2026) ─────────────────────────────────────────
+  // Venda UPGRADE → link público assinado com a proposta (página em frontend/app/u). Sem coluna nova:
+  // o token é o id da venda + assinatura HMAC (lib/proposta-upgrade).
+  fastify.get('/vendas-adicionais/:id/proposta-upgrade', async (request, reply) => {
+    const user = (request as any).user;
+    if (!user) return reply.status(401).send({ status: 'error', message: 'Faça login.' });
+    const { id } = request.params as { id: string };
+    const v: any = await prisma.vendaAdicional.findUnique({ where: { id }, include: { cliente: true, parceiro: true } });
+    if (!v) return reply.status(404).send({ status: 'error', message: 'Venda não encontrada.' });
+    if (v.parceiro?.categoria !== 'UPGRADE') return reply.status(400).send({ status: 'error', message: 'A proposta de upgrade é só para vendas de Upgrade de plano.' });
+    if (!podeVerTudo(user) && v.vendedor_id !== user.id) return reply.status(403).send({ status: 'error', message: 'Venda de outro vendedor.' });
+    const token = tokenPropostaUpgrade(v.id, segredoProposta());
+    const nome = v.cliente?.nome_fantasia || v.cliente?.nome || '';
+    const url = urlPropostaUpgrade(baseFrontendProposta(), token, nome);
+    const d = montarPropostaUpgrade(v, v.cliente, { nome: v.vendedor_nome });
+    const resp = (d.loja.responsavel || '').trim().split(/\s+/)[0] || '';
+    const respNome = resp ? resp.charAt(0).toUpperCase() + resp.slice(1).toLowerCase() : '';
+    const mensagem = [
+      `Olá${respNome ? `, ${respNome}` : ''}! Tudo bem?`,
+      '',
+      `Preparei a proposta de upgrade da *${nome}* para o *${d.planoNovo}*: mais controle do financeiro, previsão do mês e os números da loja em gráficos no Dashboard.`,
+      '',
+      `É só abrir: ${url}`,
+      '',
+      'Qualquer dúvida, me chama por aqui. 😊',
+    ].join('\n');
+    return reply.send({ status: 'success', data: { token, url, caminho: url.replace(/^https?:\/\/[^/]+/, ''), mensagem } });
+  });
+
+  // Público (sem login): dados da página da proposta. Só o necessário para o cliente (sem CPF, comissão ou observação).
+  fastify.get('/proposta-upgrade/:token', { config: { skipAuth: true } }, async (request, reply) => {
+    const { token } = request.params as { token: string };
+    const id = vendaDoToken(token, segredoProposta());
+    if (!id) return reply.status(404).send({ status: 'error', message: 'Proposta não encontrada.' });
+    const v: any = await prisma.vendaAdicional.findUnique({ where: { id }, include: { cliente: true, parceiro: true } });
+    if (!v || v.parceiro?.categoria !== 'UPGRADE') return reply.status(404).send({ status: 'error', message: 'Proposta não encontrada.' });
+    const rows = await prisma.$queryRawUnsafe<any[]>('SELECT nome, telefone FROM UsuarioCRM WHERE id = ? LIMIT 1', v.vendedor_id).catch(() => [] as any[]);
+    const telefone = TELEFONE_FIXO_VENDEDOR[v.vendedor_id] || rows[0]?.telefone || TELEFONE_COMERCIAL;
+    const dados = montarPropostaUpgrade(v, v.cliente, { nome: v.vendedor_nome || rows[0]?.nome, telefone });
+    return reply.send({ status: 'success', data: dados });
   });
 
   fastify.patch('/vendas-adicionais/:id', async (request, reply) => {
