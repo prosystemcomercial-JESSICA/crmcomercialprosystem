@@ -2633,3 +2633,11 @@ Pedido da Jessica: o termo aditivo "tem que ficar lá no módulo de contrato, ma
 - **O que existe:** toda venda de **Upgrade de plano** (Cross-sell › Vendas, não cancelada) tem o botão **🔗 Proposta**: prévia da página do cliente, **Copiar mensagem p/ WhatsApp**, **Copiar link** e **Abrir em nova aba**.
 - **Página do cliente** (`/u/<link>`): plano atual → plano novo; pilares (controle, previsibilidade, visão em gráficos, equipe); lista "Hoje → Com o plano novo" com cada problema e o recurso que resolve; ilustração do Dashboard; vídeos do canal da Prosystem; comparativo; investimento (mensalidade antes/depois e mão de obra com entrada e parcelas); passo a passo; botão de WhatsApp para a vendedora. Validade: 15 dias da data da venda.
 - **Regras:** só recursos da tabela oficial de planos, mais os benefícios passados pela Jessica (leitor biométrico, indicador de perda de vendas, clientes de uso contínuo). Nenhum número da loja é inventado: o painel é marcado como ilustração. A página não mostra CPF, comissão nem observações internas.
+
+### Atualização 22/12/2026: licença da Satelis (CRM vendido por assinatura)
+
+O CRM Comercial pode ser vendido a outras empresas por assinatura, controlada pela Satelis Central (https://central.satelis.tech, aba Assinaturas, produto "CRM Comercial").
+- Cada empresa assinante roda a própria cópia, com a chave de licença dela.
+- Na Central, a Jessica cadastra a empresa, escolhe o plano, gera a chave e libera ou bloqueia.
+- Em atraso, a cópia segue normal por 10 dias com aviso; depois fica **só para consulta**. Nada é apagado, e o login, os webhooks e as páginas públicas continuam.
+- **O CRM da própria Prosystem não muda:** sem chave no `.env`, ele fica em "modo casa", tudo liberado.

@@ -2611,3 +2611,12 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - Rotas em `routes/vendas-adicionais.ts`: `GET /vendas-adicionais/:id/proposta-upgrade` (login; só categoria UPGRADE; vendedor vê só as próprias) devolve `url`, `caminho` e `mensagem`; `GET /proposta-upgrade/:token` (público) devolve os dados da página. Telefone da vendedora: mesmo mapa fixo de `propostas-comerciais.ts`, senão `UsuarioCRM.telefone`.
 - Frontend: `app/u/[...token]/route.ts` (HTML gerado no servidor; `?previa=1` mostra a faixa de prévia) com `lib/proposta-upgrade-html.ts`; `components/crosssell/PropostaUpgradeModal.tsx`; botão em `app/indicacoes/page.tsx`.
 - Testes: `backend/tests/proposta-upgrade.test.ts` (8).
+
+### Atualização 22/12/2026: licença da Satelis (CRM vendido por assinatura)
+
+- Regras puras em `backend/src/lib/licenca-saas.ts` (5 testes em `backend/tests/licenca-saas.test.ts`); mesmo modelo do CRM jurídico.
+- `server.ts` (5c): hook `onRequest` depois do de autenticação. Com a licença em só leitura, recusa gravação de quem está logado com 403 e `code: 'LICENCA'`. Ficam livres as rotas de sessão (`/auth/*`) e `/licenca`.
+- Webhooks e rotas públicas (sem login) nunca são bloqueados.
+- Consulta `POST {SAAS_LICENCA_URL}/api/licenca` (cabeçalhos `X-Licenca` e `X-Satelis: 1`) na subida e a cada 15 min. Envia os usuários ativos e a versão.
+- Central fora do ar: a cópia segue com a última licença por 7 dias.
+- Variáveis: `SAAS_LICENCA_URL` e `SAAS_LICENCA_CHAVE`. Sem as duas é o modo casa, e nada roda.

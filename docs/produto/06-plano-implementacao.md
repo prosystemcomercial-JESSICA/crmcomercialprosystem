@@ -2619,3 +2619,12 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - [x] Página pública `/u` e janela de prévia com botão na lista de vendas.
 - [x] Benefícios da Jessica: leitor biométrico, perda de vendas, uso contínuo; 5 vídeos e playlists do canal.
 - [ ] Próximos: aviso à vendedora quando o cliente abrir o link; aceite na página com nome e CPF (como no Pacote Fiscal); termo aditivo do upgrade; mais benefícios conforme a Jessica mandar.
+
+### Atualização 22/12/2026: licença da Satelis (CRM vendido por assinatura)
+
+- [x] Regras puras e testes (`lib/licenca-saas.ts`, 5 testes).
+- [x] Hook de bloqueio, rota `GET /licenca` e consulta a cada 15 min no `server.ts`.
+- [x] Produto "CRM Comercial" na aba Assinaturas da Satelis Central.
+- [ ] Faixa de aviso no topo da tela (frontend).
+- [ ] Script que cria a cópia de uma empresa nova (banco, PM2, nginx) e põe a chave no `.env`.
+- [ ] Jessica: definir os planos e preços do CRM Comercial na Central.

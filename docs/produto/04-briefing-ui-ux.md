@@ -2562,3 +2562,8 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 - Mesmo design system da proposta comercial (`app/p`): Inter, navy #081330, azul Prosystem #417ABC, destaque ciano (linha Farma) ou laranja (linha Loja), cartões brancos com raio de 16 a 24 px.
 - Página rolável (não slides), feita para abrir pelo WhatsApp no celular. Hero navy com "Hoje → Com o upgrade"; cartões de pilares com ícones; pares "Hoje" (fundo rosado) → "Com o plano" (branco); painel escuro com KPIs e gráficos, marcado como ilustração; vídeos com capa e selo Playlist; tabela com selo "novo" nos ganhos; caixa da mensalidade em destaque; botão verde de WhatsApp.
 - Janela do CRM: Copiar mensagem (verde), Copiar link, Abrir em nova aba; link visível em texto; prévia em iframe com a faixa amarela "Prévia da vendedora".
+
+### Atualização 22/12/2026: licença da Satelis (CRM vendido por assinatura)
+
+- **Só leitura:** o aviso aparece como a mensagem de erro de qualquer ação de gravar, no mesmo lugar dos erros de hoje.
+- **Pendente:** uma faixa fixa no topo com o aviso da licença, como no CRM jurídico. A rota `GET /licenca` já devolve o texto.

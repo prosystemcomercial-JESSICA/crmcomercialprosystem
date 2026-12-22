@@ -170,6 +170,36 @@ try {
   console.error('[BOOT] Falha ao registrar hook global de auth:', err?.message || err);
 }
 
+// 5c) Licença da Satelis (CRM vendido por assinatura, 22/12/2026). Sem SAAS_LICENCA_* no .env
+// (caso do CRM da própria Prosystem) é o "modo casa": nada muda. Regras em lib/licenca-saas.ts.
+let licencaSaas: ReturnType<typeof import('./lib/licenca-saas.js')['criarLicencaSaas']> | null = null;
+try {
+  const { criarLicencaSaas, bloqueioDaLicenca } = await import('./lib/licenca-saas.js');
+  const lic = criarLicencaSaas({
+    env: process.env,
+    agora: () => Date.now(),
+    enviar: async (url, op) => {
+      const r = await fetch(url, { ...op, signal: AbortSignal.timeout(15000) });
+      return { status: r.status, dados: await r.json().catch(() => ({})) };
+    },
+    contarUsuarios: async () => {
+      if (!prismaClient) return null;
+      const rows: any[] = await prismaClient.$queryRawUnsafe("SELECT COUNT(*) AS n FROM UsuarioCRM WHERE UPPER(COALESCE(status,'ATIVO')) = 'ATIVO'");
+      return Number(rows?.[0]?.n ?? 0);
+    },
+    versao: String(process.env.npm_package_version || ''),
+  });
+  licencaSaas = lic;
+  fastify.addHook('onRequest', async (request, reply) => {
+    if (lic.modoCasa()) return;
+    const motivo = bloqueioDaLicenca(lic.atual(), !!(request as any).user, request.method, request.url);
+    if (motivo) return reply.status(403).send({ status: 'error', code: 'LICENCA', message: motivo });
+  });
+  fastify.get('/licenca', async () => lic.atual());
+} catch (err: any) {
+  console.error('[BOOT] Falha ao registrar a licença da Satelis:', err?.message || err);
+}
+
 // 6) Error handler global do Fastify
 fastify.setErrorHandler((error: any, request, reply) => {
   // Detecta erros conhecidos para retornar status + mensagem amigável
@@ -763,6 +793,13 @@ const start = async () => {
     iniciarSchedulerCadenciaWhatsapp();
     iniciarSchedulerExpiracaoPropostas();
     iniciarSchedulerRetornoChurn();
+    if (licencaSaas && !licencaSaas.modoCasa()) {
+      const l = licencaSaas;
+      const rodar = () => l.atualizar().then(x => { if (!x.pode_gravar) console.warn('[LICENÇA] CRM só para consulta:', x.aviso); }).catch(() => {});
+      rodar();
+      setInterval(rodar, 15 * 60 * 1000).unref?.();
+      console.log('[BOOT] Licença da Satelis ligada (consulta a cada 15 min)');
+    }
 
     import('./services/whatsapp-eventos.service.js')
       .then(({ iniciarHeartbeatSSE }) => { iniciarHeartbeatSSE(); console.log('[BOOT] Heartbeat SSE do WhatsApp iniciado'); })

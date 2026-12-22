@@ -2603,3 +2603,11 @@ Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM r
 3. **Copiar mensagem p/ WhatsApp** (saudação, resumo e link) ou **Copiar link**; enviar ao cliente.
 4. O cliente abre `/u/<link>/<loja>` no celular e toca em **Quero fazer o upgrade** (WhatsApp da vendedora).
 5. Aceito: a gestão confirma a venda como hoje (Confirmar → comissão), e o plano e a mensalidade são atualizados no cadastro.
+
+### Atualização 22/12/2026: licença da Satelis (CRM vendido por assinatura)
+
+1. A cópia da empresa assinante sobe e consulta a Satelis Central. Repete a cada 15 min.
+2. **Liberada** (teste, ativa ou em atraso dentro da carência): tudo funciona.
+3. **Só leitura:** ao salvar, criar ou excluir, o CRM responde com o aviso da Central, por exemplo: "Pagamento em atraso há 12 dias. O CRM está só para consulta até regularizar." Consultar, entrar e sair continuam.
+4. A Jessica clica em "Liberar" na Central; em até 15 min a cópia volta a gravar.
+No CRM da Prosystem (modo casa), esse fluxo não existe.

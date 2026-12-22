@@ -1910,3 +1910,12 @@ No **quadro de Serviços**, ao arrastar uma venda do Pacote Fiscal para **Aceito
 5. Com o aceite, confirme a venda como sempre e atualize o plano e a mensalidade no cadastro.
 
 A proposta vale 15 dias a partir da data da venda. Se a venda for cancelada, o link avisa que a proposta foi cancelada.
+
+### Atualização 22/12/2026: licença da Satelis (CRM vendido por assinatura)
+
+Para vender o CRM Comercial a outra empresa:
+1. Na Satelis Central → Assinaturas → **CRM Comercial** → Planos e preços, cadastre os planos (só da primeira vez).
+2. **+ Novo cliente** → escolha o produto CRM Comercial, preencha e salve. A empresa começa com 14 dias de teste.
+3. Abra o cliente → **Gerar chave**. A chave vai no `.env` da cópia dele: `SAAS_LICENCA_URL=https://central.satelis.tech` e `SAAS_LICENCA_CHAVE=<a chave>`. Depois, reinicie a cópia.
+4. Pagou: **Liberar**. Não pagou: depois de 10 dias de atraso, a cópia fica só para consulta sozinha.
+O CRM da Prosystem não tem chave e não é afetado.
