@@ -389,6 +389,34 @@ export async function servicosRoutes(fastify: FastifyInstance, options: { prisma
     return reply.status(201).send({ status: 'success', data: ticket });
   });
 
+  // Comentários do ticket (auditoria 22/12/2026, #136): antes ficavam só no navegador de quem escreveu
+  // (localStorage). Agora viram EventoCliente tipo TICKET_COMENTARIO (referencia_id = ticket): todos veem, e
+  // aparecem na linha do tempo da ficha do cliente. Sem tabela nova.
+  fastify.get('/tickets/:id/comentarios', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const evs = await prisma.eventoCliente.findMany({
+      where: { tipo: 'TICKET_COMENTARIO', referencia_id: id },
+      orderBy: { created_at: 'asc' }, take: 200,
+      select: { id: true, descricao: true, feito_por_nome: true, created_at: true },
+    });
+    return reply.send({ status: 'success', data: evs.map(e => ({ id: e.id, texto: e.descricao || '', autor: e.feito_por_nome || 'Equipe', data: e.created_at })) });
+  });
+
+  fastify.post('/tickets/:id/comentarios', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const body = z.object({ texto: z.string().trim().min(1).max(4000) }).safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ status: 'error', message: 'Escreva o comentário.' });
+    const t = await prisma.ticketSuporte.findUnique({ where: { id }, select: { cliente_id: true, titulo: true } });
+    if (!t) return reply.status(404).send({ status: 'error', message: 'Ticket não encontrado' });
+    const u: any = (request as any).user || {};
+    const autor = u.nome || u.email || 'Equipe';
+    const e = await prisma.eventoCliente.create({ data: {
+      cliente_id: t.cliente_id, tipo: 'TICKET_COMENTARIO', titulo: `Comentário no ticket: ${t.titulo}`.slice(0, 190),
+      descricao: body.data.texto, referencia_id: id, feito_por: u.id || null, feito_por_nome: autor,
+    } });
+    return reply.status(201).send({ status: 'success', data: { id: e.id, texto: body.data.texto, autor, data: e.created_at } });
+  });
+
   fastify.patch('/tickets/:id', async (request, reply) => {
     const { id } = request.params as { id: string };
     const body = z.object({

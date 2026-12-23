@@ -691,21 +691,24 @@ export default function PortalTecnicoPage() {
 
   const abrirDetalhe = (ticket: Ticket) => {
     setTicketDetalhe(ticket);
-    // Comentários são locais (sem endpoint no backend); recupera do localStorage
-    try {
-      const raw = localStorage.getItem(`ticket_comments_${ticket.id}`);
-      setTicketComentarios(raw ? JSON.parse(raw) : []);
-    } catch { setTicketComentarios([]); }
+    // Comentários gravados no servidor (22/12/2026, #136): todos da equipe veem. Antes ficavam só neste navegador.
+    setTicketComentarios([]);
+    apiClient.client.get(`/tickets/${ticket.id}/comentarios`)
+      .then(r => setTicketComentarios(r.data.data || []))
+      .catch(() => setTicketComentarios([]));
     setTicketComentario('');
   };
 
-  const adicionarComentario = () => {
+  const adicionarComentario = async () => {
     if (!ticketComentario.trim() || !ticketDetalhe) return;
-    const novo = { texto: ticketComentario.trim(), autor: 'Você', data: new Date().toISOString() };
-    const atualizado = [...ticketComentarios, novo];
-    setTicketComentarios(atualizado);
-    try { localStorage.setItem(`ticket_comments_${ticketDetalhe.id}`, JSON.stringify(atualizado)); } catch {}
-    setTicketComentario('');
+    const texto = ticketComentario.trim();
+    try {
+      const r = await apiClient.client.post(`/tickets/${ticketDetalhe.id}/comentarios`, { texto });
+      setTicketComentarios(lista => [...lista, r.data.data]);
+      setTicketComentario('');
+    } catch (e: any) {
+      alert('Não foi possível salvar o comentário: ' + (e?.response?.data?.message || e?.message || 'tente de novo'));
+    }
   };
 
   const tempoAberto = (dt: string) => {
