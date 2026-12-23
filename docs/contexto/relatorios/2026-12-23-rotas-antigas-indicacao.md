@@ -19,7 +19,7 @@ tinha `GET/POST/PATCH /indicacoes`, sem tela; o painel novo usa `/ativos/indicac
   (módulo Cross-sell) usa outras rotas. O que fica: `routes/ativos.ts` linhas 564 e 569, ambas com `requireGestor`;
   a Caroline cria `Indicacao` direto pelo Prisma (`caroline.service.ts`), sem passar pela rota.
 - `npx tsc --noEmit` do frontend: sem erros. Backend: só erros que já existiam antes (nenhum nas linhas mexidas).
-- Deploy e teste em produção: ver o commit seguinte a este relatório / `ESTADO.md`.
+- **No ar** pelo deploy de `e52846fd` (feito por outra sessão, já com este commit), em 23/12: banco sem alterações, build ok, PM2 online, site e API respondendo. No servidor, `routes/comissoes.ts` não tem mais as rotas `/indicacoes`. Não testei com usuário logado (sem login a API responde 401 antes de chegar na rota).
 
 ## Decisões e porquês
 
