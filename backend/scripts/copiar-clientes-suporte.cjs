@@ -43,7 +43,8 @@ function dadosDoSuporte(e) {
     cep: txt(e.cep), endereco: txt(e.end), numero_end: txt(e.num), complemento: txt(e.compl), bairro: txt(e.bairro),
     cidade: txt(e.cidade), estado: txt(e.uf), responsavel_nome: txt(e.dono),
     suporte_id: e.id, suporte_status: txt(e.status), rede: txt(e.rede), rede_tipo: txt(e.rede_tipo),
-    filiais: num(e.filiais), maquinas: num(e.maquinas), data_implantacao: data(e.implantacao),
+    // filiais: no suporte é 1 em todas as empresas (valor padrão, não dado real): não copiado.
+    maquinas: num(e.maquinas), data_implantacao: data(e.implantacao),
     dono_telefone: txt(e.dono_tel), supervisor_loja: txt(e.supervisor), supervisor_loja_tel: txt(e.supervisor_tel),
     boleto_whatsapp_tel: txt(e.boleto_tel), observacoes_suporte: txt(e.obs),
     situacao: e.status === 'active' && Number(e.ativo) === 1 ? 'ATIVA' : 'INATIVA',
@@ -53,7 +54,11 @@ function dadosDoSuporte(e) {
 }
 
 (async () => {
-  const E = JSON.parse(fs.readFileSync(`${pasta}/empresas.json`, 'utf8'));
+  // CNPJ repetido no suporte (cadastro antigo + novo da mesma loja): o ativo, e depois o mais recente, vem primeiro e
+  // é o que vale; o outro só junta os contatos no mesmo cliente (nunca cria um segundo cliente).
+  const vale = (e) => (e.status === 'active' && Number(e.ativo) === 1 ? 2 : 0) + (String(e.atualizado || '') > '' ? 0 : 0);
+  const E = JSON.parse(fs.readFileSync(`${pasta}/empresas.json`, 'utf8'))
+    .sort((a, b) => vale(b) - vale(a) || String(b.atualizado || '').localeCompare(String(a.atualizado || '')));
   const C = JSON.parse(fs.readFileSync(`${pasta}/contatos.json`, 'utf8'));
   const p = new PrismaClient();
   const clientes = await p.cliente.findMany({ include: { contatos: true } });
@@ -68,12 +73,14 @@ function dadosDoSuporte(e) {
 
   const plano = []; // { tipo, cliente?, dados, mudancas, contatosCriar, contatosAtualizar, trocaCnpj, situacao }
   const usados = new Set();
+  const vistosPorCliente = new Map();
   for (const e of E) {
     let c = porSup.get(e.id) || porCnpj.get(dig(e.cnpj)) || (txt(e.codigo) ? porCod.get(txt(e.codigo)) : null) || null;
-    if (c && usados.has(c.id)) c = null; // dois do suporte no mesmo cliente: o segundo não sobrescreve o primeiro
+    if (!c) { const ja = plano.find(i => !i.c && dig(i.e.cnpj) && dig(i.e.cnpj) === dig(e.cnpj)); if (ja) { ja.extras = (ja.extras || []).concat(e.id); continue; } }
+    const soContatos = !!(c && usados.has(c.id)); // 2º cadastro do suporte para o mesmo cliente: não mexe nos dados
     const d = dadosDoSuporte(e);
     const item = { e, c, dados: {}, mudancas: [], contatosCriar: [], contatosAtualizar: [], trocaCnpj: null, situacao: null };
-    if (c) {
+    if (c && !soContatos) {
       usados.add(c.id);
       for (const [k, v] of Object.entries(d)) {
         if (k === 'cnpj' && dig(c.cnpj) === dig(v)) continue; // mesmo CNPJ com outra pontuação: mantém
@@ -88,15 +95,17 @@ function dadosDoSuporte(e) {
         item.situacao = item.dados.situacao;
         if (item.situacao === 'INATIVA') { if (vazio(c.inativado_em)) item.dados.inativado_em = new Date(); if (vazio(c.motivo_inativacao)) item.dados.motivo_inativacao = 'Inativo no sistema de suporte (crm.prosystemnet.com), cópia de 23/12/2026'; }
       }
-    } else {
+    } else if (!c) {
       item.dados = { ...d, nome: d.nome_fantasia || d.razao_social || `Cliente ${d.codigo || e.id}`, data_entrada: d.data_implantacao || null };
       if (d.situacao === 'INATIVA') { item.dados.inativado_em = new Date(); item.dados.motivo_inativacao = 'Inativo no sistema de suporte (crm.prosystemnet.com), cópia de 23/12/2026'; }
     }
     if (Object.keys(item.dados).length || !c) item.dados.suporte_sincronizado_em = new Date();
 
-    // Contatos
-    const existentes = c ? c.contatos.map(x => ({ ...x })) : [];
-    const vistos = new Set();
+    // Contatos (de todos os cadastros do suporte que caem neste cliente; "vistos" é compartilhado por cliente)
+    const existentes = c ? c.contatos : [];
+    const chaveCli = c ? c.id : `novo:${dig(e.cnpj) || e.id}`;
+    if (!vistosPorCliente.has(chaveCli)) vistosPorCliente.set(chaveCli, new Set());
+    const vistos = vistosPorCliente.get(chaveCli);
     for (const k of contatosPorEmpresa.get(e.id) || []) {
       const telK = chaveTel(k.wa_n || k.wa || k.tel_n || k.tel);
       const mail = emailRuim(k.email) ? '' : String(k.email || '').trim().toLowerCase();
