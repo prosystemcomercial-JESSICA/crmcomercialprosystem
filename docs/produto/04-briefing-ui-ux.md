@@ -2632,3 +2632,7 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
   - **janelas e gavetas:** fundo escurecido na tela toda com um quadro "Abrindo…" e o ícone girando, no mesmo lugar onde a janela vai abrir (z-index 65, o mesmo da ficha do card);
   - **abas e painéis:** "Carregando…" discreto, em cinza, no lugar do conteúdo.
 - Aparece só na primeira vez que a parte é aberta e costuma durar menos de um segundo.
+
+### Atualização 23/12/2026: Saúde da fila copiada do sistema de suporte (cartão #175)
+
+- Nota em verde (80+), âmbar (60-79) ou vermelho (<60). Cartões no padrão `--t-card-bg`/`--t-card-border`, raio 14, expansíveis com chevron; itens em 12,5px com o nome do cliente em azul quando há ficha no Comercial. Resultado positivo em verde, negativo em vermelho.

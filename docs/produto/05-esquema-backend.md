@@ -2661,3 +2661,7 @@ Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `c
 
 - Sem mudança de banco, de rota ou de serviço. A divisão das seis telas grandes é só no frontend.
 - **Menos chamadas ao abrir o Portal Técnico:** `GET /implantacoes`, `GET /onboardings`, `GET /solicitacoes` e a lista de técnicos (`getTecnicosImplantacao`) deixaram de ser chamados toda vez que o portal abre; só quando a aba que usa é aberta. `GET /tickets` continua ao abrir.
+
+### Atualização 23/12/2026: Saúde da fila copiada do sistema de suporte (cartão #175)
+
+- Tabela nova **`SaudeFilaSuporte`**: `id`, `ref_date` (DATE), `grupo_id`, `grupo_nome`, `score`, `cobertura`, `provisorio`, `dados` (JSON do suporte como veio), `processado_em`, `copiado_em`; único (`ref_date`, `grupo_id`). Criada com `CREATE TABLE` depois do backup `pre-create-saudefila-20261223-200118.sql.gz`.

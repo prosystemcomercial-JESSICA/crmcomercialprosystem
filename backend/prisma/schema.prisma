@@ -3342,3 +3342,23 @@ model ProspeccaoLocal {
   @@index([cidade])
   @@index([created_at])
 }
+
+// ===== SAÚDE DA FILA (cópia do sistema de suporte, crm.prosystemnet.com) =====
+// Foto diária que o suporte calcula para cada grupo técnico (portfolio_health_snapshots). Copiada só lendo pelo radar
+// diário (scripts/radar-clientes-suporte.sh → copiar-saude-fila-suporte.cjs), 23/12/2026. `dados` = JSON do suporte
+// como veio (indicadores fila, contingência, iMendes, Avant, contato, humor, pontualidade; pesos; rentabilidade).
+model SaudeFilaSuporte {
+  id            String    @id @default(cuid())
+  ref_date      DateTime  @db.Date
+  grupo_id      Int
+  grupo_nome    String
+  score         Float?
+  cobertura     Float?
+  provisorio    Boolean   @default(false)
+  dados         Json
+  processado_em DateTime?
+  copiado_em    DateTime  @default(now())
+
+  @@unique([ref_date, grupo_id])
+  @@index([ref_date])
+}

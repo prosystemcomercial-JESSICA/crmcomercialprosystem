@@ -2719,3 +2719,7 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 ### Atualização 23/12/2026: radar diário de clientes (cartão #175)
 
 - Feito: radar 1x por dia (06:00) com trava de segurança e aviso. O espelho maior (insatisfação, fila, técnicos, 3x por dia) é o cartão #180, adiado para 15/01/2027.
+
+### Atualização 23/12/2026: Saúde da fila copiada do sistema de suporte (cartão #175)
+
+- Feito: cópia diária e tela. Primeira carga 23/12: 36 fotos (17, 18, 21 e 22/12; 9 grupos). Próximo (cartão #180, jan/2027): insatisfação, técnicos e trocas de fila; churn automático.

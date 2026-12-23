@@ -28,6 +28,7 @@ export const SO_CEO = ['CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL'];
 export const CEO_VISIVEL = [
   '/dashboard', '/cross-sell-ceo', '/painel-ia', '/previsao', '/tv',
   '/comissoes', '/indicadores-ceo', '/centro-custos', '/ltv', '/relatorio-retencao', '/casos', '/manual',
+  '/saude-fila',
 ];
 
 export type UsuarioMenu = { role?: string | null; modulos_permissao?: Record<string, { ver?: boolean } | undefined> | null } | null | undefined;
@@ -71,6 +72,8 @@ export const PAINEL_CLIENTES: Painel = {
     { href: '/cross-sell-ceo',     label: 'Vendas para a base', roles: GESTAO_COMERCIAL },
     { href: '/relatorio-retencao', label: 'Retenção',           roles: GESTAO_COMERCIAL },
     { href: '/ltv',                label: 'LTV dos clientes',   roles: GESTAO_COMERCIAL },
+    // Cópia diária da saúde da fila do sistema de suporte (23/12/2026).
+    { href: '/saude-fila',         label: 'Saúde da fila',      roles: GESTAO_COMERCIAL },
   ],
 };
 

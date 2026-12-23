@@ -2778,3 +2778,7 @@ JavaScript que o navegador baixa ao abrir a tela, comprimido (gzip), medido nas 
 | `app/indicacoes/page.tsx` | 2.050 | 677 |
 
 - **Comportamento novo, pequeno:** ao trocar de aba e voltar, algumas abas recomeçam do zero (a busca da Base de Conhecimento, a vista do CSAT, os filtros do Relatório da Agenda). Antes elas guardavam o que estava digitado. Todas já recarregavam os dados ao voltar.
+
+### Atualização 23/12/2026: Saúde da fila copiada do sistema de suporte (cartão #175)
+
+- A gestão vê no Comercial a nota diária de cada grupo técnico calculada pelo crm.prosystemnet.com: fila (prazo de resposta), contingência, iMendes, Avant, contato com o cliente, humor do cliente, pontualidade dos técnicos e a rentabilidade (mensalidade x horas de suporte) de cada cliente. Copiada 1x por dia pelo radar, só lendo.

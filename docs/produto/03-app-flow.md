@@ -2692,3 +2692,7 @@ Não existe mais outro caminho para criar ou alterar indicações.
 - **O que aparece de início em cada tela:** Leads, o funil (kanban) e os filtros; Agenda, o calendário (mês e semana); Propostas Comerciais, os números, os filtros e a lista ou o kanban; Indicações, a aba Serviços; Portal Técnico, o Início, a busca, o cronômetro e o sino.
 - **Portal Técnico:** ao abrir, o portal não busca mais as implantações, o onboarding, as demandas antigas nem a lista de técnicos; cada uma só é buscada quando a aba que usa é aberta. Os tickets continuam sendo buscados ao abrir (contador do menu).
 - **Ao trocar de aba e voltar:** a busca da Base de Conhecimento, a vista do CSAT e os filtros do Relatório da Agenda recomeçam do zero.
+
+### Atualização 23/12/2026: Saúde da fila copiada do sistema de suporte (cartão #175)
+
+- Painel de Clientes (CS) › aba **Saúde da fila** (`/saude-fila`, gestão comercial e CEO): seletor do dia, média dos grupos, um cartão por grupo (pior primeiro) que abre os 7 indicadores; cada indicador abre os clientes com problema (link para a ficha) e a rentabilidade abre os clientes do pior para o melhor resultado; gráfico da nota de cada grupo nos últimos 30 dias.

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Radar diário de clientes (pedido da Jessica, 23/12/2026): uma vez por dia, lê os clientes e contatos do sistema de
 # suporte (crm.prosystemnet.com) SÓ LENDO e atualiza o Comercial sem duplicar (mesma cópia da correção de 23/12).
+# Também copia a saúde da fila de cada grupo técnico (tabela SaudeFilaSuporte, tela /saude-fila).
 # Roda pelo cron do root no servidor (horário em /etc/cron.d/comercial-radar-clientes). Log: /var/log/comercial-radar-clientes.log
 # Se a leitura vier estranha ou a mudança for grande demais, a trava do copiar-clientes-suporte.cjs não grava nada e
 # a gestão recebe um aviso no WhatsApp/celular.
@@ -29,6 +30,12 @@ Nada foi alterado. Se a mudança estiver certa, peça ao Claude para aplicar o r
 elif [ $COD -ne 0 ]; then
   aviso "⚠️ *Radar de clientes deu erro hoje*
 Nada ou só parte foi gravado (cada cliente é gravado inteiro ou nada). Veja /var/log/comercial-radar-clientes.log no servidor."
+fi
+# Saúde da fila (foto diária de cada grupo técnico). Falha aqui não desfaz a cópia dos clientes.
+if bash scripts/exportar-saude-fila-suporte.sh "$PASTA" && node scripts/copiar-saude-fila-suporte.cjs "$PASTA" --gravar; then :; else
+  echo "saúde da fila não copiada hoje"
+  aviso "⚠️ *Saúde da fila não foi copiada hoje*
+A leitura no crm.prosystemnet.com ou a gravação falhou. Os clientes não foram afetados. Veja /var/log/comercial-radar-clientes.log no servidor."
 fi
 # Backups do radar: guarda 30 dias
 find /root/backups -name 'copia-suporte-antes-*.json' -mtime +30 -delete 2>/dev/null

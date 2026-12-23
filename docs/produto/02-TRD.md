@@ -2735,3 +2735,8 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Trava** em `copiar-clientes-suporte.cjs`: não grava se a leitura vier com menos de 1.000 empresas ou 500 contatos, ou se houver mais de 25 trocas de situação, 40 clientes novos ou 60 mensalidades mudando (`--max-situacao=`, `--max-novos=`, `--max-mensalidade=`; `--sem-trava` para rodada manual conferida). Sai com código 3.
 - Falha ou trava: aviso à gestora aprovadora pelo `enviarAvisoGestao` (WhatsApp + notificação), via `scripts/avisar-gestao.ts`.
 - Sem nada para mudar, não grava nem cria backup. O valor do suporte prevalece: um campo editado no Comercial que exista no suporte volta ao valor do suporte na rodada seguinte.
+
+### Atualização 23/12/2026: Saúde da fila copiada do sistema de suporte (cartão #175)
+
+- `scripts/exportar-saude-fila-suporte.sh` (SELECT READ ONLY de `portfolio_health_snapshots` dos últimos 60 dias + nome em `technician_groups`) e `scripts/copiar-saude-fila-suporte.cjs` (SQL direto, upsert por dia+grupo, nunca apaga), chamados pelo radar diário depois da cópia de clientes; falha avisa a gestão e não afeta os clientes.
+- Rota `GET /saude-fila?data=AAAA-MM-DD` (`routes/saude-fila.ts`, `requireGestor`): dias disponíveis, grupos do dia (indicadores com itens, `cliente_id` pelo `Cliente.suporte_id`), rentabilidade e histórico de 30 dias.

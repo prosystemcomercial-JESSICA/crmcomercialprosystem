@@ -719,6 +719,7 @@ async function loadRoutes() {
     ['retencao',              () => import('./routes/retencao'),              'retencaoRoutes'],
     ['dashboard-retencao',    () => import('./routes/dashboard-retencao'),    'dashboardRetencaoRoutes'],
     ['clientes',              () => import('./routes/clientes'),              'clientesRoutes'],
+    ['saude-fila',            () => import('./routes/saude-fila'),            'saudeFilaRoutes'],
     ['campanhas',             () => import('./routes/campanhas'),             'campanhasRoutes'],
     ['sequencia-email',       () => import('./routes/sequencia-email'),       'sequenciaEmailRoutes'],
     ['cliente-documentos',    () => import('./routes/cliente-documentos'),    'clienteDocumentosRoutes'],

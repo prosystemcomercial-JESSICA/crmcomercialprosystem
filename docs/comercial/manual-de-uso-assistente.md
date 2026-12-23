@@ -2004,3 +2004,7 @@ Cada pessoa vê só as abas do seu cargo. Quem tem uma aba só vê o item com o 
 
 - Todo dia às 6h o Comercial confere o cadastro de clientes no crm.prosystemnet.com e atualiza ativos, inativos, dados e contatos, sem duplicar. Para mudar o cadastro de um cliente, mude no sistema de suporte: o Comercial acompanha no dia seguinte.
 - Se a conferência achar algo estranho (mudança grande demais de uma vez) ou falhar, ela não grava nada e você recebe um aviso no WhatsApp.
+
+### Atualização 23/12/2026: Saúde da fila
+
+- Em **Painel de Clientes (CS) › Saúde da fila** você vê a nota de cada grupo técnico do dia anterior, como o sistema de suporte calcula. Clique no grupo para ver o que derrubou a nota (contingência pendente, cliente sem contato, atendimento com humor negativo, técnico sem acesso) e quais clientes dão prejuízo em horas de suporte. Os nomes abrem a ficha do cliente.
