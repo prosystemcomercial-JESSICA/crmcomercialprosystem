@@ -2590,3 +2590,14 @@ Banco: `ALTER TABLE Implantacao ADD COLUMN tecnico_apoio_id VARCHAR(191) NULL, A
 - Rota nova `GET /licenca`: devolve `{ modo, situacao, pode_gravar, aviso, plano, limites, recursos }`, com `modo: 'casa'` quando não há chave.
 - Código de erro novo `LICENCA` (403) nas gravações bloqueadas.
 - Contagem de usuários enviada à Central: `UsuarioCRM` com `status` ATIVO.
+
+## Auditoria geral e entregas da noite (22/12/2026)
+
+
+Sem tabela ou coluna nova. Novos usos:
+
+- `EventoCliente.tipo = 'TICKET_COMENTARIO'` com `referencia_id` = `TicketSuporte.id` (comentários de ticket).
+- `Lead.etapa_funil` passa a ser derivada de `Lead.etapa_comercial` em toda gravação (middleware do Prisma).
+- `SdrLead.dados.pausa_cliente = { motivo, trecho, em }` e `dados.parado_contexto = 'vendeu_loja'`.
+- `ConfiguracaoIntegracao` chave `envio.ia.sem_credito.<ia>.<motivo>.<dia>` (aviso único do crédito de IA).
+- Rotas novas: `GET /clientes/:id/linha-do-tempo`, `GET/POST /tickets/:id/comentarios`.

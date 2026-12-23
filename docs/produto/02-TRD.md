@@ -2620,3 +2620,22 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - Consulta `POST {SAAS_LICENCA_URL}/api/licenca` (cabeçalhos `X-Licenca` e `X-Satelis: 1`) na subida e a cada 15 min. Envia os usuários ativos e a versão.
 - Central fora do ar: a cópia segue com a última licença por 7 dias.
 - Variáveis: `SAAS_LICENCA_URL` e `SAAS_LICENCA_CHAVE`. Sem as duas é o modo casa, e nada roda.
+
+## Auditoria geral e entregas da noite (22/12/2026)
+
+
+- **Segurança (#93, #94):** regra em `lib/rotas-publicas.ts`, com teste `tests/rotas-publicas.test.ts`. Detalhes só no Satelis Central.
+- **Linha do tempo:** `lib/cliente-linha-tempo.ts` (`montarLinhaDoTempo`, `resumo360`, `variacoesTelefone`, puras, teste
+  `cliente-linha-tempo.test.ts`); rota `GET /clientes/:id/linha-do-tempo` (Promise.all com catch por fonte; CNPJ comparado
+  só por dígitos via `REPLACE`).
+- **Rafael:** `revisarConversas` conta `lotesFalhos/lotesTotal`, tenta cada lote 2 vezes e registra "INCOMPLETA".
+- **Agentes:** `pausaPedidaPeloCliente` e `DIAS_PAUSA_CLIENTE` em `lib/assistente/sdr.ts`; trava em `falar()`
+  (`caroline.service.ts`), só fora da fase `resposta` e sem `dados.combinado`. Teste `pausa-cliente.test.ts`.
+- **Funil:** `lib/etapa-funil.ts` (`etapaFunilDe`, `completarEtapaFunil`) aplicado por `prismaClient.$use` em create,
+  update, updateMany e upsert de Lead. Script `scripts/sincronizar-etapa-funil.cjs` (prévia; `--gravar` com backup JSON em
+  `/root/backups`). Teste `etapa-funil.test.ts`.
+- **Tickets:** `GET/POST /tickets/:id/comentarios` gravam `EventoCliente` tipo `TICKET_COMENTARIO`, `referencia_id` = ticket.
+- **IA:** `iasSemCredito` em `lib/ia-erros.ts` e `avisarIaSemCredito` em `uso-ia.service.ts` (uma vez por dia por IA, via
+  `podeEnviarUmaVez`); `ia-gemini.service.ts` bloqueia o Gemini 12 h em HTTP 402.
+- **Avisos:** `enviarAvisoGestao` pula o WhatsApp quando o telefone tem menos de 10 dígitos ou é só zeros.
+- Nenhuma mudança de schema do banco.

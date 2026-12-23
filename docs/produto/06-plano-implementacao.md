@@ -2628,3 +2628,19 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - [ ] Faixa de aviso no topo da tela (frontend).
 - [ ] Script que cria a cópia de uma empresa nova (banco, PM2, nginx) e põe a chave no `.env`.
 - [ ] Jessica: definir os planos e preços do CRM Comercial na Central.
+
+## Auditoria geral e entregas da noite (22/12/2026)
+
+
+| Item | Cartão | Commit | Situação |
+| --- | --- | --- | --- |
+| Segurança (detalhes no Satelis Central) | #93, #94 | `f9e5bff3` | Pronto |
+| Ficha 360, linha do tempo, erros visíveis | #145, #146, #147 | `748bcc8d` | Pronto |
+| Revisão do Rafael "incompleta" | #110 | `4da1293b` | Pronto |
+| Pausa pedida pelo cliente | #107 | `d1452a2f` | Pronto |
+| Funil coerente + script de acerto | #120 | `3c1a7b23` | Pronto; rodar o script com `--gravar` depois de publicar |
+| Comentários de ticket no servidor | #136 | `cfcf55fe` | Pronto |
+| Aviso de IA sem crédito / Gemini 12 h | #99 | `ad7a1270`, `013cceed` | Pronto |
+| Avisos sem telefone de mentira | #95 | `c4a2b7cb` | Pronto; ver cartão #95 |
+
+Roteiro de conferência depois de publicar: no relatório da noite.

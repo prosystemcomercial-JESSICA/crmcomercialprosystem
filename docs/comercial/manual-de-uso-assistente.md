@@ -1919,3 +1919,15 @@ Para vender o CRM Comercial a outra empresa:
 3. Abra o cliente → **Gerar chave**. A chave vai no `.env` da cópia dele: `SAAS_LICENCA_URL=https://central.satelis.tech` e `SAAS_LICENCA_CHAVE=<a chave>`. Depois, reinicie a cópia.
 4. Pagou: **Liberar**. Não pagou: depois de 10 dias de atraso, a cópia fica só para consulta sozinha.
 O CRM da Prosystem não tem chave e não é afetado.
+
+## Auditoria geral e entregas da noite (22/12/2026)
+
+
+- **Ficha do cliente mais completa:** ao abrir um cliente, o topo mostra há quanto tempo ele é cliente, a mensalidade, o
+  último contato (verde, amarelo ou vermelho) e o que está pendente. Os chips azuis 💡 mostram o que ainda não foi
+  apresentado (Plano Plus, Dashboard, mensageria...). A aba **🕒 Linha do tempo** junta tudo o que aconteceu com o cliente.
+- **Agentes respeitam a pausa do cliente:** se ele disse que vendeu a loja, que está viajando ou que ele mesmo chama, o
+  agente não manda retomada antes da hora. Fica anotado no lead.
+- **Rafael avisa quando a revisão falha** ("revisão incompleta"), em vez de dizer que está tudo bem.
+- **Aviso de crédito das IAs:** se uma IA ficar sem crédito, você recebe um aviso por dia no WhatsApp.
+- **Tickets do Portal Técnico:** os comentários agora ficam salvos para toda a equipe.

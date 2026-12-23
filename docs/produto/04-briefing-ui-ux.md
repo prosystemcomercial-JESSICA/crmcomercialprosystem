@@ -2567,3 +2567,12 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 
 - **Só leitura:** o aviso aparece como a mensagem de erro de qualquer ação de gravar, no mesmo lugar dos erros de hoje.
 - **Pendente:** uma faixa fixa no topo com o aviso da licença, como no CRM jurídico. A rota `GET /licenca` já devolve o texto.
+
+## Auditoria geral e entregas da noite (22/12/2026)
+
+
+- **Ficha do cliente:** 4 caixas no topo (Cliente há, Mensalidade base, Último contato, Pendências) com cores de
+  semáforo no último contato (verde até 30 dias, âmbar até 90, vermelho acima) e chips vermelhos (pendências) e azuis
+  (oportunidades, com 💡). Abas com rolagem horizontal no celular. Linha do tempo vertical com ícone por tipo e destaque
+  vermelho para alerta (caso de churn aberto, nota baixa). Componente `components/clientes/Visao360Cliente.tsx`.
+- Mensagens de retorno na ficha começam com "Erro" (vermelho) ou são de sucesso (verde), no mesmo lugar do "Salvo com sucesso".

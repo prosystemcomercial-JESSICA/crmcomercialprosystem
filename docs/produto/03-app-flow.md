@@ -2611,3 +2611,15 @@ Escritório › quadro do agente › 💬 Conversar: Jessica escreve → o CRM r
 3. **Só leitura:** ao salvar, criar ou excluir, o CRM responde com o aviso da Central, por exemplo: "Pagamento em atraso há 12 dias. O CRM está só para consulta até regularizar." Consultar, entrar e sair continuam.
 4. A Jessica clica em "Liberar" na Central; em até 15 min a cópia volta a gravar.
 No CRM da Prosystem (modo casa), esse fluxo não existe.
+
+## Auditoria geral e entregas da noite (22/12/2026)
+
+
+- **Ficha do cliente:** abre com o resumo 360 no topo → aba **🕒 Linha do tempo** (filtros por tipo; "abrir" leva à tela
+  de origem). Salvar, adicionar contato, trocar CNPJ e reativar mostram mensagem de sucesso ou erro no topo.
+- **Agente, retomada agendada:** antes de escrever, lê a última mensagem do cliente → se for "vendi a loja" o lead sai da
+  prospecção (SEM_INTERESSE); se for "viajando" ou "eu te chamo", a retomada fica para depois (21 ou 45 dias) e a observação
+  vai para o lead. Se o cliente escrever, a conversa volta normal.
+- **Rafael, revisão 12h e 17h:** lote sem resposta da IA → nova tentativa → se falhar, o documento e o WhatsApp dizem
+  "Revisão incompleta: N de M grupos sem avaliação".
+- **Portal técnico › Tickets:** comentar no ticket grava no servidor; quem abrir o ticket em outro computador vê.

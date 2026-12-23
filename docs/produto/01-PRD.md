@@ -2641,3 +2641,25 @@ O CRM Comercial pode ser vendido a outras empresas por assinatura, controlada pe
 - Na Central, a Jessica cadastra a empresa, escolhe o plano, gera a chave e libera ou bloqueia.
 - Em atraso, a cópia segue normal por 10 dias com aviso; depois fica **só para consulta**. Nada é apagado, e o login, os webhooks e as páginas públicas continuam.
 - **O CRM da própria Prosystem não muda:** sem chave no `.env`, ele fica em "modo casa", tudo liberado.
+
+## Auditoria geral e entregas da noite (22/12/2026)
+
+
+Pedido da Jessica: revisar o CRM inteiro, lançar cada correção e melhoria no Satelis Central (66 cartões, #93 a #158) e
+"fazer tudo o que der hoje". Relatório: `docs/contexto/relatorios/2026-12-22-auditoria-geral-crm.md`.
+
+Entregas:
+
+- **Segurança (#93, #94):** ajustes de segurança na API e nas permissões. Detalhes só no Satelis Central.
+- **Ficha do cliente 360 (#145, #146, #147):** resumo no topo (cliente há quanto tempo, mensalidade base, último contato
+  com cor, pendências e oportunidades) e aba **Linha do tempo** com conversas, propostas, contratos, implantações, vendas
+  adicionais, churn, pesquisas, eventos, documentos e trocas de CNPJ. Toda ação da ficha mostra se deu certo ou errado.
+- **Revisão do Rafael honesta (#110):** quando a IA falha, a revisão diz "incompleta" em vez de "0 problemas".
+- **Pausa pedida pelo cliente (#107):** "vendi a loja" encerra a prospecção; "estou viajando" espera 21 dias; "eu te chamo"
+  espera 45 dias (ou até o cliente escrever). Combinado com data tem prioridade.
+- **Funil do lead coerente (#120):** a etapa do funil (Painel do CEO, relatórios) acompanha a etapa comercial.
+- **Comentários de ticket no servidor (#136)** e **aviso de IA sem crédito (#99)**; Gemini sem crédito espera 12 h; avisos
+  não vão para telefone de mentira (#95).
+
+Já existiam (cartões fechados sem mudança): motivo do descarte do Rafael volta para o agente (#111) e card de implantação
+agrupado em 4 blocos com próximo passo (#135).
