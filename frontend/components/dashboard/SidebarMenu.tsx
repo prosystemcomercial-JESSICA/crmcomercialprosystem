@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react';
-import { activeMenuHref, useMenuGroups } from '@/lib/use-menu-groups';
+import { activeMenuHref, itemEhAtual, rotasDoItem, useMenuGroups } from '@/lib/use-menu-groups';
 import './sidebar-menu.css';
 
 // badge: contador ao lado do item (ex.: tickets abertos no Portal Técnico).
-type MenuItem = { href: string; icon: LucideIcon; label: string; destaque?: 'whatsapp'; externoComToken?: boolean; badge?: number | null };
+// rotas: painel com abas (lib/menu-paineis.ts) fica marcado em qualquer uma das suas telas.
+type MenuItem = { href: string; icon: LucideIcon; label: string; destaque?: 'whatsapp'; externoComToken?: boolean; badge?: number | null; rotas?: string[] };
 type MenuGroup = { label: string; items: MenuItem[] };
 
 // onSelect (Portal Técnico, 16/10/2026): o mesmo menu do CRM navegando por abas; `href` vira a chave da aba e `pathname` a aba atual.
@@ -27,7 +28,7 @@ export default function SidebarMenu({ groups, pathname, open, onClose, onOpenExt
   const allClosed = labels.every(g => isClosed(g));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (iniciarAberto && allClosed) toggleAll(labels); }, []);
-  const current = onSelect ? pathname : activeMenuHref(pathname, groups.flatMap(g => g.items.map(i => i.href)));
+  const current = onSelect ? pathname : activeMenuHref(pathname, groups.flatMap(g => g.items.flatMap(rotasDoItem)));
   const toggleWidth = () => {
     setCollapsed(!collapsed);
     try { localStorage.setItem('ps_sidebar_collapsed', collapsed ? '0' : '1'); } catch { /* preferência opcional */ }
@@ -45,7 +46,7 @@ export default function SidebarMenu({ groups, pathname, open, onClose, onOpenExt
       <nav aria-label="Navegação principal" className="ps-menu-scroll">
         {groups.map((group, index) => {
           const expanded = compact || !isClosed(group.label);
-          const activeGroup = group.items.some(i => i.href === current);
+          const activeGroup = group.items.some(i => itemEhAtual(i, current));
           const id = 'ps-menu-group-' + index;
           return <section key={group.label} className="ps-menu-group">
             {!compact && <div className="ps-menu-group-header"><button type="button" className="ps-menu-heading" aria-expanded={expanded} aria-controls={id} onClick={() => toggle(group.label)} data-current={activeGroup && !expanded || undefined}>
@@ -54,7 +55,7 @@ export default function SidebarMenu({ groups, pathname, open, onClose, onOpenExt
             <ul id={id} hidden={!expanded}>
               {group.items.map(item => {
                 const Icon = item.icon;
-                const active = item.href === current;
+                const active = itemEhAtual(item, current);
                 const content = <><Icon size={14} aria-hidden="true" /><span className={compact ? 'sr-only' : 'ps-menu-label'}>{item.label}</span>{!compact && item.externoComToken && <span className="ps-menu-external" aria-hidden="true">↗</span>}{!compact && item.destaque === 'whatsapp' && <span className="ps-menu-status" aria-hidden="true" />}{!compact && item.badge ? <span className="ps-menu-badge">{item.badge}</span> : null}</>;
                 const className = 'ps-sidebar-item ps-menu-link' + (active ? ' active' : '');
                 if (onSelect) return <li key={item.href}><button type="button" className={className} aria-current={active ? 'page' : undefined} title={compact ? item.label : undefined} onClick={() => { onSelect(item); onClose(); }}>{content}</button></li>;

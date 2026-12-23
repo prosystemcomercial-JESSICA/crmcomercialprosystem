@@ -2641,3 +2641,18 @@ No CRM da Prosystem (modo casa), esse fluxo não existe.
 3. Se fechar, a gestão marca o prêmio como aplicado.
 
 Não existe mais outro caminho para criar ou alterar indicações.
+
+## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
+
+- **Gestão (Admin/Supervisão Comercial):** menu › Painéis › **Painel Comercial** abre o Radar Comercial; a barra de abas
+  leva a Desempenho do setor, Painel da IA, Previsão, Ciclo de vendas e Analista de Resultados sem voltar ao menu.
+  **Painel de Clientes (CS)** abre Vendas para a base (`/cross-sell-ceo`) e tem as abas Retenção e LTV. **Painel da
+  Diretoria** abre o Painel do CEO (`/dashboard`) e tem as abas Indicadores do CEO, Centro de custos e as duas TVs
+  (abrem em outra aba do navegador).
+- **Leads:** menu › Vendas › **Leads** abre a Central de Leads; as abas levam ao Funil do SDR e a Para distribuir.
+- **Vendedor:** Painel Comercial (Radar, Previsão, Análise comercial) e Leads (só a Central, item simples).
+- **SDR:** "Meu desempenho" e "Funil do SDR" como itens simples, sem barra de abas.
+- **CEO:** Painel Comercial (Painel da IA e Previsão), Painel de Clientes e Painel da Diretoria. No celular, a barra de
+  baixo continua Painel · Análise · Previsão · Leads · Mais.
+- **Link direto** (WhatsApp, favorito, sino): abre a tela de sempre, já com a barra de abas do painel dela; o item do
+  painel fica marcado no menu.

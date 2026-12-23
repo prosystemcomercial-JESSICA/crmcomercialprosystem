@@ -1944,3 +1944,22 @@ O CRM da Prosystem não tem chave e não é afetado.
 - **Quem não quer mais receber** clica no link do rodapé do e-mail e sai da lista.
 - **A pesquisa depois do atendimento técnico** continua no CRM de atendimento.
 - **Ligar, desligar ou mudar o limite:** peça ao Claude (script `scripts/nps-automatico.ts`).
+
+## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
+
+O menu ficou bem menor. Os painéis de números agora são 3, e cada um tem abas no topo da tela:
+
+- **Painel Comercial:** Radar Comercial, Desempenho do setor, Painel da IA, Previsão, Ciclo de vendas e Analista de
+  Resultados.
+- **Painel de Clientes (CS):** Vendas para a base (antiga "Cross-sell & Up-sell"), Retenção e LTV.
+- **Painel da Diretoria:** Painel do CEO, Indicadores do CEO, Centro de custos, Painel TV e TV do Escritório (as TVs
+  abrem numa aba nova do navegador).
+- **Leads** (em Vendas) é um item só: Central de Leads, Funil do SDR e Para distribuir ficam nas abas.
+
+Outras mudanças:
+- **Alertas** passou para Atendimento & IA.
+- **Cross-sell** (a tela de trabalho) continua em Clientes & Pós-venda.
+- **Comissões, Metas e Lançar Retroativo** ficam em Metas & Comissões.
+
+Cada pessoa vê só as abas do seu cargo. Quem tem uma aba só vê o item com o nome da tela (o SDR vê "Funil do SDR" e
+"Meu desempenho"). Ninguém ganhou nem perdeu acesso, e os links antigos continuam abrindo a mesma tela.

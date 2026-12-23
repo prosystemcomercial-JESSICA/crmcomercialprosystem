@@ -7,10 +7,10 @@
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { activeMenuHref, useMenuGroups } from '@/lib/use-menu-groups';
+import { activeMenuHref, itemEhAtual, rotasDoItem, useMenuGroups } from '@/lib/use-menu-groups';
 import { MessageSquare, GitMerge, ClipboardList, LayoutDashboard, MoreHorizontal, ChevronRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, X, BarChart3, TrendingUp } from 'lucide-react';
 
-export type ItemMenu = { href: string; icon: any; label: string; externoComToken?: boolean };
+export type ItemMenu = { href: string; icon: any; label: string; externoComToken?: boolean; rotas?: string[] };
 export type GrupoMenu = { label: string; items: ItemMenu[] };
 
 // As 5 abas escolhidas: WhatsApp · Leads · Propostas · Dashboard · Mais
@@ -74,7 +74,7 @@ export function FolhaMaisIOS({ aberta, onFechar, grupos, pathname, onAbrirExtern
   const abas = new Set(abasDo(ceo).map(a => a.href));
   const labels = grupos.filter(g => g.items.some(i => !abas.has(i.href))).map(g => g.label);
   const allClosed = labels.every(g => isClosed(g));
-  const current = activeMenuHref(pathname, grupos.flatMap(g => g.items.map(i => i.href)));
+  const current = activeMenuHref(pathname, grupos.flatMap(g => g.items.flatMap(rotasDoItem)));
   return (
     <div className="md:hidden fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Mais" onKeyDown={event => {
       if (event.key === 'Escape') { event.stopPropagation(); onFechar(); }
@@ -106,7 +106,7 @@ export function FolhaMaisIOS({ aberta, onFechar, grupos, pathname, onAbrirExtern
                     const conteudo = (<><span className="ios-row-icon"><Icon size={17} aria-hidden /></span><span className="ios-row-label">{i.label}</span><ChevronRight size={16} className="ios-chevron" aria-hidden /></>);
                     return i.externoComToken
                       ? <button key={i.label} type="button" className="ios-row" onClick={() => onAbrirExterno(i)}>{conteudo}</button>
-                      : <Link key={i.href} href={i.href} className="ios-row" aria-current={i.href === current ? "page" : undefined} onClick={onFechar}>{conteudo}</Link>;
+                      : <Link key={i.href} href={i.href} className="ios-row" aria-current={itemEhAtual(i, current) ? "page" : undefined} onClick={onFechar}>{conteudo}</Link>;
                   })}
                 </div>
               </section>

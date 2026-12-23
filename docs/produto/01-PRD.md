@@ -2684,3 +2684,32 @@ Requisitos entregues:
 
 - As indicações feitas por clientes ficam só em **Ativos › Indicações**, que é exclusiva da gestão.
 - Saíram as rotas antigas de Indicação, que não tinham tela e aceitavam qualquer usuário logado. Nada muda para quem usa o CRM.
+
+## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
+
+**Problema:** o menu tinha 47 itens e 10 painéis de leitura espalhados em 3 grupos (Painéis, Metas & Financeiro,
+Análises & TV). "Cross-sell" aparecia duas vezes, Leads ocupava 3 itens e "Relatório Comercial" só redirecionava
+para o Painel do CEO.
+
+**O que mudou:**
+- **Painéis** agora são 3 entradas, cada uma com uma barra de abas no topo:
+  - **Painel Comercial:** Radar Comercial, Desempenho do setor, Painel da IA, Previsão, Ciclo de vendas, Analista de
+    Resultados (e, para o vendedor, Análise comercial; para o SDR, Meu desempenho).
+  - **Painel de Clientes (CS):** Vendas para a base (a antiga "Cross-sell & Up-sell"), Retenção e LTV dos clientes.
+  - **Painel da Diretoria:** Painel do CEO, Indicadores do CEO, Centro de custos, Painel TV e TV do Escritório (as TVs
+    abrem em outra aba do navegador).
+- **Leads** (grupo Vendas) é um item só, com as abas Central de Leads, Funil do SDR e Para distribuir.
+- Saíram do menu: "Cross-sell & Up-sell" (virou aba), "Relatório Comercial" (só redirecionava) e os grupos
+  "Análises & TV" e "Metas & Financeiro" (o que sobrou virou **Metas & Comissões**). **Alertas** foi para
+  Atendimento & IA.
+- **Cada perfil vê só o seu:** as abas seguem os mesmos cargos e a mesma liberação manual de módulo de antes. Painel
+  com uma aba só aparece como item simples: o SDR vê "Funil do SDR" e "Meu desempenho"; a Supervisão Técnica vê
+  "Previsão" e "Painel do CEO".
+- **Nenhum endereço mudou.** Links antigos, favoritos e os links das mensagens (ex.: `/analista` no WhatsApp de sexta)
+  continuam abrindo a mesma tela, agora com a barra de abas.
+
+**Números:** Administração e Supervisão Comercial: de 43 para 29 itens. Vendedor: os painéis viram 1 entrada com 3 abas.
+CEO (só leitura): Painel Comercial (Painel da IA e Previsão), Painel de Clientes e Painel da Diretoria.
+
+**Fica para o cartão #152:** o conteúdo novo do Painel da Diretoria (números de 2027). Este cartão cuidou só da
+estrutura.

@@ -2658,3 +2658,27 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - Removidos do `frontend/lib/api-client.ts` os métodos sem uso `getIndicacoes`, `createIndicacao` e `updateIndicacao`.
 - Caminho oficial: `GET /ativos/indicacoes` e `POST /ativos/indicacoes/:id/premio` (`routes/ativos.ts`, com `requireGestor`), via `services/indicacoes-clientes.service.ts`. A Caroline continua criando a `Indicacao` pelo WhatsApp (`caroline.service.ts`).
 - A tela `/indicacoes` do frontend é o módulo Cross-sell e não usava essas rotas.
+
+## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
+
+- **Regras em `frontend/lib/menu-paineis.ts`** (sem React, testável com `npx tsx`):
+  - constantes de cargo (`ALL`, `COMERCIAL`, `TECNICO`, `GESTORES`, `GESTAO_COMERCIAL`, `SO_CEO`) e `CEO_VISIVEL`, que
+    saíram do `DashboardLayout.tsx`. `/relatorio-comercial` saiu do `CEO_VISIVEL` (a rota só redireciona).
+  - `itemLiberado(item, user)`: cargo em `roles` OU `modulos_permissao[modulo].ver`; conta CEO só com href em
+    `CEO_VISIVEL`. `modulo` aceita lista: a aba Painel do CEO libera por "Dashboard Geral" ou "Relatórios Comerciais".
+  - `PAINEL_COMERCIAL`, `PAINEL_CLIENTES`, `PAINEL_DIRETORIA`, `PAINEL_LEADS` (`PAINEIS`): abas com `href`, `label`,
+    `roles`, `modulo` e `novaAba` (TVs).
+  - `itemDoPainel(painel, user)`: nenhuma aba liberada vira `null`; uma aba vira item simples com o nome da tela; duas ou
+    mais viram o nome do painel, abrindo na primeira aba que não é TV. Devolve `rotas` (todas as abas liberadas).
+  - `painelDaRota(pathname)`: o painel da tela atual, com a rota mais específica vencendo (`/tv/escritorio` antes de `/tv`).
+- **`DashboardLayout.tsx`:** `navGroups` aceita `{ painel, icon }` além do item comum. `gruposVisiveis` usa
+  `itemDoPainel`/`itemLiberado`. `hrefsPermitidos` inclui as `rotas` (barra de baixo do celular e "Voltar").
+  Renderiza `<AbasDoPainel>` antes do conteúdo da página.
+- **`components/dashboard/AbasDoPainel.tsx`:** barra de abas por `Link` (mesmo visual de `AbaTabs`, classe `ios-abas`).
+  Só aparece com 2 ou mais abas liberadas e quando a tela atual é uma delas.
+- **`lib/use-menu-groups.ts`:** `rotasDoItem` e `itemEhAtual`. `SidebarMenu` e a folha "Mais" (`AppIOS.tsx`) marcam
+  o painel como atual em qualquer uma das suas abas.
+- **Nenhuma tela foi reescrita e nenhuma rota mudou.** O backend não muda: cada rota continua com a sua checagem de
+  permissão.
+- **Verificação:** `npx tsc --noEmit -p .` no frontend sem erros, `next build` ok, e um roteiro com `assert` por cargo
+  (ADMIN, SUPERVISAO_COMERCIAL, CEO, VENDEDOR, SDR, SUPERVISAO_TECNICA, TECNICO_SUPORTE e liberação manual).

@@ -28,3 +28,9 @@ export function useMenuGroups() {
 export function activeMenuHref(pathname: string | null, hrefs: string[]) {
   return hrefs.filter(href => pathname === href || pathname?.startsWith(href + '/')).sort((a, b) => b.length - a.length)[0];
 }
+
+// Painéis com abas (cartão #151): o item do menu cobre várias telas (`rotas`).
+type ItemComRotas = { href: string; rotas?: string[] };
+export const rotasDoItem = (item: ItemComRotas) => [item.href, ...(item.rotas || [])];
+export const itemEhAtual = (item: ItemComRotas, current: string | undefined | null) =>
+  !!current && (item.href === current || !!item.rotas?.includes(current));

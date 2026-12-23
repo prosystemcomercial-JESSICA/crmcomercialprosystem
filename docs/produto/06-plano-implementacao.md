@@ -2665,3 +2665,14 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 
 - [x] Remover as rotas antigas `/indicacoes` de `routes/comissoes.ts` e os métodos sem uso do `api-client`.
 - [x] Atualizar `docs/api-reference.html` com as rotas de `/ativos/indicacoes`.
+
+## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
+
+- [x] Regras do menu num módulo só (`frontend/lib/menu-paineis.ts`), sem React.
+- [x] 3 painéis com abas (Comercial, Clientes/CS, Diretoria) e Leads num item só.
+- [x] Cross-sell duplicado e Relatório Comercial (redirecionamento) fora do menu; Alertas em Atendimento & IA.
+- [x] Item do painel marcado no menu lateral e na folha "Mais" em qualquer aba.
+- [x] Mesmos cargos e módulos por tela; conta do CEO só com telas de leitura.
+- [x] Tipos do frontend sem erro, `next build` ok, roteiro de verificação por cargo.
+- [ ] Publicar (deploy) e conferir com a conta de cada perfil.
+- [ ] Cartão #152: conteúdo novo do Painel da Diretoria (2027).

@@ -2620,3 +2620,10 @@ Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `c
 - Sem mudança no banco: a tabela `Indicacao` continua igual.
 - Rotas removidas: `GET /indicacoes`, `POST /indicacoes`, `PATCH /indicacoes/:id` (em `routes/comissoes.ts`, sem guarda de gestão).
 - Rotas que ficam: `GET /ativos/indicacoes` e `POST /ativos/indicacoes/:id/premio`, só gestão.
+
+## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
+
+- **Sem mudança no backend nem no banco.** As rotas e as permissões de cada tela continuam as mesmas (checagem no
+  backend por cargo e `modulos_permissao`).
+- A liberação manual (Usuários › Liberação de Módulos) continua valendo pelos mesmos nomes de módulo: "Dashboard Geral"
+  e "Relatórios Comerciais" liberam a aba Painel do CEO; "Leads" libera Central de Leads e Funil do SDR.

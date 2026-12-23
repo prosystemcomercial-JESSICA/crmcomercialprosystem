@@ -10,14 +10,20 @@ import { useState, useEffect, useRef } from 'react';
 import { apiClient } from '@/lib/api-client';
 import VersionWatcher from '@/components/VersionWatcher';
 import SidebarMenu from './SidebarMenu';
+import AbasDoPainel from './AbasDoPainel';
+import {
+  ALL, COMERCIAL, TECNICO, GESTORES, GESTAO_COMERCIAL, SO_CEO,
+  PAINEL_COMERCIAL, PAINEL_CLIENTES, PAINEL_DIRETORIA, PAINEL_LEADS,
+  itemDoPainel, itemLiberado, type Painel,
+} from '@/lib/menu-paineis';
 import {
   LayoutDashboard, GitMerge, CalendarCheck, Calendar as CalendarIcon, FileCheck2,
   Megaphone, Trophy, Building2, Users, DollarSign,
   Handshake, Flame, KeyRound, RefreshCw,
   Headphones, Bell, TrendingUp, Sprout, Upload,
-  Settings, BarChart2, LineChart, LogOut, Moon, Sun,
+  Settings, BarChart2, LogOut, Moon, Sun,
   MessageSquare, Shield, ClipboardList, BookOpen, Wrench, Menu, X as XIcon,
-  Maximize2, Minimize2, ChevronDown, User, Target, Send, Monitor,
+  Maximize2, Minimize2, ChevronDown, User, type LucideIcon,
   Eye,
 } from 'lucide-react';
 import { ehSomenteLeitura } from '@/lib/visoes';
@@ -29,46 +35,27 @@ import { BotaoCronometro, BotaoAlertaReuniao } from '@/components/cabecalho/Boto
 import CompletarPerfilModal from '@/components/perfil/CompletarPerfilModal';
 import { AvatarUsuario } from '@/components/perfil/PerfilForm';
 
-const ALL = ['CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL', 'SUPERVISAO_TECNICA', 'TECNICO_SUPORTE', 'VENDEDOR'];
-const COMERCIAL = ['CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL', 'VENDEDOR'];
-const TECNICO = ['CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL', 'SUPERVISAO_TECNICA', 'TECNICO_SUPORTE'];
-const GESTORES = ['CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL', 'SUPERVISAO_TECNICA'];
-const GESTAO_COMERCIAL = ['CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL'];
-// Supervisão Comercial tem acesso total ao menu (mesmo nível de CEO/ADMIN),
-// mantendo o cargo/permissões de dados como Supervisão Comercial.
-const SO_CEO = ['CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL'];
-// CEO = conta de CONSULTA (backend recusa qualquer escrita — ver
-// backend/src/lib/permissoes-conta.ts). O menu dele mostra só telas de leitura:
-// dashboards, análises, previsão, painel TV, comissões e metas (leitura).
-// Fora de propósito: importação, lançamento retroativo, campanhas, usuários,
-// configurações e demais telas que só servem para editar.
-const CEO_VISIVEL = [
-  // Painel do CEO (/dashboard) junta Panorama, Vendas & Pipeline, Metas, Leads em números e
-  // Análise comercial; por isso Central de Leads, Análise, Pipeline e Metas saíram daqui (06/10/2026).
-  '/dashboard', '/cross-sell-ceo', '/painel-ia', '/relatorio-comercial', '/previsao', '/tv',
-  '/comissoes', '/indicadores-ceo', '/centro-custos', '/ltv', '/relatorio-retencao', '/casos', '/manual',
-];
-
 // `modulo` liga o item ao nome usado em MODULOS (backend/src/routes/usuarios.ts,
 // tela Usuários → "Liberação de Módulos"). Quando presente, um usuário SEM o cargo
 // que já libera o item por `roles` ainda vê o item se tiver `ver: true` nesse
 // módulo em modulos_permissao — é o que faz a liberação manual funcionar de verdade.
-type NavItem = { href: string; icon: any; label: string; roles?: string[]; modulo?: string; destaque?: 'whatsapp'; externoComToken?: boolean };
-type NavGroup = { label: string; items: NavItem[] };
+// `rotas`: telas em que o item fica marcado como atual (painéis com abas).
+type NavItem = { href: string; icon: any; label: string; roles?: string[]; modulo?: string; destaque?: 'whatsapp'; externoComToken?: boolean; rotas?: string[] };
+// Painel com abas (lib/menu-paineis.ts): vira um item só, ajustado ao perfil de quem está logado.
+type NavEntrada = NavItem | { painel: Painel; icon: LucideIcon };
+type NavGroup = { label: string; items: NavEntrada[] };
 
 // Menu por setor (reorganizado em 06/10/2026 a pedido da Jessica): os setores mais usados no topo e,
 // dentro de cada um, as telas mais usadas primeiro. Telas do mesmo assunto ficam juntas.
-// Os papéis (roles/modulo) de cada item continuam os mesmos — só mudou a posição.
+// Enxugado em 23/12/2026 (cartão #151): os painéis de leitura viraram 3 entradas com abas e as 3 telas
+// de leads, uma. Cargos e módulos de cada tela continuam os mesmos (regras em lib/menu-paineis.ts).
 const navGroups: NavGroup[] = [
   {
     label: 'Painéis',
     items: [
-      { href: '/dashboard',      icon: LayoutDashboard, label: 'Painel do CEO',        roles: GESTORES, modulo: 'Dashboard Geral' },
-      { href: '/comercial',      icon: BarChart2,       label: 'Radar Comercial',      roles: COMERCIAL },
-      { href: '/painel-ia',      icon: BarChart2,       label: 'Painel da IA',         roles: GESTAO_COMERCIAL },
-      { href: '/desempenho',     icon: LineChart,       label: 'Desempenho do setor',  roles: GESTAO_COMERCIAL },
-      { href: '/sdr/desempenho', icon: Target,          label: 'Meu Desempenho',       roles: ['SDR'] },
-      { href: '/alertas',        icon: Bell,            label: 'Alertas',              roles: COMERCIAL.concat('SUPERVISAO_TECNICA') },
+      { painel: PAINEL_COMERCIAL, icon: BarChart2 },
+      { painel: PAINEL_CLIENTES,  icon: TrendingUp },
+      { painel: PAINEL_DIRETORIA, icon: LayoutDashboard },
     ],
   },
   {
@@ -77,15 +64,14 @@ const navGroups: NavGroup[] = [
       { href: '/whatsapp',   icon: MessageSquare, label: 'WhatsApp',           roles: [...COMERCIAL, 'SDR'], destaque: 'whatsapp' },
       { href: '/retornos',   icon: MessageSquare, label: 'Retornos agendados', roles: [...COMERCIAL, 'SDR'] },
       { href: '/escritorio', icon: Building2,     label: 'Escritório virtual', roles: [...COMERCIAL, 'SDR'] },
+      { href: '/alertas',    icon: Bell,          label: 'Alertas',            roles: COMERCIAL.concat('SUPERVISAO_TECNICA') },
       { href: '/meu-tempo',  icon: CalendarCheck, label: 'Meu tempo',          roles: [...ALL, 'SDR'] },
     ],
   },
   {
     label: 'Vendas',
     items: [
-      { href: '/leads',                     icon: GitMerge,      label: 'Central de Leads',      roles: COMERCIAL, modulo: 'Leads' },
-      { href: '/leads-sdr',                 icon: GitMerge,      label: 'Funil do SDR',          roles: ['SDR', 'CEO', 'ADMIN', 'SUPERVISAO_COMERCIAL'], modulo: 'Leads' },
-      { href: '/sdr/leads-para-distribuir', icon: Send,          label: 'Leads para Distribuir', roles: GESTAO_COMERCIAL },
+      { painel: PAINEL_LEADS, icon: GitMerge },
       { href: '/atividades',                icon: CalendarCheck, label: 'Atividades',            roles: [...ALL, 'SDR'] },
       { href: '/agenda',                    icon: CalendarIcon,  label: 'Agenda Google',         roles: [...ALL, 'SDR'] },
       { href: '/propostas-comerciais',      icon: ClipboardList, label: 'Propostas',             roles: COMERCIAL, modulo: 'Propostas' },
@@ -100,12 +86,11 @@ const navGroups: NavGroup[] = [
     label: 'Clientes & Pós-venda',
     items: [
       { href: '/clientes',       icon: Building2,  label: 'Clientes',             roles: [...ALL, 'SDR'], modulo: 'Empresas / Clientes' },
+      // Tela de trabalho do cross-sell. Os números (antiga "Cross-sell & Up-sell") estão no Painel de Clientes.
       { href: '/indicacoes',     icon: Handshake,  label: 'Cross-sell',           roles: COMERCIAL },
-      { href: '/cross-sell-ceo', icon: TrendingUp, label: 'Cross-sell & Up-sell', roles: GESTAO_COMERCIAL },
       { href: '/ativos',         icon: Sprout,     label: 'Ativos (CS)',          roles: COMERCIAL },
       // SDR também inclui e trata casos de churn (pedido da Jessica, 06/10/2026).
       { href: '/casos',          icon: Flame,         label: 'Churn & Retenção', roles: [...TECNICO, 'SDR'], modulo: 'Cancelamentos / Churn' },
-      { href: '/relatorio-retencao', icon: LineChart,  label: 'Relatório de Retenção', roles: GESTAO_COMERCIAL },
     ],
   },
   {
@@ -115,28 +100,14 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'Metas & Financeiro',
+    // Relatório Comercial (só redirecionava para /dashboard), Indicadores do CEO, Centro de Custos e LTV
+    // foram para os painéis, assim como o antigo grupo Análises & TV (23/12/2026).
+    label: 'Metas & Comissões',
     items: [
       // Gestão vê Metas dentro do Painel do CEO; o vendedor continua com a tela própria.
       { href: '/metas',                   icon: Trophy,     label: 'Metas Comerciais',    roles: ['VENDEDOR'], modulo: 'Metas' },
       { href: '/comissoes',               icon: DollarSign, label: 'Comissões',           roles: COMERCIAL, modulo: 'Comissões / Bônus' },
-      { href: '/relatorio-comercial',     icon: LineChart,  label: 'Relatório Comercial', roles: GESTAO_COMERCIAL, modulo: 'Relatórios Comerciais' },
-      { href: '/indicadores-ceo',         icon: DollarSign, label: 'Indicadores do CEO',  roles: GESTAO_COMERCIAL },
-      { href: '/centro-custos',           icon: DollarSign, label: 'Centro de Custos',    roles: GESTAO_COMERCIAL },
-      { href: '/ltv',                     icon: TrendingUp, label: 'LTV dos Clientes',    roles: GESTAO_COMERCIAL },
       { href: '/lancamentos-retroativos', icon: RefreshCw,  label: 'Lançar Retroativo',   roles: GESTAO_COMERCIAL },
-    ],
-  },
-  {
-    label: 'Análises & TV',
-    items: [
-      { href: '/analista',          icon: Target,     label: 'Analista de Resultados', roles: GESTAO_COMERCIAL },
-      { href: '/previsao',          icon: TrendingUp, label: 'Previsão',          roles: COMERCIAL.concat('SUPERVISAO_TECNICA') },
-      { href: '/ciclo-vendas',      icon: LineChart,  label: 'Ciclo de Vendas',   roles: GESTAO_COMERCIAL },
-      // Gestão vê Análise e Pipeline como abas do Painel do CEO.
-      { href: '/analise-comercial', icon: BarChart2,  label: 'Análise Comercial', roles: ['VENDEDOR'] },
-      { href: '/tv',                icon: Monitor,    label: 'Painel TV',         roles: GESTAO_COMERCIAL },
-      { href: '/tv/escritorio',     icon: Monitor,    label: 'TV do Escritório',  roles: GESTAO_COMERCIAL },
     ],
   },
   {
@@ -426,26 +397,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // Itens do menu que a pessoa pode ver (cargo ou liberação manual; CEO só telas de leitura).
   // Usado no menu lateral (computador) e nas abas + folha "Mais" (celular).
-  const gruposVisiveis = (() => {
-    const userRole = (user?.role || '').toUpperCase();
-    const ehCEO = userRole === 'CEO';
-    return navGroups
-      .map(group => ({
-        ...group,
-        items: group.items.filter(item => {
-          // Cargo já libera o item (comportamento de sempre).
-          const liberadoPeloCargo = !item.roles || item.roles.includes(userRole);
-          // OU a supervisão liberou esse módulo manualmente pra esse usuário
-          // específico (tela Usuários → "Liberação de Módulos"), mesmo que o
-          // cargo dele não inclua o item por padrão.
-          const liberadoManualmente = !!(item.modulo && user?.modulos_permissao?.[item.modulo]?.ver);
-          return (liberadoPeloCargo || liberadoManualmente) &&
-            (!ehCEO || CEO_VISIVEL.includes(item.href));
-        })
-      }))
-      .filter(group => group.items.length > 0);
-  })();
-  const hrefsPermitidos = new Set(gruposVisiveis.flatMap(g => g.items.map(i => i.href)));
+  // Regra de quem vê cada item/aba em lib/menu-paineis.ts (itemLiberado).
+  const gruposVisiveis: { label: string; items: NavItem[] }[] = navGroups
+    .map(group => ({
+      label: group.label,
+      items: group.items.flatMap((entrada): NavItem[] => {
+        if ('painel' in entrada) {
+          const item = itemDoPainel(entrada.painel, user);
+          return item ? [{ href: item.href, label: item.label, icon: entrada.icon, rotas: item.rotas }] : [];
+        }
+        return itemLiberado(entrada, user) ? [entrada] : [];
+      }),
+    }))
+    .filter(group => group.items.length > 0);
+  // Inclui as abas dos painéis: a barra de baixo do celular e o "Voltar" usam esta lista.
+  const hrefsPermitidos = new Set(gruposVisiveis.flatMap(g => g.items.flatMap(i => [i.href, ...(i.rotas || [])])));
   const abrirExterno = (item: NavItem) => {
     const base = item.href /* portal do próprio CRM (o app separado do Railway foi arquivado) */;
     if (!base || base === '#') return;
@@ -830,6 +796,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <main className="ps-content ios-main flex-1 overflow-auto min-h-0 min-w-0">
           <div className="ps-page p-2 md:p-3 h-full">
             <NotificacoesApp />
+            {!soPortal && <AbasDoPainel pathname={pathname} user={user} />}
             {soPortal ? null : children}
           </div>
           <SeloSatelis className="mx-auto my-3" />

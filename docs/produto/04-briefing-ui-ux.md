@@ -2587,3 +2587,14 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 ### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
 
 - Sem mudança de tela. A aba **🤝 Indicações** em Ativos (só gestão) continua sendo a única tela de indicações de clientes.
+
+## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
+
+- **Barra de abas do painel** (`AbasDoPainel`): no topo do conteúdo, acima do título da tela. À esquerda, o nome do
+  painel em caixa alta (11px/800, `--t-text-muted`); depois, uma aba por tela (12px/700). Aba atual em
+  `--t-primary-dark` com sublinhado de 2px; as outras em `--t-text-muted`. Linha de base de 2px `--t-card-border`,
+  igual às abas do Painel do CEO. Rolagem horizontal no celular (`ios-abas`). TVs com "↗" e dica "Abre em outra aba
+  do navegador".
+- **Menu:** o grupo Painéis tem 3 itens (ícones `BarChart2`, `TrendingUp`, `LayoutDashboard`); Leads usa `GitMerge`.
+  O item do painel fica destacado em qualquer uma das abas.
+- Painel com uma aba só para o perfil: sem barra de abas, e o item do menu tem o nome da própria tela.
