@@ -1,5 +1,6 @@
 // Cartão #127 (23/12/2026): põe na base os clientes de contratos NOVOS já assinados que ficaram sem cadastro
 // (antes só o botão "Gerar cadastro" criava o cliente). Sem --gravar só mostra o que faria.
+// Cliente que já existe só é ligado e completado nos campos vazios (plano, mensalidade e setup atuais ficam).
 //   npx tsx scripts/clientes-dos-contratos-assinados.ts            (simulação)
 //   npx tsx scripts/clientes-dos-contratos-assinados.ts --gravar   (grava)
 import { PrismaClient } from '@prisma/client';
@@ -21,7 +22,7 @@ const gravar = process.argv.includes('--gravar');
     const acao = ja ? `liga ao cliente já existente (código ${ja.codigo || '-'}, ${ja.situacao})` : 'cria cliente novo';
     console.log(`- ${c.numero_contrato} | assinado ${c.signed_at?.toISOString().slice(0, 10) || '-'} | ${(c.nome_fantasia || c.razao_social || '').trim()} → ${acao}`);
     if (gravar) {
-      const r = await gerarClienteDoContrato(prisma, c.id);
+      const r = await gerarClienteDoContrato(prisma, c.id, {}, { soVazios: true }); // contrato antigo: não troca plano/mensalidade atuais
       console.log(`  ${r?.criado ? 'criado' : 'ligado'}: ${r?.cliente?.id}`);
     }
   }

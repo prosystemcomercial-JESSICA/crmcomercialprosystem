@@ -28,7 +28,16 @@ e dezembro (1). Conferir se o contrato assinado/instalação cria o cliente ou s
 - `npx vitest run tests/cliente-do-contrato.test.ts`: 6/6.
 - `tsc` sem erros nos arquivos novos. Os erros que aparecem em `clientes.ts` e `contratos-comerciais.ts` são antigos
   (`$queryRawUnsafe`), em linhas que não mudaram.
-- Deploy e recuperação em produção: ver a seção "Produção" abaixo.
+- Deploy em produção do 72e4475b (backup do banco de 771 MB conferido, banco sem alterações, build ok, site e API
+  respondendo). O 72e4475b só duplicava os textos dos documentos; o código já estava na ponta da main, no dc3b0f42. A
+  duplicação foi desfeita no commit seguinte.
+- **Recuperação (simulação em produção):** 13 contratos assinados sem `cliente_id`.
+  - 12 deles já tinham cadastro e só precisavam ser ligados.
+  - Os cadastros de 51, 56 e 58 vieram no mesmo dia, pelo #175 da outra sessão (cópia do sistema de suporte, com
+    código).
+  - Só a Estação Raiz (57/2026) ganha cadastro novo.
+  - A recuperação preenche só campos vazios, para não trocar plano e mensalidade atuais por valores de contratos de
+    junho.
 
 ## Decisões e porquês
 
@@ -43,9 +52,10 @@ e dezembro (1). Conferir se o contrato assinado/instalação cria o cliente ou s
 
 ## Pendente
 
-- **Jessica:** informar o código do ERP dos 4 clientes (Contratos › contrato assinado › Completar cadastro).
+- **Jessica:** informar o código do ERP da Estação Raiz (Contratos › 57/2026 › Completar cadastro).
 
 ## Próxima sessão
 
-Abrir Contratos e conferir que os contratos 51, 56, 57 e 58 mostram "Cliente já está na base". Skill sugerida:
+Abrir Contratos e conferir que os contratos 51, 56, 57 e 58 mostram "Cliente já está na base". No primeiro contrato
+assinado depois de 23/12, conferir que o cliente apareceu sozinho. Skill sugerida:
 `satelis-central` para os próximos cartões da auditoria (#120, #128).
