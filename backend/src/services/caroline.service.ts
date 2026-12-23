@@ -28,6 +28,7 @@ import {
 } from '@/lib/assistente/sdr';
 import { numeroWhatsapp } from '@/lib/assistente/campanhas';
 import { ordenarParaRetomada, MAX_RETOMADAS_RODADA } from '@/lib/assistente/fila-retomadas';
+import { ETAPA_SEPARADO, ordenarPorPontuacao } from '@/lib/higiene-leads';
 import { prioridadePelaFala, sobePrioridade, type PrioridadeConversa } from '@/lib/assistente/prioridade-conversa';
 import { calcularSlaPrazo } from './whatsapp-sla.service';
 
@@ -1775,14 +1776,15 @@ async function conversaPara(prisma: PrismaClient, instanciaId: string, numero: s
   });
 }
 
-const FECHADAS_LEAD = ['FECHADO', 'PERDIDO', 'ACEITO', 'CONTRATO_ASSINADO', 'CONTRATO_EM_ANDAMENTO', 'ONBOARDING', 'EXECUCAO_TECNICA'];
+// SEPARADO_LIMPEZA: lead separado na limpeza (já cliente, duplicado, sem WhatsApp, fora do perfil; cartão #121) não é chamado.
+const FECHADAS_LEAD = ['FECHADO', 'PERDIDO', 'ACEITO', 'CONTRATO_ASSINADO', 'CONTRATO_EM_ANDAMENTO', 'ONBOARDING', 'EXECUCAO_TECNICA', ETAPA_SEPARADO];
 const PROPOSTA_ABERTA = ['ENVIADA', 'VISUALIZADA', 'EM_NEGOCIACAO', 'EXPIRADA', 'CONTRATO_EM_GERACAO'];
 const SETE_DIAS = 7 * 864e5;
 
 /**
  * Abastece as filas automáticas com poucos por vez (sem criar centenas de conversas):
- * Luiz Felipe = propostas não assinadas paradas há 7+ dias; Julio = leads abertos,
- * do mais novo para o mais antigo, sem conversa nos últimos 7 dias.
+ * Luiz Felipe = propostas não assinadas paradas há 7+ dias; Julio = leads abertos, na ordem da
+ * pontuação (lib/higiene-leads.ts, cartão #121), sem conversa nos últimos 7 dias.
  */
 async function abastecerFila(prisma: PrismaClient, agente: 'julio' | 'luiz_felipe', instanciaId: string) {
   const naFila = await prisma.sdrLead.count({ where: { agente, status: 'FILA' } });
@@ -1811,13 +1813,15 @@ async function abastecerFila(prisma: PrismaClient, agente: 'julio' | 'luiz_felip
     }
   } else {
     // Prioridade: os leads parados em "Leads para Distribuir" (qualificados, sem vendedora) vêm primeiro;
-    // depois os demais, do mais novo para o mais antigo. O limite diário do número continua valendo.
-    const selecao = { id: true, nome: true, nome_fantasia: true, empresa: true, responsavel_nome: true, responsavel_telefone: true, telefone: true, segmento: true, created_at: true } as const;
+    // depois os demais, pela pontuação (perfil, celular, CNPJ, ES, origem, recência; empate = mais novo).
+    // O limite diário do número continua valendo.
+    const selecao = { id: true, nome: true, nome_fantasia: true, razao_social: true, empresa: true, cnpj: true, estado: true, cidade: true, origem: true, temperatura: true, etapa_comercial: true,
+      responsavel_nome: true, responsavel_telefone: true, telefone: true, segmento: true, created_at: true } as const;
     const baseWhere = { deleted_at: null, etapa_comercial: { notIn: FECHADAS_LEAD }, status: { notIn: ['GANHO', 'PERDIDO'] } } as any;
     // Mesma regra da tela "Leads para Distribuir": qualificado e sem vendedora (ou ainda com a própria SDR que cadastrou).
     const aDistribuir = (await prisma.lead.findMany({ where: { ...baseWhere, etapa_sdr: 'QUALIFICADO' }, select: { ...selecao, responsavel_id: true, created_by: true }, orderBy: { created_at: 'desc' }, take: 300 }).catch(() => []))
       .filter(l => !l.responsavel_id || l.responsavel_id === l.created_by);
-    const demais = await prisma.lead.findMany({ where: baseWhere, select: selecao, orderBy: { created_at: 'desc' }, take: 300 });
+    const demais = ordenarPorPontuacao(await prisma.lead.findMany({ where: baseWhere, select: selecao, orderBy: { created_at: 'desc' }, take: 3000 }));
     const vistos = new Set(aDistribuir.map(l => l.id));
     const ls = [...aDistribuir, ...demais.filter(l => !vistos.has(l.id))];
     const comProposta = new Set((await prisma.propostaComercial.findMany({ where: { deleted_at: null, status: { in: PROPOSTA_ABERTA } }, select: { responsavel_telefone: true } })).map(p => ultimos8((p.responsavel_telefone || '').replace(/\D/g, ''))));

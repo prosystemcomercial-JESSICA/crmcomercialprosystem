@@ -2713,3 +2713,18 @@ CEO (só leitura): Painel Comercial (Painel da IA e Previsão), Painel de Client
 
 **Fica para o cartão #152:** o conteúdo novo do Painel da Diretoria (números de 2027). Este cartão cuidou só da
 estrutura.
+
+## Limpeza dos leads parados em "Novo lead" (desde 23/12/2026, cartão #121)
+
+**Problema:** cerca de 1.900 leads em "Novo lead" nunca foram trabalhados (a maioria da planilha de marketing importada em 2025, parte dela importada duas vezes). Eles inflavam o funil e escondiam os bons.
+
+**O que o CRM faz:** separa, sem apagar nada, quem não deve ser chamado e põe o resto na fila do Julio pela pontuação.
+- **Já é cliente:** telefone ou CNPJ de um cliente ativo.
+- **Duplicado:** mesmo celular ou CNPJ de outro lead. Fica o que já foi trabalhado; entre os não trabalhados, o mais completo e, no empate, o mais antigo.
+- **Sem WhatsApp:** sem telefone, número falso (99999-9999), só fixo ou número inválido, ou o WhatsApp já respondeu que o número não existe.
+- **Fora do perfil:** segmento fora de farmácia, drogaria, manipulação e padaria, ou rede grande com sistema próprio.
+- Cada separado ganha a etiqueta "Limpeza: <motivo>", uma anotação no histórico e vai para a coluna **"Separados na limpeza"** do quadro. Quem discordar arrasta de volta; a limpeza não mexe de novo em quem já tem a etiqueta.
+- **Quem não conta como "nunca trabalhado":** lead com atividade, proposta, anotação de uma pessoa, etapa do SDR além de "Novo lead" ou que já esteja com um agente.
+- **Fila por pontuação:** o Julio chama primeiro os qualificados sem vendedora (como antes) e depois os demais leads abertos pela pontuação de 0 a 100 (perfil, celular, CNPJ, ES, origem, recência). A temperatura vinda de planilha importada não conta. A pontuação única com a conversa é o cartão #122.
+- **Painéis:** os separados saem da contagem de leads ativos (Painel do CEO, dashboard comercial).
+- **Primeira limpeza (23/12/2026):** números em `docs/contexto/ESTADO.md`.

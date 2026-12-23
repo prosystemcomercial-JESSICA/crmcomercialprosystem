@@ -2676,3 +2676,13 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 - [x] Tipos do frontend sem erro, `next build` ok, roteiro de verificação por cargo.
 - [ ] Publicar (deploy) e conferir com a conta de cada perfil.
 - [ ] Cartão #152: conteúdo novo do Painel da Diretoria (2027).
+
+## Limpeza dos leads parados em "Novo lead" (desde 23/12/2026, cartão #121)
+
+- [x] Regra pura e testes (`lib/higiene-leads.ts`, `tests/higiene-leads.test.ts`).
+- [x] Serviço e script com simulação antes de gravar (`services/higiene-leads.service.ts`, `scripts/higienizar-leads.ts`).
+- [x] Fila do Julio sem os separados e pela pontuação (`caroline.service.ts`, `abastecerFila`).
+- [x] Separados fora dos leads ativos (`lib/leads-resumo.ts`, `routes/dashboard-comercial.ts`).
+- [x] Primeira limpeza em produção (23/12/2026).
+- [ ] Pontuação única do lead com a conversa (cartão #122) pode substituir `pontuacaoFila`.
+- [ ] Rodar a limpeza de novo depois de cada importação de planilha (ou deixar automática, se a Jessica quiser).

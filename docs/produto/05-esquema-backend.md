@@ -2627,3 +2627,10 @@ Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `c
   backend por cargo e `modulos_permissao`).
 - A liberação manual (Usuários › Liberação de Módulos) continua valendo pelos mesmos nomes de módulo: "Dashboard Geral"
   e "Relatórios Comerciais" liberam a aba Painel do CEO; "Leads" libera Central de Leads e Funil do SDR.
+
+## Limpeza dos leads parados em "Novo lead" (desde 23/12/2026, cartão #121)
+
+- **Sem mudança de estrutura.** Valor novo em `Lead.etapa_comercial`: `SEPARADO_LIMPEZA` (fora do funil ativo e da fila dos agentes).
+- Linha nova em `KanbanColuna`: chave `SEPARADO_LIMPEZA`, nome "Separados na limpeza", `quadro_id` nulo, ordem logo depois da última coluna.
+- 4 linhas em `Etiqueta` (`sistema = true`, `tipo = LEAD`): "Limpeza: já é cliente", "Limpeza: duplicado", "Limpeza: sem WhatsApp", "Limpeza: fora do perfil".
+- Por lead separado: 1 `LeadEtiquetaAplicada` e 1 `LeadObservacao` (tipo SISTEMA, `coluna_anterior = NOVO_LEAD`, `coluna_nova = SEPARADO_LIMPEZA`, `created_by = system`).

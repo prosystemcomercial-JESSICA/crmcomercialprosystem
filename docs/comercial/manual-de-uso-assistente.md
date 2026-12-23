@@ -1963,3 +1963,11 @@ Outras mudanças:
 
 Cada pessoa vê só as abas do seu cargo. Quem tem uma aba só vê o item com o nome da tela (o SDR vê "Funil do SDR" e
 "Meu desempenho"). Ninguém ganhou nem perdeu acesso, e os links antigos continuam abrindo a mesma tela.
+
+## Limpeza dos leads em "Novo lead" (desde 23/12/2026)
+
+- Os leads que ninguém trabalhou e que não devem ser chamados saíram de "Novo lead" e foram para a coluna **"Separados na limpeza"**, no fim do quadro. Nada foi apagado.
+- Cada um tem uma etiqueta com o motivo: **já é cliente**, **duplicado** (o outro cadastro continua no funil), **sem WhatsApp** (sem telefone, número falso ou só fixo; dá para ligar) ou **fora do perfil** (não é farmácia, drogaria, manipulação nem padaria, ou é rede grande).
+- O histórico do lead explica o motivo. Se não concordar, arraste o lead de volta para "Novo lead": ele volta para a fila e não é separado de novo.
+- Quem ficou em "Novo lead" é chamado pelo Julio em ordem de pontuação: primeiro o perfil certo, com celular, CNPJ, do ES, que chegou por formulário ou campanha e mais recente.
+- Os separados não contam mais como leads ativos nos painéis.

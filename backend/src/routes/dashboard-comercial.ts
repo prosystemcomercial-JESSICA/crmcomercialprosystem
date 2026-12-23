@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { ownerWhereId, ownerSqlId, effectiveScopeId } from '@/lib/scope';
+// SEPARADO_LIMPEZA (cartão #121): leads separados na limpeza não contam como ativos (ver lib/higiene-leads.ts).
 
 export async function dashboardComercialRoutes(
   fastify: FastifyInstance,
@@ -45,7 +46,7 @@ export async function dashboardComercialRoutes(
              l.etapa_comercial, l.vendedor_nome, l.created_at,
              TIMESTAMPDIFF(SECOND, l.created_at, NOW())/3600 AS horas_sem_contato
       FROM \`Lead\` l
-      WHERE l.deleted_at IS NULL AND l.etapa_comercial NOT IN ('FECHADO','PERDIDO')
+      WHERE l.deleted_at IS NULL AND l.etapa_comercial NOT IN ('FECHADO','PERDIDO','SEPARADO_LIMPEZA')
         AND l.created_at < ?${sc.clause}
         AND NOT EXISTS (
           SELECT 1 FROM LeadObservacao lo
@@ -59,7 +60,7 @@ export async function dashboardComercialRoutes(
     // 2. Retornos vencidos (proximo_contato passou)
     const retorno_vencido = await prisma.lead.findMany({
       where: {
-        etapa_comercial: { notIn: ['FECHADO', 'PERDIDO'] },
+        etapa_comercial: { notIn: ['FECHADO', 'PERDIDO', 'SEPARADO_LIMPEZA'] },
         proximo_contato: { lt: now, not: null },
         ...ownerWhereId('Lead', scopeId),
       },
@@ -78,7 +79,7 @@ export async function dashboardComercialRoutes(
              TIMESTAMPDIFF(SECOND, l.updated_at, NOW())/86400 AS dias_parado
       FROM \`Lead\` l
       WHERE l.deleted_at IS NULL AND l.temperatura IN ('QUENTE','MUITO_QUENTE')
-        AND l.etapa_comercial NOT IN ('FECHADO','PERDIDO')${sc.clause}
+        AND l.etapa_comercial NOT IN ('FECHADO','PERDIDO','SEPARADO_LIMPEZA')${sc.clause}
         AND NOT EXISTS (
           SELECT 1 FROM PropostaComercial pc WHERE pc.lead_id = l.id
         )
@@ -89,7 +90,7 @@ export async function dashboardComercialRoutes(
     // 4. Leads parados > 7 dias sem atualização
     const leads_parados = await prisma.lead.findMany({
       where: {
-        etapa_comercial: { notIn: ['FECHADO', 'PERDIDO'] },
+        etapa_comercial: { notIn: ['FECHADO', 'PERDIDO', 'SEPARADO_LIMPEZA'] },
         updated_at: { lt: d7 },
         ...ownerWhereId('Lead', scopeId),
       },
@@ -117,7 +118,7 @@ export async function dashboardComercialRoutes(
     //    É um item de gestão (distribuir leads órfãos) — o vendedor não vê.
     const campanha_sem_vendedor = restrito ? [] : await prisma.lead.findMany({
       where: {
-        etapa_comercial: { notIn: ['FECHADO', 'PERDIDO'] },
+        etapa_comercial: { notIn: ['FECHADO', 'PERDIDO', 'SEPARADO_LIMPEZA'] },
         OR: [{ utm_source: { not: null } }, { campanha_nome: { not: null } }],
         vendedor_nome: null,
       },
@@ -135,7 +136,7 @@ export async function dashboardComercialRoutes(
       SELECT
         TRIM(l.vendedor_nome)                                                 AS vendedor_nome,
         COUNT(*)                                                              AS total_leads,
-        COUNT(CASE WHEN l.etapa_comercial NOT IN ('FECHADO','PERDIDO') THEN 1 END) AS ativos,
+        COUNT(CASE WHEN l.etapa_comercial NOT IN ('FECHADO','PERDIDO','SEPARADO_LIMPEZA') THEN 1 END) AS ativos,
         COUNT(CASE WHEN l.etapa_comercial = 'FECHADO'  THEN 1 END)           AS fechados,
         COUNT(CASE WHEN l.etapa_comercial = 'PERDIDO'  THEN 1 END)           AS perdidos,
         COUNT(CASE WHEN l.temperatura = 'MUITO_QUENTE' THEN 1 END)           AS muito_quente,
@@ -218,7 +219,7 @@ export async function dashboardComercialRoutes(
         origem,
         COUNT(*)                                                              AS total,
         COUNT(CASE WHEN etapa_comercial = 'FECHADO'            THEN 1 END)   AS fechados,
-        COUNT(CASE WHEN etapa_comercial NOT IN ('FECHADO','PERDIDO') THEN 1 END) AS ativos,
+        COUNT(CASE WHEN etapa_comercial NOT IN ('FECHADO','PERDIDO','SEPARADO_LIMPEZA') THEN 1 END) AS ativos,
         COUNT(CASE WHEN temperatura IN ('QUENTE','MUITO_QUENTE') THEN 1 END) AS quentes
       FROM \`Lead\`
       WHERE deleted_at IS NULL${sc0.clause}
@@ -234,7 +235,7 @@ export async function dashboardComercialRoutes(
         COALESCE(NULLIF(plataforma,''), NULLIF(utm_source,''), 'Desconhecido')   AS plataforma,
         COUNT(*)                                                              AS total,
         COUNT(CASE WHEN etapa_comercial = 'FECHADO'            THEN 1 END)   AS fechados,
-        COUNT(CASE WHEN etapa_comercial NOT IN ('FECHADO','PERDIDO') THEN 1 END) AS ativos,
+        COUNT(CASE WHEN etapa_comercial NOT IN ('FECHADO','PERDIDO','SEPARADO_LIMPEZA') THEN 1 END) AS ativos,
         COUNT(CASE WHEN temperatura IN ('QUENTE','MUITO_QUENTE') THEN 1 END) AS quentes
       FROM \`Lead\`
       WHERE deleted_at IS NULL AND (utm_source IS NOT NULL OR campanha_nome IS NOT NULL)${sc0.clause}
@@ -249,7 +250,7 @@ export async function dashboardComercialRoutes(
       SELECT
         temperatura,
         COUNT(*)                                                              AS total,
-        COUNT(CASE WHEN etapa_comercial NOT IN ('FECHADO','PERDIDO') THEN 1 END) AS ativos,
+        COUNT(CASE WHEN etapa_comercial NOT IN ('FECHADO','PERDIDO','SEPARADO_LIMPEZA') THEN 1 END) AS ativos,
         COUNT(CASE WHEN etapa_comercial = 'FECHADO'                  THEN 1 END) AS fechados
       FROM \`Lead\`
       WHERE deleted_at IS NULL${sc0.clause}
@@ -272,7 +273,7 @@ export async function dashboardComercialRoutes(
     const escopoLead = ownerWhereId('Lead', scopeId);  // {} p/ visão geral, filtro p/ vendedor
     const [total_leads, ativos_total, fechados_total, perdidos_total] = await Promise.all([
       prisma.lead.count({ where: { ...escopoLead } }),
-      prisma.lead.count({ where: { etapa_comercial: { notIn: ['FECHADO', 'PERDIDO'] }, ...escopoLead } }),
+      prisma.lead.count({ where: { etapa_comercial: { notIn: ['FECHADO', 'PERDIDO', 'SEPARADO_LIMPEZA'] }, ...escopoLead } }),
       prisma.lead.count({ where: { etapa_comercial: 'FECHADO', ...escopoLead } }),
       prisma.lead.count({ where: { etapa_comercial: 'PERDIDO', ...escopoLead } }),
     ]);

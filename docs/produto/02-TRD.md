@@ -2682,3 +2682,13 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
   permissão.
 - **Verificação:** `npx tsc --noEmit -p .` no frontend sem erros, `next build` ok, e um roteiro com `assert` por cargo
   (ADMIN, SUPERVISAO_COMERCIAL, CEO, VENDEDOR, SDR, SUPERVISAO_TECNICA, TECNICO_SUPORTE e liberação manual).
+
+## Limpeza dos leads parados em "Novo lead" (desde 23/12/2026, cartão #121)
+
+- **Regra pura:** `backend/src/lib/higiene-leads.ts`. `classificarLead` (ordem: já cliente → duplicado → sem WhatsApp → fora do perfil), `escolherDuplicados` (agrupa pelos últimos 8 dígitos do celular e pelo CNPJ de 14 dígitos; fixo e número falso não agrupam), `pontuacaoFila`, `ordenarPorPontuacao`, `numeroFalso`, `perfilDoLead` (usa `ehRede` do Heitor e o nome quando o segmento é vazio ou genérico).
+- **Serviço:** `backend/src/services/higiene-leads.service.ts`, `higienizarLeads(prisma, { gravar })`. Lê clientes com `situacao` diferente de INATIVA, `SdrLead` (status SEM_WHATSAPP = número recusado; os demais = lead com agente), anotações não SISTEMA e etiquetas de limpeza. Grava em transação: `LeadEtiquetaAplicada`, `Lead.etapa_comercial = 'SEPARADO_LIMPEZA'` e `LeadObservacao` tipo SISTEMA com `coluna_anterior`/`coluna_nova`. Cria uma vez a `KanbanColuna` `SEPARADO_LIMPEZA` no fim do quadro padrão e as 4 etiquetas de sistema.
+- **Script:** `npx tsx scripts/higienizar-leads.ts` (só mostra) e `--gravar`. A saída não traz nomes de leads (só ids e contagens).
+- **Fila do Julio:** `abastecerFila` em `caroline.service.ts` exclui `SEPARADO_LIMPEZA` (lista `FECHADAS_LEAD`) e ordena os demais por `ordenarPorPontuacao` (lê até 3.000 leads abertos, só colunas leves).
+- **Contagens:** `lib/leads-resumo.ts` e `routes/dashboard-comercial.ts` tiram `SEPARADO_LIMPEZA` dos ativos.
+- **Banco:** sem mudança de estrutura (só dados: uma coluna do quadro, 4 etiquetas e as marcações).
+- **Testes:** `tests/higiene-leads.test.ts` (13).

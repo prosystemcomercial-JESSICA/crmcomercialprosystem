@@ -2598,3 +2598,10 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 - **Menu:** o grupo Painéis tem 3 itens (ícones `BarChart2`, `TrendingUp`, `LayoutDashboard`); Leads usa `GitMerge`.
   O item do painel fica destacado em qualquer uma das abas.
 - Painel com uma aba só para o perfil: sem barra de abas, e o item do menu tem o nome da própria tela.
+
+## Limpeza dos leads parados em "Novo lead" (desde 23/12/2026, cartão #121)
+
+- Nova coluna **"Separados na limpeza"** (cinza, `#9ca3af`) no fim do quadro da Central de Leads. É uma coluna normal: dá para arrastar o lead de volta.
+- Etiquetas de sistema nos cartões: "Limpeza: já é cliente" (verde `#15803d`), "Limpeza: duplicado" (roxo `#7c3aed`), "Limpeza: sem WhatsApp" (âmbar `#b45309`), "Limpeza: fora do perfil" (cinza `#6b7280`).
+- No histórico do lead aparece: "🧹 Separado na limpeza dos leads nunca trabalhados: <motivo>. Nada foi apagado; se não concordar, arraste de volta para "Novo lead"."
+- Sem tela nova.

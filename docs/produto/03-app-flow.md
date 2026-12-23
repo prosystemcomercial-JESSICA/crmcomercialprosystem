@@ -2656,3 +2656,11 @@ Não existe mais outro caminho para criar ou alterar indicações.
   baixo continua Painel · Análise · Previsão · Leads · Mais.
 - **Link direto** (WhatsApp, favorito, sino): abre a tela de sempre, já com a barra de abas do painel dela; o item do
   painel fica marcado no menu.
+
+## Limpeza dos leads parados em "Novo lead" (desde 23/12/2026, cartão #121)
+
+1. A limpeza roda pelo script (`scripts/higienizar-leads.ts --gravar`) e olha os leads em "Novo lead" que ninguém trabalhou.
+2. Para cada um: é cliente ativo? → etiqueta "Limpeza: já é cliente". Repete outro lead? → "Limpeza: duplicado" (fica o outro). Sem celular válido ou WhatsApp recusado? → "Limpeza: sem WhatsApp". Fora do ramo ou rede grande? → "Limpeza: fora do perfil".
+3. O separado vai para a coluna "Separados na limpeza", com a anotação no histórico explicando o motivo.
+4. Quem fica em "Novo lead" entra na fila do Julio pela pontuação (os qualificados sem vendedora continuam na frente). O limite diário e a checagem de WhatsApp antes do envio continuam valendo.
+5. Discordou? Arraste o lead de volta para "Novo lead": ele volta para a fila e a limpeza não o separa de novo.

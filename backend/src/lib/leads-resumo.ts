@@ -37,7 +37,8 @@ const conta = <K extends string>(itens: K[]) => itens.reduce((m, k) => m.set(k, 
 export function montarResumoLeads(leads: LeadResumo[], perdas: { motivo: string | null; created_at: Date | null }[], nomes: Record<string, string>, agora = new Date()) {
   const mes = mesSP(agora);
   const ant = (() => { const [a, m] = mes.split('-').map(Number); return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, '0')}`; })();
-  const ativos = leads.filter(l => !FIM.includes(l.status));
+  // Separados na limpeza (cartão #121) não são leads ativos: ficam fora da base ativa e das etapas.
+  const ativos = leads.filter(l => !FIM.includes(l.status) && l.etapa_comercial !== 'SEPARADO_LIMPEZA');
   const ha = (dias: number) => new Date(agora.getTime() - dias * 864e5);
   const em90 = leads.filter(l => l.created_at >= ha(90));
 
@@ -58,7 +59,7 @@ export function montarResumoLeads(leads: LeadResumo[], perdas: { motivo: string 
   for (const l of doAno) {
     const k = rotuloOrigem(l.origem);
     const o = origens.get(k) || { origem: k, captados: 0, ativos: 0, ganhos: 0, conversao_pct: 0 };
-    o.captados++; if (!FIM.includes(l.status)) o.ativos++; if (l.status === 'GANHO') o.ganhos++;
+    o.captados++; if (!FIM.includes(l.status) && l.etapa_comercial !== 'SEPARADO_LIMPEZA') o.ativos++; if (l.status === 'GANHO') o.ganhos++;
     origens.set(k, o);
   }
   const por_origem = [...origens.values()].map(o => ({ ...o, conversao_pct: o.captados ? Math.round((o.ganhos / o.captados) * 100) : 0 }))
@@ -79,7 +80,7 @@ export function montarResumoLeads(leads: LeadResumo[], perdas: { motivo: string 
   for (const l of leads) {
     const k = l.responsavel_id || '';
     const v = vend.get(k) || { vendedor: (k && nomes[k]) || 'Sem responsável', ativos: 0, novos_mes: 0, ganhos_mes: 0 };
-    if (!FIM.includes(l.status)) v.ativos++;
+    if (!FIM.includes(l.status) && l.etapa_comercial !== 'SEPARADO_LIMPEZA') v.ativos++;
     if (mesSP(l.created_at) === mes) v.novos_mes++;
     if (l.status === 'GANHO' && mesSP(l.updated_at) === mes) v.ganhos_mes++;
     vend.set(k, v);
