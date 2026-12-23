@@ -30,6 +30,19 @@ try {
   const { PrismaClient } = await import('@prisma/client');
   prismaClient = new PrismaClient({ log: ['warn', 'error'] });
   console.log('[BOOT] PrismaClient instanciado');
+  // Etapa do funil acompanha a etapa comercial do lead (auditoria 22/12/2026, #120; regra em lib/etapa-funil.ts).
+  try {
+    const { completarEtapaFunil } = await import('./lib/etapa-funil.js');
+    prismaClient.$use(async (params: any, next: any) => {
+      if (params.model === 'Lead' && params.args) {
+        if (['update', 'updateMany', 'create'].includes(params.action)) completarEtapaFunil(params.args.data);
+        else if (params.action === 'upsert') { completarEtapaFunil(params.args.create); completarEtapaFunil(params.args.update); }
+      }
+      return next(params);
+    });
+  } catch (err: any) {
+    console.error('[BOOT] Falha ao ligar a etapa do funil automática:', err?.message || err);
+  }
 } catch (err: any) {
   console.error('[BOOT] Falha ao instanciar PrismaClient:', err?.message || err);
 }
