@@ -737,7 +737,10 @@ export default function CasosPage() {
       setRenegErr('Informe o responsável e o CPF antes de gerar o documento.'); return;
     }
     const ok = await salvarRenegociacao(); // salva antes de gerar p/ refletir os campos
-    if (ok && reneg) window.open(apiClient.renegociacaoPdfUrl(reneg.id), '_blank');
+    if (ok && reneg) {
+      try { await apiClient.abrirTermoRenegociacaoPdf(reneg.id); }
+      catch { setRenegErr('Não consegui gerar o PDF do termo. Tente de novo.'); }
+    }
   };
 
   // Cálculo do saldo/parcelas (preview no modal)

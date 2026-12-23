@@ -974,7 +974,7 @@ export default function ContratosPage() {
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => window.open(apiClient.contratoPdfUrl(selected.id), '_blank')}
+                  <button onClick={() => apiClient.baixarContratoPdf(selected.id).catch(() => alert('Não consegui baixar o PDF do contrato. Tente de novo.'))}
                     className="flex items-center gap-1.5 h-8 px-4 rounded-lg text-xs font-bold text-white"
                     style={{ background: 'var(--t-primary)' }}>
                     <Eye size={12} /> Baixar PDF

@@ -279,9 +279,28 @@ class ApiClient {
     return this.client.patch(`/casos-churn/${casoId}/renegociacao`, data);
   }
 
-  // URL do termo de renegociação (PDF, abre em nova aba — endpoint público como o do contrato).
-  renegociacaoPdfUrl(casoId: string) {
-    return `${this.client.defaults.baseURL}/casos-churn/${casoId}/renegociacao/pdf`;
+  // Termo de renegociação (PDF, abre em nova aba). Desde 23/12/2026 (cartão #93) nenhuma rota da API abre sem
+  // login: o PDF vem pelo apiClient (com o token) e o navegador abre a cópia baixada.
+  async abrirTermoRenegociacaoPdf(casoId: string) {
+    return this.baixarArquivoLogado(`/casos-churn/${casoId}/renegociacao/pdf`, 'Termo_de_renegociacao.pdf', 'abrir');
+  }
+
+  /** Baixa um arquivo da API já com o login e entrega ao navegador: 'abrir' em nova aba ou 'salvar' em Downloads. */
+  async baixarArquivoLogado(caminho: string, nomePadrao: string, modo: 'abrir' | 'salvar' = 'salvar') {
+    const r = await this.client.get(caminho, { responseType: 'blob' });
+    const cd = String(r.headers?.['content-disposition'] || '');
+    const m = cd.match(/filename\*=UTF-8''([^;]+)/i) || cd.match(/filename="?([^";]+)"?/i);
+    let nome = nomePadrao;
+    if (m) { try { nome = decodeURIComponent(m[1]); } catch { nome = m[1]; } }
+    const url = URL.createObjectURL(r.data);
+    if (modo === 'abrir') {
+      window.open(url, '_blank');
+    } else {
+      const a = document.createElement('a');
+      a.href = url; a.download = nome;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
   // Diagnosis endpoints
@@ -810,9 +829,9 @@ class ApiClient {
     return this.client.post(`/contratos-comerciais/${id}/recuar`, { motivo });
   }
 
-  // URL do PDF do contrato (preview/download), gerado pelo modelo padrão.
-  contratoPdfUrl(id: string) {
-    return `${this.client.defaults.baseURL}/contratos-comerciais/${id}/pdf`;
+  // PDF do contrato (modelo padrão), salvo em Downloads. Vem com o login desde 23/12/2026 (cartão #93).
+  async baixarContratoPdf(id: string) {
+    return this.baixarArquivoLogado(`/contratos-comerciais/${id}/pdf`, `Contrato_${id}.pdf`, 'salvar');
   }
 
   async getConfiguracoesIntegracoes() {

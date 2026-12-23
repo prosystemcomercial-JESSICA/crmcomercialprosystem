@@ -1971,3 +1971,9 @@ Cada pessoa vê só as abas do seu cargo. Quem tem uma aba só vê o item com o 
 - O histórico do lead explica o motivo. Se não concordar, arraste o lead de volta para "Novo lead": ele volta para a fila e não é separado de novo.
 - Quem ficou em "Novo lead" é chamado pelo Julio em ordem de pontuação: primeiro o perfil certo, com celular, CNPJ, do ES, que chegou por formulário ou campanha e mais recente.
 - Os separados não contam mais como leads ativos nos painéis.
+
+## Baixar PDF do contrato e termo de renegociação (corrigido em 23/12/2026)
+
+- Desde a noite de 22/12, o CRM exige login em tudo o que não é link de cliente. Nesse meio-tempo, o botão **Baixar PDF** do contrato (Contratos) e o **termo de renegociação** (Casos de churn) abriam uma aba com erro.
+- Agora os dois voltaram a funcionar: o contrato vai para a pasta Downloads com o nome do arquivo, e o termo abre numa aba nova. Só sai para quem está logado.
+- Se o navegador bloquear a aba do termo, libere as janelas pop-up para o CRM.

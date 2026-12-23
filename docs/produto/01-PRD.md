@@ -2728,3 +2728,9 @@ estrutura.
 - **Fila por pontuação:** o Julio chama primeiro os qualificados sem vendedora (como antes) e depois os demais leads abertos pela pontuação de 0 a 100 (perfil, celular, CNPJ, ES, origem, recência). A temperatura vinda de planilha importada não conta. A pontuação única com a conversa é o cartão #122.
 - **Painéis:** os separados saem da contagem de leads ativos (Painel do CEO, dashboard comercial).
 - **Primeira limpeza (23/12/2026):** números em `docs/contexto/ESTADO.md`.
+
+## PDFs do contrato e do termo de renegociação baixados com login (desde 23/12/2026, cartão #93)
+
+- Com a trava geral de login (`lib/rotas-publicas.ts`, 22/12), `GET /contratos-comerciais/:id/pdf` e `GET /casos-churn/:id/renegociacao/pdf` passaram a exigir login. Os botões abriam o endereço direto numa aba (`window.open`, sem o token) e mostravam o erro 401.
+- Agora o front baixa o arquivo com o token: `apiClient.baixarArquivoLogado(caminho, nomePadrao, 'abrir' | 'salvar')` lê o nome do arquivo do `Content-Disposition`. `abrirTermoRenegociacaoPdf` abre o termo numa aba nova (`app/casos/page.tsx`). `baixarContratoPdf` salva o contrato em Downloads (`app/contratos/page.tsx`). Saíram `renegociacaoPdfUrl` e `contratoPdfUrl`. Se falhar, a tela mostra o aviso.
+- Teste novo `tests/rotas-publicas-reais.test.ts`. Ele monta as rotas que o CRM registra de verdade (`tests/helpers/rotas-do-crm.ts`, que lê os módulos do `loadRoutes` do `server.ts`) e confere duas coisas: cada regra de `ROTAS_PUBLICAS` abre ao menos uma rota real, e nenhuma rota de dados internos ficou pública. Os dois PDFs seguem exigindo login.

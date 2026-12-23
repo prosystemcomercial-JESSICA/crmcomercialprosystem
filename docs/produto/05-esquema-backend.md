@@ -2634,3 +2634,9 @@ Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `c
 - Linha nova em `KanbanColuna`: chave `SEPARADO_LIMPEZA`, nome "Separados na limpeza", `quadro_id` nulo, ordem logo depois da última coluna.
 - 4 linhas em `Etiqueta` (`sistema = true`, `tipo = LEAD`): "Limpeza: já é cliente", "Limpeza: duplicado", "Limpeza: sem WhatsApp", "Limpeza: fora do perfil".
 - Por lead separado: 1 `LeadEtiquetaAplicada` e 1 `LeadObservacao` (tipo SISTEMA, `coluna_anterior = NOVO_LEAD`, `coluna_nova = SEPARADO_LIMPEZA`, `created_by = system`).
+
+## PDFs do contrato e do termo de renegociação baixados com login (desde 23/12/2026, cartão #93)
+
+- Com a trava geral de login (`lib/rotas-publicas.ts`, 22/12), `GET /contratos-comerciais/:id/pdf` e `GET /casos-churn/:id/renegociacao/pdf` passaram a exigir login. Os botões abriam o endereço direto numa aba (`window.open`, sem o token) e mostravam o erro 401.
+- Agora o front baixa o arquivo com o token: `apiClient.baixarArquivoLogado(caminho, nomePadrao, 'abrir' | 'salvar')` lê o nome do arquivo do `Content-Disposition`. `abrirTermoRenegociacaoPdf` abre o termo numa aba nova (`app/casos/page.tsx`). `baixarContratoPdf` salva o contrato em Downloads (`app/contratos/page.tsx`). Saíram `renegociacaoPdfUrl` e `contratoPdfUrl`. Se falhar, a tela mostra o aviso.
+- Teste novo `tests/rotas-publicas-reais.test.ts`. Ele monta as rotas que o CRM registra de verdade (`tests/helpers/rotas-do-crm.ts`, que lê os módulos do `loadRoutes` do `server.ts`) e confere duas coisas: cada regra de `ROTAS_PUBLICAS` abre ao menos uma rota real, e nenhuma rota de dados internos ficou pública. Os dois PDFs seguem exigindo login.

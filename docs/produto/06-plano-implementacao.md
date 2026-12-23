@@ -2686,3 +2686,9 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 - [x] Primeira limpeza em produção (23/12/2026).
 - [ ] Pontuação única do lead com a conversa (cartão #122) pode substituir `pontuacaoFila`.
 - [ ] Rodar a limpeza de novo depois de cada importação de planilha (ou deixar automática, se a Jessica quiser).
+
+## PDFs do contrato e do termo de renegociação baixados com login (desde 23/12/2026, cartão #93)
+
+- Com a trava geral de login (`lib/rotas-publicas.ts`, 22/12), `GET /contratos-comerciais/:id/pdf` e `GET /casos-churn/:id/renegociacao/pdf` passaram a exigir login. Os botões abriam o endereço direto numa aba (`window.open`, sem o token) e mostravam o erro 401.
+- Agora o front baixa o arquivo com o token: `apiClient.baixarArquivoLogado(caminho, nomePadrao, 'abrir' | 'salvar')` lê o nome do arquivo do `Content-Disposition`. `abrirTermoRenegociacaoPdf` abre o termo numa aba nova (`app/casos/page.tsx`). `baixarContratoPdf` salva o contrato em Downloads (`app/contratos/page.tsx`). Saíram `renegociacaoPdfUrl` e `contratoPdfUrl`. Se falhar, a tela mostra o aviso.
+- Teste novo `tests/rotas-publicas-reais.test.ts`. Ele monta as rotas que o CRM registra de verdade (`tests/helpers/rotas-do-crm.ts`, que lê os módulos do `loadRoutes` do `server.ts`) e confere duas coisas: cada regra de `ROTAS_PUBLICAS` abre ao menos uma rota real, e nenhuma rota de dados internos ficou pública. Os dois PDFs seguem exigindo login.

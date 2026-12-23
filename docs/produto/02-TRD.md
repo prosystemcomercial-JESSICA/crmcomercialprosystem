@@ -2692,3 +2692,9 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - **Contagens:** `lib/leads-resumo.ts` e `routes/dashboard-comercial.ts` tiram `SEPARADO_LIMPEZA` dos ativos.
 - **Banco:** sem mudança de estrutura (só dados: uma coluna do quadro, 4 etiquetas e as marcações).
 - **Testes:** `tests/higiene-leads.test.ts` (13).
+
+## PDFs do contrato e do termo de renegociação baixados com login (desde 23/12/2026, cartão #93)
+
+- Com a trava geral de login (`lib/rotas-publicas.ts`, 22/12), `GET /contratos-comerciais/:id/pdf` e `GET /casos-churn/:id/renegociacao/pdf` passaram a exigir login. Os botões abriam o endereço direto numa aba (`window.open`, sem o token) e mostravam o erro 401.
+- Agora o front baixa o arquivo com o token: `apiClient.baixarArquivoLogado(caminho, nomePadrao, 'abrir' | 'salvar')` lê o nome do arquivo do `Content-Disposition`. `abrirTermoRenegociacaoPdf` abre o termo numa aba nova (`app/casos/page.tsx`). `baixarContratoPdf` salva o contrato em Downloads (`app/contratos/page.tsx`). Saíram `renegociacaoPdfUrl` e `contratoPdfUrl`. Se falhar, a tela mostra o aviso.
+- Teste novo `tests/rotas-publicas-reais.test.ts`. Ele monta as rotas que o CRM registra de verdade (`tests/helpers/rotas-do-crm.ts`, que lê os módulos do `loadRoutes` do `server.ts`) e confere duas coisas: cada regra de `ROTAS_PUBLICAS` abre ao menos uma rota real, e nenhuma rota de dados internos ficou pública. Os dois PDFs seguem exigindo login.

@@ -407,8 +407,8 @@ export async function casosChurnRoutes(
   );
 
   // GET /casos-churn/:id/renegociacao/pdf — gera o termo de renegociação (acordo).
-  // Público (igual ao PDF do contrato) p/ permitir abrir/baixar via window.open
-  // sem precisar injetar o token Bearer na URL; o id é um cuid não enumerável.
+  // Exige login desde 23/12/2026 (trava geral, cartão #93): o front baixa o PDF com o token
+  // (apiClient.abrirTermoRenegociacaoPdf) e abre a cópia numa aba nova.
   fastify.get(
     '/casos-churn/:id/renegociacao/pdf',
     async (request, reply) => {
