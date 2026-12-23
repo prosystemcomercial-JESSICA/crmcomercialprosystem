@@ -19,7 +19,10 @@ import PainelJoana from '@/components/escritorio/PainelJoana';
 import SalaTreinamento, { type FalaNaSala } from '@/components/escritorio/SalaTreinamento';
 import PainelHeitor from '@/components/escritorio/PainelHeitor';
 import PainelDiretoria from '@/components/escritorio/PainelDiretoria';
-import { ConfigPortalImplantacao } from '@/components/implantacao/Portal';
+import dynamic from 'next/dynamic';
+import { carregandoNoLugar } from '@/components/ui/CarregandoParte';
+// Configurações do portal (janela do Otávio): só baixam quando a janela abre (cartão #155, 23/12/2026).
+const ConfigPortalImplantacao = dynamic(() => import('@/components/implantacao/portal/config').then((m) => m.ConfigPortalImplantacao), { ssr: false, loading: carregandoNoLugar });
 import { MuralEquipe } from '@/components/escritorio/MuralEquipe';
 import PlacarComercial from '@/components/escritorio/PlacarComercial';
 import FunilOrigem from '@/components/escritorio/FunilOrigem';

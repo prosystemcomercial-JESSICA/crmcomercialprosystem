@@ -2656,3 +2656,8 @@ Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `c
 - **`ContatoCliente`** (colunas novas, opcionais): `suporte_id` (INT, índice), `whatsapp`, `papel`, `observacoes` (TEXT), `pode_acesso_remoto`, `pode_alteracao_fiscal`, `pode_financeiro`, `pode_servicos_pagos` (BOOLEAN). `origem` ganhou o valor `SUPORTE`.
 - Origem de cada campo no suporte (`companies`): razão (`corporate_name`), fantasia (`trade_name`), CNPJ, código (`support_code`), mensalidade (`monthly_fee`), IE, plano (`contracted_plan`), e-mail, telefone (`phone`), endereço completo, responsável (`owner_name`). Contatos: `contacts` (nome, telefone, WhatsApp, e-mail, cargo, papel, principal, permissões `can_*`, observações).
 - Aplicado no banco com `ALTER TABLE` antes do deploy (backup antes), como manda o `deploy-vps.sh`.
+
+## Telas divididas no frontend: nada muda no backend (23/12/2026, cartão #155)
+
+- Sem mudança de banco, de rota ou de serviço. A divisão das seis telas grandes é só no frontend.
+- **Menos chamadas ao abrir o Portal Técnico:** `GET /implantacoes`, `GET /onboardings`, `GET /solicitacoes` e a lista de técnicos (`getTecnicosImplantacao`) deixaram de ser chamados toda vez que o portal abre; só quando a aba que usa é aberta. `GET /tickets` continua ao abrir.

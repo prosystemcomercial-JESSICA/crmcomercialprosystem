@@ -2707,3 +2707,12 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 1. Exportar do suporte só lendo (`scripts/exportar-clientes-suporte.sh`). 2. Backup do banco + `ALTER TABLE` das colunas novas. 3. Deploy. 4. Prévia `node scripts/copiar-clientes-suporte.cjs`. 5. `--gravar`. 6. Conferir 2 ou 3 fichas e a contagem de ativos/inativos.
 - Para atualizar de novo no futuro, repetir 1, 4 e 5: o casamento por `suporte_id` evita duplicar.
 - Fora do escopo: sincronização automática (o suporte é outro sistema e não pode ser alterado; se ela quiser, cartão próprio).
+
+## Telas grandes divididas e carregadas sob demanda (23/12/2026, cartão #155): feito
+
+- [x] Dividir `app/leads/page.tsx`, `components/implantacao/Portal.tsx`, `app/portal-tecnico/page.tsx`, `app/agenda/page.tsx`, `app/propostas-comerciais/page.tsx` e `app/indicacoes/page.tsx` em partes, sem mudar o código movido.
+- [x] Carregar sob demanda (`next/dynamic`) as janelas, gavetas e abas que não aparecem de início; aviso `CarregandoParte`.
+- [x] Portal Técnico sem buscar dados de abas escondidas ao abrir.
+- [x] Medir antes e depois na compilação de produção (Indicações −59%, Portal Técnico −47%, Escritório −31%, Leads −10%, Agenda −8%, Propostas −6%).
+- [x] Teste de tela `e2e/telas-divididas.spec.ts` com a API simulada.
+- **Próximos passos possíveis (não feitos):** o painel do lead (`_partes/PainelLead.tsx`, cerca de 1.000 linhas) e o formulário de proposta (`_partes/FormularioProposta.tsx`, cerca de 820) podem ser divididos por aba; o Escritório (`app/escritorio/page.tsx`) ainda baixa 141 KB ao abrir.

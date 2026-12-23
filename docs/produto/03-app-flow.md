@@ -2685,3 +2685,10 @@ Não existe mais outro caminho para criar ou alterar indicações.
 - Clientes › ficha › aba de dados da base: bloco novo **Dados do sistema de suporte** (situação no suporte, implantação, rede, filiais, máquinas, telefone do dono, supervisor da loja, WhatsApp do boleto, observações), só para leitura, aparece quando o cliente tem `suporte_id`.
 - Aba Contatos: selo **suporte** nos contatos copiados, e-mail e permissões (acesso remoto, alteração fiscal, financeiro, serviços pagos) e observações abaixo do nome.
 - Linha do tempo: evento "Cadastro atualizado com os dados do sistema de suporte" com cada campo antes → depois.
+
+## Telas que carregam por partes (desde 23/12/2026, cartão #155)
+
+- **Fluxo novo, igual para as seis telas:** abrir a tela → o navegador baixa só o que aparece de início → ao clicar numa janela, gaveta ou aba, aparece "Abrindo…" ou "Carregando…" por um instante na primeira vez → a parte aparece e funciona como antes. Na segunda vez ela já está no navegador e abre na hora.
+- **O que aparece de início em cada tela:** Leads, o funil (kanban) e os filtros; Agenda, o calendário (mês e semana); Propostas Comerciais, os números, os filtros e a lista ou o kanban; Indicações, a aba Serviços; Portal Técnico, o Início, a busca, o cronômetro e o sino.
+- **Portal Técnico:** ao abrir, o portal não busca mais as implantações, o onboarding, as demandas antigas nem a lista de técnicos; cada uma só é buscada quando a aba que usa é aberta. Os tickets continuam sendo buscados ao abrir (contador do menu).
+- **Ao trocar de aba e voltar:** a busca da Base de Conhecimento, a vista do CSAT e os filtros do Relatório da Agenda recomeçam do zero.

@@ -2748,3 +2748,33 @@ estrutura.
 
 - **Pedido da Jessica:** copiar do crm.prosystemnet.com (outro SaaS na mesma VPS, proibido de mexer) a lista de clientes ativos e inativos com todas as informações e todos os contatos, sem duplicar. Decisões dela: o dado do suporte é o correto e substitui o do Comercial; a situação segue o suporte; não duplicar.
 - **Resultado esperado:** cada empresa do suporte tem um único cliente no Comercial, com o cadastro do suporte e os contatos de lá. Clientes que só existem no Comercial ficam como estão. Nenhum contato do Comercial é apagado e nenhuma mensagem é enviada.
+
+## Telas grandes divididas em partes carregadas sob demanda (desde 23/12/2026, cartão #155)
+
+- **Problema (auditoria de 22/12):** seis telas tinham milhares de linhas num arquivo só e o navegador baixava tudo ao abrir, inclusive janelas e abas que quase nunca são usadas. No celular isso pesava mais. O Portal Técnico ainda buscava no servidor, toda vez que abria, dados de três abas antigas que nem aparecem no menu.
+- **O que mudou para quem usa:** nada na aparência nem no funcionamento. As telas abrem mais rápido; na primeira vez que uma janela ou aba é aberta aparece por um instante "Abrindo…" ou "Carregando…", enquanto aquela parte chega.
+- **Quanto ficou mais leve:**
+
+| Tela | Antes | Depois | Redução |
+| --- | --- | --- | --- |
+| Indicações (`/indicacoes`) | 232 KB | 96 KB | 59% |
+| Portal Técnico (`/portal-tecnico`) | 162 KB | 86 KB | 47% |
+| Escritório (`/escritorio`, ganhou junto) | 204 KB | 141 KB | 31% |
+| Leads (`/leads`) | 116 KB | 104 KB | 10% |
+| Agenda (`/agenda`) | 101 KB | 93 KB | 8% |
+| Propostas Comerciais (`/propostas-comerciais`) | 105 KB | 100 KB | 6% |
+
+JavaScript que o navegador baixa ao abrir a tela, comprimido (gzip), medido nas compilações de produção do commit publicado `e9a5a162` e da versão nova (`next build`, manifestos `page_client-reference-manifest.js`). Sem compressão, o Portal Técnico caiu de 626 KB para 301 KB e Indicações de 821 KB para 324 KB.
+
+- **Tamanho dos arquivos:**
+
+| Arquivo | Antes (linhas) | Depois (linhas) |
+| --- | --- | --- |
+| `app/leads/page.tsx` | 3.005 | 1.258 |
+| `components/implantacao/Portal.tsx` | 2.955 | 12 (só reexporta) |
+| `app/portal-tecnico/page.tsx` | 2.519 | 249 |
+| `app/agenda/page.tsx` | 2.274 | 697 |
+| `app/propostas-comerciais/page.tsx` | 2.154 | 856 |
+| `app/indicacoes/page.tsx` | 2.050 | 677 |
+
+- **Comportamento novo, pequeno:** ao trocar de aba e voltar, algumas abas recomeçam do zero (a busca da Base de Conhecimento, a vista do CSAT, os filtros do Relatório da Agenda). Antes elas guardavam o que estava digitado. Todas já recarregavam os dados ao voltar.

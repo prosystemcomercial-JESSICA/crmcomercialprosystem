@@ -2625,3 +2625,10 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 
 - O bloco **Dados do sistema de suporte** usa o mesmo `Section` da ficha, em grade de 2 colunas com rótulo pequeno (`--t-text-muted`) e valor (`--t-text-primary`); só mostra os campos preenchidos. Nota de rodapé: "Copiado do crm.prosystemnet.com em <data>. Para mudar, altere no sistema de suporte."
 - Contato copiado: selo discreto "suporte" (fundo `--t-content-bg`), linha de permissões separadas por " · ".
+
+## Aviso "Carregando…" das partes sob demanda (desde 23/12/2026, cartão #155)
+
+- Nenhuma tela mudou de aparência. A única coisa nova é o aviso de carregamento (`components/ui/CarregandoParte.tsx`), nas cores do tema (`--t-card-bg`, `--t-text`, `--t-text-muted`):
+  - **janelas e gavetas:** fundo escurecido na tela toda com um quadro "Abrindo…" e o ícone girando, no mesmo lugar onde a janela vai abrir (z-index 65, o mesmo da ficha do card);
+  - **abas e painéis:** "Carregando…" discreto, em cinza, no lugar do conteúdo.
+- Aparece só na primeira vez que a parte é aberta e costuma durar menos de um segundo.
