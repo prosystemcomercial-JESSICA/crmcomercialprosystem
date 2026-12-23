@@ -60,7 +60,12 @@ const PRIORIDADE_OPTIONS = [
 const UF_OPTIONS = ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
 
 // ─── Types ────────────────────────────────────────────────────
-interface ContatoCliente { id: string; nome: string; telefone?: string; cargo?: string; email?: string; origem?: string; }
+interface ContatoCliente {
+  id: string; nome: string; telefone?: string; cargo?: string; email?: string; origem?: string;
+  // copiados do sistema de suporte (crm.prosystemnet.com)
+  whatsapp?: string | null; observacoes?: string | null;
+  pode_acesso_remoto?: boolean | null; pode_alteracao_fiscal?: boolean | null; pode_financeiro?: boolean | null; pode_servicos_pagos?: boolean | null;
+}
 interface SolicitacaoServico {
   id: string; tipo_servico: string; subtipo?: string; prioridade: string; status: string;
   contato_solicitante?: string; contato_telefone?: string; usuario_responsavel?: string;
@@ -85,6 +90,11 @@ interface ClienteDetalhe {
   motivo_inativacao?: string; mrr_perdido?: number;
   motivo_categoria?: string | null; motivo_confirmado?: boolean | null; motivo_recuperavel?: string | null; contato_futuro?: boolean | null;
   contato?: string; data_entrada?: string; observacoes?: string;
+  // Cópia do sistema de suporte (crm.prosystemnet.com), 23/12/2026
+  suporte_id?: number | null; suporte_status?: string | null; rede?: string | null; rede_tipo?: string | null;
+  filiais?: number | null; maquinas?: number | null; data_implantacao?: string | null; dono_telefone?: string | null;
+  supervisor_loja?: string | null; supervisor_loja_tel?: string | null; boleto_whatsapp_tel?: string | null;
+  observacoes_suporte?: string | null; suporte_sincronizado_em?: string | null;
   // Campanha de ativos
   apresentou_plus?: boolean; conhece_dashboard?: boolean; conhece_mensageria?: boolean;
   conhece_gerencial?: boolean; conhece_atencao_farma?: boolean; risco_atencao?: boolean;
@@ -913,7 +923,16 @@ export default function ClienteDetailPage() {
                           {c.nome}
                           {c.cargo && <span className="ml-2 px-1.5 py-0.5 rounded text-xs font-semibold" style={{ background: 'var(--t-content-bg)', color: 'var(--t-text-secondary)' }}>{c.cargo}</span>}
                           {c.origem === 'WHATSAPP' && <span className="ml-1.5 text-xs" title="Vindo do WhatsApp">💬</span>}
+                          {c.origem === 'SUPORTE' && <span className="ml-1.5 px-1.5 py-0.5 rounded text-xs" title="Copiado do sistema de suporte (crm.prosystemnet.com)" style={{ background: 'var(--t-content-bg)', color: 'var(--t-text-muted)' }}>suporte</span>}
                         </p>
+                        {(c.email || c.pode_acesso_remoto || c.pode_alteracao_fiscal || c.pode_financeiro || c.pode_servicos_pagos) && (
+                          <p className="text-xs mt-0.5" style={{ color: 'var(--t-text-muted)' }}>
+                            {[c.email,
+                              c.pode_acesso_remoto && 'acesso remoto', c.pode_alteracao_fiscal && 'alteração fiscal',
+                              c.pode_financeiro && 'financeiro', c.pode_servicos_pagos && 'serviços pagos'].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
+                        {c.observacoes && <p className="text-xs mt-0.5 whitespace-pre-wrap" style={{ color: 'var(--t-text-muted)' }}>{c.observacoes}</p>}
                         {c.telefone && (
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <p className="text-xs" style={{ color: 'var(--t-text-muted)' }}>{c.telefone}</p>
@@ -1313,6 +1332,34 @@ export default function ClienteDetailPage() {
                 Campos vindos da importação. Se algum veio em branco, preencha aqui manualmente.
               </p>
             </Section>
+
+            {cliente.suporte_id && (
+              <Section title="Dados do sistema de suporte">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                  {([
+                    ['Situação no suporte', ({ active: 'Ativo', inactive: 'Inativo', suspended: 'Suspenso', trial: 'Teste', cancelled: 'Cancelado' } as Record<string, string>)[cliente.suporte_status || ''] || cliente.suporte_status],
+                    ['Implantação', cliente.data_implantacao ? new Date(cliente.data_implantacao).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : null],
+                    ['Rede', [cliente.rede, cliente.rede_tipo].filter(Boolean).join(' · ') || null],
+                    ['Filiais', cliente.filiais], ['Máquinas', cliente.maquinas],
+                    ['Telefone do dono', cliente.dono_telefone],
+                    ['Supervisor da loja', [cliente.supervisor_loja, cliente.supervisor_loja_tel].filter(Boolean).join(' · ') || null],
+                    ['WhatsApp do boleto', cliente.boleto_whatsapp_tel],
+                  ] as [string, unknown][]).filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => (
+                    <div key={k}>
+                      <p className="text-xs" style={{ color: 'var(--t-text-muted)' }}>{k}</p>
+                      <p style={{ color: 'var(--t-text-primary)' }}>{String(v)}</p>
+                    </div>
+                  ))}
+                </div>
+                {cliente.observacoes_suporte && (
+                  <p className="text-sm mt-3 whitespace-pre-wrap" style={{ color: 'var(--t-text-secondary)' }}>{cliente.observacoes_suporte}</p>
+                )}
+                <p className="text-[13px] mt-2" style={{ color: 'var(--t-text-muted)' }}>
+                  Copiado do crm.prosystemnet.com
+                  {cliente.suporte_sincronizado_em ? ` em ${new Date(cliente.suporte_sincronizado_em).toLocaleDateString('pt-BR')}` : ''}. Para mudar, altere no sistema de suporte.
+                </p>
+              </Section>
+            )}
 
             <Section title="Campanha de Ativos — apresentação de produtos">
               <p className="text-xs mb-3" style={{ color: 'var(--t-text-muted)' }}>

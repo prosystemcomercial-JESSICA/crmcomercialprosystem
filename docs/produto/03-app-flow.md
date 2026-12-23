@@ -2679,3 +2679,9 @@ Não existe mais outro caminho para criar ou alterar indicações.
 - **Recuo/distrato:** `aplicarRecuo` chama `desativarClienteDoRecuo`. O cadastro que nasceu do contrato (ligado a ele e criado depois da assinatura) fica INATIVA, categoria "Não chegou a usar"; cliente antigo só ligado ao contrato não é tocado.
 - **Importação do ERP (`POST /clientes/importar`):** linha com código que ainda não existe no CRM procura antes um cliente **sem código** com o mesmo CNPJ (dígitos) e completa esse cadastro, em vez de criar outro.
 - **Código e testes:** regras puras em `lib/cliente-do-contrato.ts`, `tests/cliente-do-contrato.test.ts` (6 testes). Recuperação dos contratos antigos: `scripts/clientes-dos-contratos-assinados.ts` (simula; `--gravar` grava). Sem mudança de banco.
+
+### Atualização 23/12/2026: cadastro de clientes e contatos copiado do sistema de suporte (cartão #175)
+
+- Clientes › ficha › aba de dados da base: bloco novo **Dados do sistema de suporte** (situação no suporte, implantação, rede, filiais, máquinas, telefone do dono, supervisor da loja, WhatsApp do boleto, observações), só para leitura, aparece quando o cliente tem `suporte_id`.
+- Aba Contatos: selo **suporte** nos contatos copiados, e-mail e permissões (acesso remoto, alteração fiscal, financeiro, serviços pagos) e observações abaixo do nome.
+- Linha do tempo: evento "Cadastro atualizado com os dados do sistema de suporte" com cada campo antes → depois.

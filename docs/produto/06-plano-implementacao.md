@@ -2701,3 +2701,9 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 - **Recuo/distrato:** `aplicarRecuo` chama `desativarClienteDoRecuo`. O cadastro que nasceu do contrato (ligado a ele e criado depois da assinatura) fica INATIVA, categoria "Não chegou a usar"; cliente antigo só ligado ao contrato não é tocado.
 - **Importação do ERP (`POST /clientes/importar`):** linha com código que ainda não existe no CRM procura antes um cliente **sem código** com o mesmo CNPJ (dígitos) e completa esse cadastro, em vez de criar outro.
 - **Código e testes:** regras puras em `lib/cliente-do-contrato.ts`, `tests/cliente-do-contrato.test.ts` (6 testes). Recuperação dos contratos antigos: `scripts/clientes-dos-contratos-assinados.ts` (simula; `--gravar` grava). Sem mudança de banco.
+
+### Atualização 23/12/2026: cadastro de clientes e contatos copiado do sistema de suporte (cartão #175)
+
+1. Exportar do suporte só lendo (`scripts/exportar-clientes-suporte.sh`). 2. Backup do banco + `ALTER TABLE` das colunas novas. 3. Deploy. 4. Prévia `node scripts/copiar-clientes-suporte.cjs`. 5. `--gravar`. 6. Conferir 2 ou 3 fichas e a contagem de ativos/inativos.
+- Para atualizar de novo no futuro, repetir 1, 4 e 5: o casamento por `suporte_id` evita duplicar.
+- Fora do escopo: sincronização automática (o suporte é outro sistema e não pode ser alterado; se ela quiser, cartão próprio).

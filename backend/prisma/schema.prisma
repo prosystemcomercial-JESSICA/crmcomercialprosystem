@@ -104,6 +104,22 @@ model Cliente {
   condicao_pagamento String?   @db.Text
   data_cadastro      DateTime?
 
+  // ── Cadastro copiado do sistema de suporte (crm.prosystemnet.com), 23/12/2026 ──
+  // Só leitura lá; aqui é cópia (scripts/copiar-clientes-suporte.cjs). suporte_id = id da empresa no suporte.
+  suporte_id              Int?
+  suporte_status          String? // active | inactive | suspended | trial | cancelled (como está no suporte)
+  rede                    String?
+  rede_tipo               String?
+  filiais                 Int?
+  maquinas                Int?
+  data_implantacao        DateTime?
+  dono_telefone           String?
+  supervisor_loja         String?
+  supervisor_loja_tel     String?
+  boleto_whatsapp_tel     String?
+  observacoes_suporte     String?   @db.Text
+  suporte_sincronizado_em DateTime?
+
   // LTV realizado (nao projetado) — cache opcional; a tela /ltv sempre calcula
   // ao vivo, este campo fica disponivel para uso futuro por outras telas.
   ltv_calculado Float?
@@ -131,6 +147,7 @@ model Cliente {
   @@index([situacao])
   @@index([grupo_tecnico])
   @@index([segmento])
+  @@index([suporte_id])
 }
 
 // ===== DOCUMENTOS DO CLIENTE =====
@@ -193,13 +210,24 @@ model ContatoCliente {
   telefone  String?
   cargo     String? // ex.: Proprietário, Gerente, Financeiro, Comprador
   email     String?
-  origem    String? // MANUAL | WHATSAPP (de onde veio o contato)
+  origem    String? // MANUAL | WHATSAPP | SUPORTE (de onde veio o contato)
   principal Boolean @default(false)
+
+  // Copiados do sistema de suporte (crm.prosystemnet.com), 23/12/2026
+  suporte_id            Int?
+  whatsapp              String?
+  papel                 String? // other | operator | employee | technical (como está no suporte)
+  observacoes           String?  @db.Text
+  pode_acesso_remoto    Boolean?
+  pode_alteracao_fiscal Boolean?
+  pode_financeiro       Boolean?
+  pode_servicos_pagos   Boolean?
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
   @@index([cliente_id])
+  @@index([suporte_id])
 }
 
 // TIMELINE de monitoramento do cliente: registra TODA ação associada à base

@@ -2620,3 +2620,8 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 - **Recuo/distrato:** `aplicarRecuo` chama `desativarClienteDoRecuo`. O cadastro que nasceu do contrato (ligado a ele e criado depois da assinatura) fica INATIVA, categoria "Não chegou a usar"; cliente antigo só ligado ao contrato não é tocado.
 - **Importação do ERP (`POST /clientes/importar`):** linha com código que ainda não existe no CRM procura antes um cliente **sem código** com o mesmo CNPJ (dígitos) e completa esse cadastro, em vez de criar outro.
 - **Código e testes:** regras puras em `lib/cliente-do-contrato.ts`, `tests/cliente-do-contrato.test.ts` (6 testes). Recuperação dos contratos antigos: `scripts/clientes-dos-contratos-assinados.ts` (simula; `--gravar` grava). Sem mudança de banco.
+
+### Atualização 23/12/2026: cadastro de clientes e contatos copiado do sistema de suporte (cartão #175)
+
+- O bloco **Dados do sistema de suporte** usa o mesmo `Section` da ficha, em grade de 2 colunas com rótulo pequeno (`--t-text-muted`) e valor (`--t-text-primary`); só mostra os campos preenchidos. Nota de rodapé: "Copiado do crm.prosystemnet.com em <data>. Para mudar, altere no sistema de suporte."
+- Contato copiado: selo discreto "suporte" (fundo `--t-content-bg`), linha de permissões separadas por " · ".

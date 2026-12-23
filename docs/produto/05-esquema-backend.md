@@ -2649,3 +2649,10 @@ Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `c
 - **Recuo/distrato:** `aplicarRecuo` chama `desativarClienteDoRecuo`. O cadastro que nasceu do contrato (ligado a ele e criado depois da assinatura) fica INATIVA, categoria "Não chegou a usar"; cliente antigo só ligado ao contrato não é tocado.
 - **Importação do ERP (`POST /clientes/importar`):** linha com código que ainda não existe no CRM procura antes um cliente **sem código** com o mesmo CNPJ (dígitos) e completa esse cadastro, em vez de criar outro.
 - **Código e testes:** regras puras em `lib/cliente-do-contrato.ts`, `tests/cliente-do-contrato.test.ts` (6 testes). Recuperação dos contratos antigos: `scripts/clientes-dos-contratos-assinados.ts` (simula; `--gravar` grava). Sem mudança de banco.
+
+### Atualização 23/12/2026: cadastro de clientes e contatos copiado do sistema de suporte (cartão #175)
+
+- **`Cliente`** (colunas novas, todas opcionais): `suporte_id` (INT, índice), `suporte_status`, `rede`, `rede_tipo`, `filiais` (INT), `maquinas` (INT), `data_implantacao`, `dono_telefone`, `supervisor_loja`, `supervisor_loja_tel`, `boleto_whatsapp_tel`, `observacoes_suporte` (TEXT), `suporte_sincronizado_em`.
+- **`ContatoCliente`** (colunas novas, opcionais): `suporte_id` (INT, índice), `whatsapp`, `papel`, `observacoes` (TEXT), `pode_acesso_remoto`, `pode_alteracao_fiscal`, `pode_financeiro`, `pode_servicos_pagos` (BOOLEAN). `origem` ganhou o valor `SUPORTE`.
+- Origem de cada campo no suporte (`companies`): razão (`corporate_name`), fantasia (`trade_name`), CNPJ, código (`support_code`), mensalidade (`monthly_fee`), IE, plano (`contracted_plan`), e-mail, telefone (`phone`), endereço completo, responsável (`owner_name`). Contatos: `contacts` (nome, telefone, WhatsApp, e-mail, cargo, papel, principal, permissões `can_*`, observações).
+- Aplicado no banco com `ALTER TABLE` antes do deploy (backup antes), como manda o `deploy-vps.sh`.

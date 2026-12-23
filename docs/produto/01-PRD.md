@@ -2743,3 +2743,8 @@ estrutura.
 - **Recuo/distrato:** `aplicarRecuo` chama `desativarClienteDoRecuo`. O cadastro que nasceu do contrato (ligado a ele e criado depois da assinatura) fica INATIVA, categoria "Não chegou a usar"; cliente antigo só ligado ao contrato não é tocado.
 - **Importação do ERP (`POST /clientes/importar`):** linha com código que ainda não existe no CRM procura antes um cliente **sem código** com o mesmo CNPJ (dígitos) e completa esse cadastro, em vez de criar outro.
 - **Código e testes:** regras puras em `lib/cliente-do-contrato.ts`, `tests/cliente-do-contrato.test.ts` (6 testes). Recuperação dos contratos antigos: `scripts/clientes-dos-contratos-assinados.ts` (simula; `--gravar` grava). Sem mudança de banco.
+
+### Atualização 23/12/2026: cadastro de clientes e contatos copiado do sistema de suporte (cartão #175)
+
+- **Pedido da Jessica:** copiar do crm.prosystemnet.com (outro SaaS na mesma VPS, proibido de mexer) a lista de clientes ativos e inativos com todas as informações e todos os contatos, sem duplicar. Decisões dela: o dado do suporte é o correto e substitui o do Comercial; a situação segue o suporte; não duplicar.
+- **Resultado esperado:** cada empresa do suporte tem um único cliente no Comercial, com o cadastro do suporte e os contatos de lá. Clientes que só existem no Comercial ficam como estão. Nenhum contato do Comercial é apagado e nenhuma mensagem é enviada.

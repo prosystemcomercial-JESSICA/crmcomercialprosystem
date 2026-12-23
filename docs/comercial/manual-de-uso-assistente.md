@@ -1987,3 +1987,9 @@ Cada pessoa vê só as abas do seu cargo. Quem tem uma aba só vê o item com o 
 - **Planilha do ERP:** se você importar a planilha, o cliente que entrou pelo contrato é achado pelo CNPJ e ganha o código, sem criar outro cadastro.
 - **Recuo/distrato:** se o cliente desistir antes da instalação, o cadastro criado pelo contrato fica inativo com o motivo "Não chegou a usar".
 - Os clientes dos contratos 51, 56, 57 e 58/2026, que tinham ficado de fora, foram colocados na base em 23/12/2026.
+
+### Atualização 23/12/2026: clientes e contatos iguais aos do sistema de suporte
+
+- O cadastro de todos os clientes (ativos e inativos) foi copiado do crm.prosystemnet.com, que é o mais correto. Na ficha do cliente, o bloco **Dados do sistema de suporte** mostra rede, filiais, máquinas, data de implantação, telefone do dono e supervisor da loja.
+- Na aba **Contatos** aparecem os contatos de cada loja que estavam no suporte (selo "suporte"), com o que cada um pode pedir (acesso remoto, alteração fiscal, financeiro, serviços pagos).
+- Na **Linha do tempo** fica registrado o que mudou em cada cliente (antes → depois).
