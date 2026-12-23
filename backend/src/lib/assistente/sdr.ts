@@ -465,6 +465,29 @@ export function motivoParaNaoChamar(
   return cliente ? { motivo: 'ja_cliente', trecho: cliente.texto.slice(0, 200) } : null;
 }
 
+// ── Cliente pediu pausa (auditoria 22/12/2026, cartão #107) ──
+// "Vendi a loja", "estou viajando", "eu te chamo quando precisar": retomada automática não sai. A conversa só volta
+// quando a pessoa escrever de novo (ou depois do prazo, para "viajando"). Textos sem acento.
+export const VENDEU_A_LOJA = /\b((vendi|vendemos|passei|repassei|passamos|repassamos) (a |minha |nossa |o |meu |nosso )?(loja|farmacia|drogaria|padaria|empresa|ponto|comercio|negocio)|(fechei|fechamos|encerrei|encerramos) (a |minha |nossa |o |meu |nosso )?(loja|farmacia|drogaria|padaria|empresa|comercio|negocio)|nao (tenho|temos|sou|somos) mais (dono |donos |a |o )?(da |do )?(loja|farmacia|drogaria|padaria|empresa|ponto|comercio|negocio))\b/;
+export const CLIENTE_VAI_CHAMAR = /\b((eu|que eu|a gente|nos) (te |lhe |vos |vou te |vou lhe |vou )?(chamo|chamamos|chama|procuro|procuramos|procura|retorno|retornamos|retorna|aviso|avisamos|avisa|falo|chamar|procurar|retornar|avisar) (quando|assim que|depois|mais tarde|qualquer coisa|se precisar|caso precise)|quando (eu |a gente )?(precisar|tiver interesse|decidir)[a-z ]{0,20}(chamo|procuro|aviso|retorno|entro em contato)|qualquer coisa (eu )?(te |lhe )?(chamo|procuro|aviso|retorno))\b/;
+export const CLIENTE_AUSENTE = /\b((estou|to|tou|estamos|tamos|vou estar|vou ficar) (viajando|de ferias|fora da cidade|fora do pais|internad[oa]|de licenca|no hospital|de resguardo)|(viajando|de ferias) (ate|essa semana|esta semana|este mes|esse mes|no momento))\b/;
+
+export type PausaCliente = { motivo: 'vendeu_loja' | 'cliente_vai_chamar' | 'ausente'; trecho: string };
+
+/** Lê a ÚLTIMA mensagem do cliente e diz se ele pediu pausa (ou saiu do ramo). Null quando pode retomar. */
+export function pausaPedidaPeloCliente(texto: string | null | undefined): PausaCliente | null {
+  const t = semAcento(String(texto || ''));
+  if (!t.trim()) return null;
+  const trecho = String(texto).slice(0, 200);
+  if (VENDEU_A_LOJA.test(t)) return { motivo: 'vendeu_loja', trecho };
+  if (CLIENTE_AUSENTE.test(t)) return { motivo: 'ausente', trecho };
+  if (CLIENTE_VAI_CHAMAR.test(t)) return { motivo: 'cliente_vai_chamar', trecho };
+  return null;
+}
+
+/** Dias de silêncio antes de uma retomada leve: ausente 21 dias, "eu te chamo" 45 dias; vendeu a loja nunca. */
+export const DIAS_PAUSA_CLIENTE: Record<PausaCliente['motivo'], number | null> = { vendeu_loja: null, ausente: 21, cliente_vai_chamar: 45 };
+
 /** Proposta já aceita (contrato a caminho ou assinado): nenhum agente cobra nem marca perda. */
 export const PROPOSTA_FECHADA = ['ACEITA', 'CONTRATO_EM_GERACAO', 'CONTRATO_ENVIADO', 'CONTRATO_ASSINADO'];
 

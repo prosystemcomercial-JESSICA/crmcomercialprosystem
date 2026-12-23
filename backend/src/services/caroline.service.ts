@@ -8,7 +8,7 @@ import { campanhaVigente } from '@/lib/assistente/negociacao';
 import { ehPedidoDeSaida, ultimos8 } from '@/lib/assistente/campanhas';
 import { ehRespostaAutomatica, ehEncerramentoAutomatico, soRoboDaLoja, fichaDoLead, sinaisDeNaoLoja, compromissoDeHorario, ehAdiamento, intervaloRetomadaAssumida, retornoDaEquipe, linhaDadosProposta } from '@/lib/assistente/sdr';
 import { lerDataUrl } from '@/lib/assistente/ia-texto';
-import { regraRepeticao, tentativasDeSocorro, SOCORRO_MAX, demoSemFluxo } from '@/lib/assistente/sdr';
+import { regraRepeticao, tentativasDeSocorro, SOCORRO_MAX, demoSemFluxo, pausaPedidaPeloCliente, DIAS_PAUSA_CLIENTE } from '@/lib/assistente/sdr';
 // Cliente adiou e não disse quando: retomada daqui a 3 dias úteis (às 9h30), nunca no mesmo dia
 // (pedido da Jessica, 06/10/2026: 3 a 4 dias depois, mandando a apresentação do segmento).
 const DIAS_RETOMADA_ADIOU = 3;
@@ -1175,6 +1175,28 @@ async function falar(prisma: PrismaClient, token: string, sdrId: string, fase: F
     await prisma.sdrLead.update({ where: { id: sdr.id }, data: { status: 'AGUARDANDO', dados: { ...dT, retomar_em: emDiasUteis(dT.adiou_em ? DIAS_RETOMADA_ADIOU : 1).toISOString() } } });
     registrarAcaoAgente(agenteDe(sdr), `segurou uma retomada para ${sdr.nome || 'um lead'}: já tinha escrito há pouco, sem resposta`);
     return 'nada';
+  }
+  // Trava da pausa pedida pelo cliente (auditoria 22/12/2026, #107): "vendi a loja", "estou viajando", "eu te chamo".
+  // Só nas retomadas: a resposta a uma mensagem nova do cliente segue normal. Combinado com data (dados.combinado)
+  // tem prioridade: o agente cumpre o que combinou.
+  if (fase !== 'resposta' && !(sdr.dados as any)?.combinado) {
+    const ultE = await prisma.whatsappMensagem.findFirst({ where: { conversaId: sdr.conversaId, direcao: 'ENTRADA' }, orderBy: { created_at: 'desc' }, select: { conteudo: true, transcricao: true, created_at: true } });
+    const pausa = pausaPedidaPeloCliente(ultE?.transcricao || ultE?.conteudo);
+    if (pausa && ultE) {
+      const dP: any = sdr.dados || {};
+      const dias = DIAS_PAUSA_CLIENTE[pausa.motivo];
+      const liberaEm = dias == null ? null : new Date(ultE.created_at.getTime() + dias * 864e5);
+      if (!liberaEm || liberaEm > new Date()) {
+        const porque = pausa.motivo === 'vendeu_loja' ? 'disse que vendeu ou fechou a loja' : pausa.motivo === 'ausente' ? 'avisou que está ausente (viagem/férias)' : 'disse que ele mesmo vai chamar quando precisar';
+        await prisma.sdrLead.update({ where: { id: sdr.id }, data: liberaEm
+          ? { status: 'AGUARDANDO', dados: { ...dP, retomar_em: liberaEm.toISOString(), pausa_cliente: { motivo: pausa.motivo, trecho: pausa.trecho, em: new Date().toISOString() } } }
+          : { status: 'SEM_INTERESSE', dados: { ...dP, retomar_em: null, parado_contexto: 'vendeu_loja', pausa_cliente: { motivo: pausa.motivo, trecho: pausa.trecho, em: new Date().toISOString() } } } });
+        await prisma.sdrMensagem.updateMany({ where: { sdrId: sdr.id, status: 'PENDENTE' }, data: { status: 'DESCARTADA', texto_final: `pausa pedida pelo cliente: ${porque}`, decidido_em: new Date() } }).catch(() => {});
+        if (sdr.lead_id) await prisma.leadObservacao.create({ data: { lead_id: sdr.lead_id, tipo: 'SISTEMA', descricao: `⏸️ ${nomeDe(sdr)} não retoma: o cliente ${porque}${liberaEm ? ` (volta a falar a partir de ${liberaEm.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}, ou antes se ele escrever)` : ''}. Trecho: "${pausa.trecho}"`, created_by: 'bot', created_by_name: nomeDe(sdr) } }).catch(() => {});
+        registrarAcaoAgente(agenteDe(sdr), `não retomou ${sdr.nome || 'um lead'}: o cliente ${porque}`);
+        return 'nada';
+      }
+    }
   }
   // Já é cliente da Prosystem (pelo telefone): sai da lista de prospecção/follow-up, sem nova mensagem.
   if (fase !== 'resposta' && await ehClienteAtivo(prisma, sdr.numero)) {
