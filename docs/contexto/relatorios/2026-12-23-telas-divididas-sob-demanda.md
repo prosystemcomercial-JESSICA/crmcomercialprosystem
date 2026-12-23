@@ -34,7 +34,7 @@ Medido nas compilações de produção do commit publicado `e9a5a162` (cópia te
   - Não abertos pelo teste: Janelas do funil do gestor (Leads), Concluir atividade (Agenda), Prévia de proposta, Troca de CNPJ (Indicações). Estão cobertos só pela checagem de tipos e pela compilação.
 - graphify: `graphify affected "Portal.tsx"` mostrou só `escritorio/page.tsx` e `portal-tecnico/page.tsx` como dependentes; os dois foram ajustados.
 - **Não verificado:** o uso real em produção com dados de verdade e no celular de um técnico (o teste usa dados simulados). Deploy: ver o fim desta seção.
-  DEPLOY_E2E
+- **Deploy na VPS: não feito.** O commit `ebd5f471` está no `main` do GitHub, mas o comando de deploy (`deploy-vps.sh ebd5f471`) foi bloqueado pela proteção da sessão e espera a autorização da Jessica. Até lá, a produção continua com as telas antigas.
 
 ## Decisões e porquês
 
@@ -46,6 +46,7 @@ Medido nas compilações de produção do commit publicado `e9a5a162` (cópia te
 
 ## Pendente
 
+- Jessica: autorizar o deploy de `ebd5f471` (ou rodar `bash /root/deploy-vps.sh ebd5f471` no servidor, como no arquivo local de acessos). Depois, conferir as telas no ar.
 - Jessica: abrir as telas no celular e dizer se sentiu diferença; avisar se alguma janela ficar presa em "Abrindo…".
 - Ideias (não feitas, sem cartão ainda): dividir por aba o painel do lead (`_partes/PainelLead.tsx`, ~1.000 linhas) e o formulário de proposta (`_partes/FormularioProposta.tsx`, ~820); o Escritório ainda baixa 141 KB ao abrir.
 
