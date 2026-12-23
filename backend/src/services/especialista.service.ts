@@ -138,6 +138,8 @@ export async function revisarConversas(prisma: PrismaClient, opts: { limite?: nu
   type Alerta = { conversa: string; id?: string; gravidade?: string; problema: string; como_melhorar: string; mensagem?: string };
   const licoes: string[] = [];
   let avaliacao: { resumo: string; alertas: Alerta[]; dicas: string[] } | null = null;
+  // Revisão que falha não pode virar "0 problemas" (auditoria 22/12/2026, #110): conta os lotes sem resposta da IA.
+  let lotesFalhos = 0, lotesTotal = 0;
   const { perguntarAJessica } = await import('./equipe.service');
   const perguntas: string[] = [];
   if (paraAvaliar.length) {
@@ -164,8 +166,12 @@ export async function revisarConversas(prisma: PrismaClient, opts: { limite?: nu
         'Responda APENAS com JSON: {"resumo": string, "alertas": [{"n": número da conversa, "gravidade": "alta"|"media", "problema": string, "como_melhorar": string, "mensagem": string}], "licoes": [string], "dicas": [string], "perguntas_para_jessica": [{"n": número da conversa, "pergunta": string}]}',
         '', ...lote.map((c, k) => `### Conversa ${k + 1}: ${c.nome}\n${c.texto}`),
       ].join('\n');
-      const r = lerJsonIa<{ resumo: string; alertas: { n: number; gravidade: string; problema: string; como_melhorar: string; mensagem?: string }[]; licoes?: string[]; dicas: string[]; perguntas_para_jessica?: { n: number; pergunta: string }[] }>(
-        await chamarGemini(prisma, { sistema, partes: [{ text: pergunta }], json: true, temperatura: 0.2, timeoutMs: 150_000 }).catch(() => '{}'));
+      type RespRevisao = { resumo: string; alertas: { n: number; gravidade: string; problema: string; como_melhorar: string; mensagem?: string }[]; licoes?: string[]; dicas: string[]; perguntas_para_jessica?: { n: number; pergunta: string }[] };
+      const pedir = () => chamarGemini(prisma, { sistema, partes: [{ text: pergunta }], json: true, temperatura: 0.2, timeoutMs: 150_000 }).then(t => lerJsonIa<RespRevisao>(t)).catch(() => null);
+      lotesTotal++;
+      let r = await pedir();
+      if (!r || (!Array.isArray(r.alertas) && typeof r.resumo !== 'string')) r = await pedir(); // uma nova tentativa antes de desistir
+      if (!r || (!Array.isArray(r.alertas) && typeof r.resumo !== 'string')) { lotesFalhos++; continue; }
       if (r?.resumo) resumos.push(r.resumo);
       for (const a of r?.alertas || []) { const c = lote[(Number(a.n) || 0) - 1]; if (c) alertas.push({ conversa: c.nome, id: c.id, gravidade: a.gravidade, problema: a.problema, como_melhorar: a.como_melhorar, mensagem: a.mensagem || '' }); }
       licoes.push(...(r?.licoes || []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 400)));
@@ -177,12 +183,14 @@ export async function revisarConversas(prisma: PrismaClient, opts: { limite?: nu
     }
     alertas.sort((a, b) => (a.gravidade === 'alta' ? 0 : 1) - (b.gravidade === 'alta' ? 0 : 1));
     avaliacao = { resumo: resumos.join(' '), alertas, dicas: [...new Set(dicas)].slice(0, 5) };
+    if (lotesFalhos) console.warn(`[RAFAEL] revisão incompleta: ${lotesFalhos} de ${lotesTotal} lote(s) sem resposta da IA`);
   }
   const dia = agora.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   const rec = await recusasDaSemana(prisma, agora).catch(() => null);
   const md = [
     `# Revisão das conversas · ${dia}`, '',
     avaliacao?.resumo || '',
+    ...(lotesFalhos ? ['', `> ⚠️ **Revisão incompleta:** ${lotesFalhos} de ${lotesTotal} grupo(s) de conversas não foram avaliados porque a IA não respondeu. O número de conversas mal conduzidas abaixo pode estar menor que o real.`] : []),
     '', `## Deixadas de lado (${deLado.length})`,
     ...(deLado.length ? deLado.map(d => `- **${d.nome}**: sem resposta há ${d.horas} h. Última mensagem: "${d.texto}"`) : ['- Nenhuma. 👏']),
     '', `## Conversas não satisfatórias (${avaliacao?.alertas?.length || 0})`,
@@ -195,12 +203,14 @@ export async function revisarConversas(prisma: PrismaClient, opts: { limite?: nu
   ].join('\n');
   const doc = await gravarDoc(prisma, { tipo: 'ALERTA', titulo: `Revisão das conversas · ${dia}`, conteudo: md }, 'revisao');
   const retomadas = await ensinarERetomar(prisma, avaliacao?.alertas || [], licoes, deLado.map(d => d.id), dia).catch((e: any) => { console.warn('[RAFAEL] ensinar:', e?.message); return 0; });
-  registrarAcaoAgente('rafael', `revisou as conversas: ${deLado.length} de lado, ${avaliacao?.alertas?.length || 0} a melhorar, ${licoes.length} lição(ões) para o time, ${retomadas} conversa(s) retomada(s)`);
-  if (deLado.length || avaliacao?.alertas?.length) {
+  registrarAcaoAgente('rafael', `revisou as conversas${lotesFalhos ? ` (INCOMPLETA: ${lotesFalhos}/${lotesTotal} lotes falharam)` : ''}: ${deLado.length} de lado, ${avaliacao?.alertas?.length || 0} a melhorar, ${licoes.length} lição(ões) para o time, ${retomadas} conversa(s) retomada(s)`);
+  if (deLado.length || avaliacao?.alertas?.length || lotesFalhos) {
     const al = avaliacao?.alertas || [];
     await avisar(prisma, [
       `👀 *Rafael revisou as conversas dos agentes (${dia})*`,
-      al.length ? `\n⚠️ *${al.length} conduzida(s) mal*${al.filter(a => a.gravidade === 'alta').length ? ` · ${al.filter(a => a.gravidade === 'alta').length} grave(s)` : ''}:` : '✅ Nenhuma conversa de agente conduzida mal.',
+      al.length ? `\n⚠️ *${al.length} conduzida(s) mal*${al.filter(a => a.gravidade === 'alta').length ? ` · ${al.filter(a => a.gravidade === 'alta').length} grave(s)` : ''}:` : (lotesFalhos ? '' : '✅ Nenhuma conversa de agente conduzida mal.'),
+      lotesFalhos ? `
+🟠 *Revisão incompleta:* ${lotesFalhos} de ${lotesTotal} grupo(s) de conversas ficaram sem avaliação (a IA não respondeu). Não dá para dizer que está tudo bem.` : '',
       ...al.slice(0, 8).map(a => `${a.gravidade === 'alta' ? '🔴' : '🟡'} *${a.conversa}*: ${a.problema}\n   ➜ ${a.como_melhorar}${a.id ? `\n   ${link(a.id)}` : ''}`),
       al.length > 8 ? `…e mais ${al.length - 8} no Escritório virtual › Rafael.` : '',
       deLado.length ? `\n⏰ *${deLado.length} cliente(s) esperando resposta*: ${deLado.slice(0, 5).map(d => `${d.nome} (${d.horas} h) ${link(d.id)}`).join('\n')}` : '',
