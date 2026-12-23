@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import { somarPorAgente, usoAgenteVazio, type FonteAgente, type UsoAgente } from '@/lib/uso-ia-agentes';
 import { cotaGroqVazia, type CotaGroq } from '@/lib/ia-groq';
 import { custoUsd, tabelaDePrecos } from '@/lib/custo-ia';
-import { anotarErro, somarErros, type ErrosDoDia } from '@/lib/ia-erros';
+import { anotarErro, somarErros, iasSemCredito, type ErrosDoDia } from '@/lib/ia-erros';
 import { CHAVE_LIMITE_DIARIO_OPENAI, lerLimiteDiario, situacaoLimiteDiario, type SituacaoLimiteDiario } from '@/lib/limite-diario-ia';
 
 // Contador de uso das IAs por dia (OpenAI paga, Grok, Laya local grátis, Whisper local grátis). Conta em
@@ -135,6 +135,7 @@ export async function gravarUsoIa(prisma: PrismaClient) {
     const atual = await prisma.configuracaoIntegracao.findUnique({ where: { chave } }).catch(() => null);
     const valor = JSON.stringify(somarErros(lerJson(atual?.valor), soma));
     await prisma.configuracaoIntegracao.upsert({ where: { chave }, create: { chave, valor, updated_by: 'sistema' }, update: { valor } }).catch(() => {});
+    await avisarIaSemCredito(prisma, dia, soma).catch((e: any) => console.warn('[IA] aviso de crédito:', e?.message));
   }
   if (cotaGroqMudou) {
     cotaGroqMudou = false;
@@ -161,4 +162,21 @@ export async function usoIaUltimosDias(prisma: PrismaClient, dias = 7) {
 export async function usoIaPorAgente(prisma: PrismaClient, dias: string[]): Promise<{ dia: string; agentes: Record<string, UsoAgente> }[]> {
   const regs = new Map((await prisma.configuracaoIntegracao.findMany({ where: { chave: { in: dias.map(d => `ia.agentes.${d}`) } } }).catch(() => [])).map(x => [x.chave.slice('ia.agentes.'.length), x.valor]));
   return dias.map(dia => ({ dia, agentes: somarPorAgente(lerJson(regs.get(dia)), pendenteAgentes[dia] || {}) }));
+}
+
+/** Uma IA ficou sem crédito ou com a chave recusada: avisa a gestão uma vez por dia por IA (#99). */
+async function avisarIaSemCredito(prisma: PrismaClient, dia: string, erros: ErrosDoDia) {
+  const lista = iasSemCredito(erros);
+  if (!lista.length) return;
+  const { podeEnviarUmaVez } = await import('./envio-unico.service');
+  const novos: typeof lista = [];
+  for (const x of lista) if (await podeEnviarUmaVez(prisma, `ia.sem_credito.${x.provedor}.${x.motivo}.${dia}`, 24)) novos.push(x);
+  if (!novos.length) return;
+  const { enviarAvisoGestao } = await import('./assistente-gestao.service');
+  await enviarAvisoGestao(prisma, 'lead_qualificado', [
+    '💳 *IA do CRM sem crédito ou com chave recusada*',
+    ...novos.map(x => `• *${x.nome}*: ${x.motivo === 'sem_credito' ? 'sem crédito' : 'chave recusada'} (${x.n} falha(s) hoje). ${x.exemplo ? `Último erro: ${x.exemplo.slice(0, 140)}` : ''}`),
+    '',
+    'Enquanto isso o CRM usa outra IA (normalmente a OpenAI paga) ou os agentes param. Recarregue o crédito ou troque a chave em Configurações.',
+  ].join('\n'), { somenteAprovadora: true });
 }

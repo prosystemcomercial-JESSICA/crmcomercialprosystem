@@ -103,3 +103,26 @@ export function resumoErrosPorAgente(dias: ErrosDoDia[]): Record<string, LinhaEr
   for (const l of Object.values(out)) l.sort((a, b) => b.n - a.n);
   return out;
 }
+
+// ── Aviso de crédito/chave (auditoria 22/12/2026, cartão #99) ──
+// Em dezembro o Gemini ficou sem crédito (HTTP 402) por dias e um número de WhatsApp pausou por falta de
+// crédito da OpenAI, sem ninguém ser avisado. Esta função diz quais IAs tiveram falha de crédito ou chave no dia.
+const NOME_IA: Record<string, string> = { openai: 'OpenAI', gemini: 'Gemini', grok: 'Grok (xAI)', groq: 'Groq', openrouter: 'OpenRouter', whisper: 'Whisper' };
+
+export function iasSemCredito(d: ErrosDoDia): { provedor: string; nome: string; motivo: 'sem_credito' | 'chave_invalida'; n: number; exemplo: string }[] {
+  const acc = new Map<string, { provedor: string; nome: string; motivo: 'sem_credito' | 'chave_invalida'; n: number; exemplo: string; ultimo: string }>();
+  for (const porProv of Object.values(d || {})) {
+    for (const [prov, motivos] of Object.entries(porProv || {})) {
+      for (const m of ['sem_credito', 'chave_invalida'] as const) {
+        const r = (motivos as any)?.[m];
+        if (!r?.n) continue;
+        const k = `${prov}.${m}`;
+        const a = acc.get(k) || { provedor: prov, nome: NOME_IA[prov] || prov, motivo: m, n: 0, exemplo: '', ultimo: '' };
+        a.n += r.n;
+        if (!a.ultimo || r.ultimo > a.ultimo) { a.ultimo = r.ultimo; a.exemplo = r.exemplo; }
+        acc.set(k, a);
+      }
+    }
+  }
+  return [...acc.values()].map(({ ultimo, ...x }) => x).sort((a, b) => b.n - a.n);
+}
