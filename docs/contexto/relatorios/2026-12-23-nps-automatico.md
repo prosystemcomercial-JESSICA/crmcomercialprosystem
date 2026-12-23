@@ -43,7 +43,8 @@ Cartão #128: "NPS parado desde 09/10: retomar a pesquisa automática". Gatilhos
 - Outra sessão enviou o `2bd5c17b` (cartão #32, rotas antigas de indicações) por cima; a Jessica autorizou publicar os dois juntos. Deploy com backup (771 MB conferido), backend e frontend no ar.
 - Conferido em produção: convite inválido 404 (rota pública, sem pedir login), convite válido 200 com a empresa, página `/pesquisa` 200.
 - Simulação: **448** clientes receberiam a semestral; nenhuma virada na janela de 30 a 60 dias.
-- **Ligado com início em 15/01/2027** (pedido da Jessica), 20 por dia útil: cerca de 23 dias úteis para a primeira volta. Commit da data de início: ver o `git log` (`fix(nps): data de início`).
+- **Ligado com início em 15/01/2027** (pedido da Jessica), 20 por dia útil: cerca de 23 dias úteis para a primeira volta. A data de início está no commit `4cbcc963`, que foi para produção no deploy do `dca9b233` feito por outra sessão (a Jessica tinha autorizado publicar junto). Ligado às 23/12 com `--ligar --a-partir=2027-01-15 --por-dia=20`: 444 clientes na fila. Prova: a rodada de verdade de 23/12 devolveu 0 envios e nenhuma marca `nps.envio`/`nps.virada`.
+- O script de deploy no servidor foi sobrescrito por outra sessão com quebras de linha do Windows (o deploy do `dc3b0f42` falhou por isso). Recoloquei a versão certa; depois ele voltou com um BOM no início, que gera um aviso na linha 1 mas não impede o deploy.
 
 ## Pendências
 - Pesquisa depois do atendimento técnico: no CRM de atendimento; a ligação entre os sistemas segue no cartão #36.
