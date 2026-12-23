@@ -230,7 +230,9 @@ async function tentarGeminiGratis(prisma: PrismaClient, p: { sistema: string; pa
     // Limite do plano grátis: pausa 10 minutos; chave sem crédito, inválida ou modelo fora do ar: 1 hora.
     const msg = (e as Error)?.message || '';
     if (/Limite de uso/.test(msg)) geminiGratis.bloqueadoAte = Date.now() + 10 * 60_000;
-    else if (/402|inválida|HTTP 40[34]/.test(msg)) geminiGratis.bloqueadoAte = Date.now() + 60 * 60_000;
+    // Sem crédito (HTTP 402) não se resolve sozinho: 12 h (auditoria 22/12/2026: 85 tentativas inúteis em dezembro).
+    else if (/402|sem crédito/i.test(msg)) geminiGratis.bloqueadoAte = Date.now() + 12 * 60 * 60_000;
+    else if (/inválida|HTTP 40[34]/.test(msg)) geminiGratis.bloqueadoAte = Date.now() + 60 * 60_000;
     console.warn('[GEMINI] não respondeu, usando a IA paga:', (e as Error)?.message);
     return null;
   }
