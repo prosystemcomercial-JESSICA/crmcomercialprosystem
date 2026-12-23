@@ -2678,7 +2678,7 @@ Requisitos entregues:
 - **Nota baixa abre caso de risco:** os botões Ruim/Regular da pesquisa de 30 dias pelo WhatsApp passam a abrir caso no Churn (um caso aberto por cliente), como o formulário já fazia.
 - **Nota alta pede indicação:** com score 80 ou mais e nota geral 4 ou 5, a tela de obrigado oferece a indicação premiada (50% na próxima mensalidade), que vai para a fila da Caroline.
 - **Descadastro:** o e-mail tem "Não quero mais receber esta pesquisa".
-- Nasce **desligado**: liga com `npx tsx scripts/nps-automatico.ts --ligar`, depois de conferir a simulação.
+- Nasce **desligado**; a configuração tem data de início (`a_partir`). Ligado em 23/12/2026 com início em **15/01/2027** (pedido da Jessica). Simulação: 448 clientes na primeira volta.
 
 ### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
 

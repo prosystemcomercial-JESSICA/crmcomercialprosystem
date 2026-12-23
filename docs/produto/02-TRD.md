@@ -2650,7 +2650,7 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - `assistente-posvenda.service.ts` (`passarNotaParaMila`): nota 1 ou 2 abre `CasoChurn` (`created_by: pesquisa-satisfacao`) se o CNPJ casa com um único cliente ativo sem caso aberto.
 - `implantacao-portal.service.ts`: pesquisa do fim da implantação com convite no link e e-mail quando não há WhatsApp (registrada em `ImplantacaoComunicacao`, canal EMAIL).
 - **Sem mudança de banco.** Marcas em `ConfiguracaoIntegracao`: `nps.automatico` (liga/desliga e limite), `nps.envio.<cliente>`, `nps.virada.<implantação>`, `nps.sair.<cliente>`.
-- Script: `backend/scripts/nps-automatico.ts` (simulação, `--ligar`, `--desligar`, `--por-dia=N`).
+- Script: `backend/scripts/nps-automatico.ts` (simulação, `--ligar`, `--desligar`, `--por-dia=N`, `--a-partir=AAAA-MM-DD`). Com `a_partir`, a rodada não envia antes dessa data (horário de Brasília).
 
 ### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
 

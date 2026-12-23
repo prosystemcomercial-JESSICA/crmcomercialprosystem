@@ -2608,7 +2608,7 @@ Sem tabela ou coluna nova. Novos usos:
 
 | Chave | Valor | Para quê |
 | --- | --- | --- |
-| `nps.automatico` | `{"ativo":true,"por_dia":20}` | Liga/desliga a pesquisa por e-mail e o limite do dia (ausente = desligado) |
+| `nps.automatico` | `{"ativo":true,"por_dia":20,"a_partir":"2027-01-15"}` | Liga/desliga a pesquisa por e-mail, o limite do dia e a data de início (ausente = desligado) |
 | `nps.envio.<clienteId>` | `{"email","por","em"}` | Último envio semestral (`updated_at` conta os 180 dias e o limite do dia); todas as lojas do mesmo e-mail são marcadas |
 | `nps.virada.<implantacaoId>` | `{"cliente","email","em"}` | Pesquisa de 30 dias depois da virada já enviada |
 | `nps.sair.<clienteId>` | `{"email","em"}` | Descadastro da pesquisa por e-mail |

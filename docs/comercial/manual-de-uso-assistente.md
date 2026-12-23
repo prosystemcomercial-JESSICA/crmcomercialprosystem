@@ -1943,7 +1943,8 @@ O CRM da Prosystem não tem chave e não é afetado.
 - **Nota alta:** a tela de obrigado convida o cliente a indicar alguém (50% na próxima mensalidade). A indicação vai para a Caroline e aparece em Ativos › Indicações.
 - **Quem não quer mais receber** clica no link do rodapé do e-mail e sai da lista.
 - **A pesquisa depois do atendimento técnico** continua no CRM de atendimento.
-- **Ligar, desligar ou mudar o limite:** peça ao Claude (script `scripts/nps-automatico.ts`).
+- **Começa em 15/01/2027**, com até 20 e-mails por dia útil. São 448 clientes na primeira volta, cerca de 23 dias úteis.
+- **Ligar, desligar, mudar a data ou o limite:** peça ao Claude (script `scripts/nps-automatico.ts`).
 
 ## Menu enxuto: 3 painéis com abas e Leads num item só (23/12/2026, cartão #151)
 

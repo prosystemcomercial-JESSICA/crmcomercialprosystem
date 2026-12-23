@@ -171,5 +171,6 @@ e-mail** (para não gastar o número de WhatsApp):
 - **Nota baixa** abre caso no Churn (formulário e, agora, os botões Ruim/Regular).
 - **Nota alta** (score 80+ e nota geral 4 ou 5): a tela de obrigado pede uma indicação premiada, que vai para a Caroline.
 - Rodapé do e-mail: "Não quero mais receber esta pesquisa".
-- Ligar, desligar e limite do dia: `npx tsx scripts/nps-automatico.ts [--ligar | --desligar] [--por-dia=N]` (sem
+- Ligado com início em **15/01/2027**, 20 por dia útil.
+- Ligar, desligar, data de início e limite do dia: `npx tsx scripts/nps-automatico.ts [--ligar | --desligar] [--a-partir=AAAA-MM-DD] [--por-dia=N]` (sem
   argumento, só mostra a simulação).

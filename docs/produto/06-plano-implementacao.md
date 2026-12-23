@@ -2653,7 +2653,7 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 
 | Item | Situação |
 | --- | --- |
-| Semestral por e-mail (20/dia, um por endereço, descadastro) | Pronto, nasce desligado; ligar depois da simulação |
+| Semestral por e-mail (20/dia, um por endereço, descadastro) | No ar; envio começa em 15/01/2027 (448 clientes na primeira volta) |
 | 30 dias depois da virada por e-mail | Pronto |
 | Fim da implantação por e-mail quando não há WhatsApp | Pronto |
 | Convite assinado no link (resposta na ficha certa) | Pronto |

@@ -21,18 +21,20 @@ export const convite = (clienteId: string, origem: OrigemConvite) => gerarConvit
 export const linkConvite = (clienteId: string | null | undefined, origem: OrigemConvite) => linkPesquisa(front(), clienteId ? convite(clienteId, origem) : null);
 const linkSair = (clienteId: string, origem: OrigemConvite) => linkPesquisa(front(), convite(clienteId, origem), '&sair=1');
 
-export async function obterConfigNps(prisma: PrismaClient): Promise<{ ativo: boolean; por_dia: number }> {
+/** `a_partir` (AAAA-MM-DD, horário de Brasília): ligado, mas só envia desse dia em diante (a Jessica pediu 15/01/2027). */
+export async function obterConfigNps(prisma: PrismaClient): Promise<{ ativo: boolean; por_dia: number; a_partir: string | null }> {
   const row = await prisma.configuracaoIntegracao.findUnique({ where: { chave: CHAVE_CONFIG } }).catch(() => null);
   try {
     const v = row?.valor ? JSON.parse(row.valor) : {};
-    return { ativo: v.ativo === true, por_dia: Number.isFinite(Number(v.por_dia)) ? Math.max(0, Math.min(60, Number(v.por_dia))) : POR_DIA_PADRAO };
-  } catch { return { ativo: false, por_dia: POR_DIA_PADRAO }; }
+    const aPartir = /^\d{4}-\d{2}-\d{2}$/.test(String(v.a_partir || '')) ? String(v.a_partir) : null;
+    return { ativo: v.ativo === true, por_dia: Number.isFinite(Number(v.por_dia)) ? Math.max(0, Math.min(60, Number(v.por_dia))) : POR_DIA_PADRAO, a_partir: aPartir };
+  } catch { return { ativo: false, por_dia: POR_DIA_PADRAO, a_partir: null }; }
 }
 
-/** Liga/desliga e muda o limite por dia (fica em ConfiguracaoIntegracao, sem mudar o banco). */
-export async function salvarConfigNps(prisma: PrismaClient, c: { ativo: boolean; por_dia?: number }, por: string) {
+/** Liga/desliga, muda o limite por dia e a data de início (fica em ConfiguracaoIntegracao, sem mudar o banco). */
+export async function salvarConfigNps(prisma: PrismaClient, c: { ativo: boolean; por_dia?: number; a_partir?: string | null }, por: string) {
   const atual = await obterConfigNps(prisma);
-  const valor = JSON.stringify({ ativo: c.ativo, por_dia: c.por_dia ?? atual.por_dia });
+  const valor = JSON.stringify({ ativo: c.ativo, por_dia: c.por_dia ?? atual.por_dia, a_partir: c.a_partir === undefined ? atual.a_partir : c.a_partir });
   await prisma.configuracaoIntegracao.upsert({ where: { chave: CHAVE_CONFIG }, create: { chave: CHAVE_CONFIG, valor, descricao: 'NPS automático por e-mail (semestral e 30 dias após a virada)', updated_by: por }, update: { valor, updated_by: por } });
 }
 
@@ -79,6 +81,8 @@ export async function rodarNpsAutomatico(prisma: PrismaClient, agora = new Date(
   const r: ResultadoNps = { posVirada: 0, semestral: 0, pulados: [] };
   const cfg = await obterConfigNps(prisma);
   if (!cfg.ativo && !opts.simular) return r;
+  const hojeSP = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(agora);
+  if (!opts.simular && cfg.a_partir && hojeSP < cfg.a_partir) return r;
   const feitos = opts.simular ? 0 : await enviadosHoje(prisma, agora);
   let cota = opts.simular ? (opts.limiteRodada ?? POR_RODADA) : Math.min(opts.limiteRodada ?? POR_RODADA, cfg.por_dia - feitos);
   if (cota <= 0) return r;
@@ -139,7 +143,7 @@ export async function rodarNpsAutomatico(prisma: PrismaClient, agora = new Date(
     const ok = await enviar(e.email, 'S', nomeCliente(c), c.id);
     if (!ok) r.pulados.push(`${nomeCliente(c)}: falha no envio do e-mail`);
   }
-  if (r.posVirada || r.semestral) console.log(`[NPS] pesquisa por e-mail: ${r.posVirada} pós-virada, ${r.semestral} semestral`);
+  if (!opts.simular && (r.posVirada || r.semestral)) console.log(`[NPS] pesquisa por e-mail: ${r.posVirada} pós-virada, ${r.semestral} semestral`);
   return r;
 }
 
