@@ -1194,6 +1194,7 @@ ${setup > 0 ? condicoes : `Acréscimo de ${brl(acrescimo)} na mensalidade a part
   });
 
   fastify.delete('/vendas-adicionais/:id', async (request, reply) => {
+    if (!requireGestor(request, reply)) return; // auditoria 22/12/2026 (#94)
     const { id } = request.params as { id: string };
     try {
       await prisma.vendaAdicional.delete({ where: { id } });

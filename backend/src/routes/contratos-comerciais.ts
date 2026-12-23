@@ -1150,6 +1150,7 @@ export async function contratosComerciais(fastify: FastifyInstance, options: { p
 
   // ── DELETE
   fastify.delete('/contratos-comerciais/:id', async (request, reply) => {
+    if (!requireGestor(request, reply)) return; // auditoria 22/12/2026 (#94)
     await prisma.contratoComercial.delete({ where: { id: (request.params as any).id } });
     return reply.send({ status: 'ok' });
   });

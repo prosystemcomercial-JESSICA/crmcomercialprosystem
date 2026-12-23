@@ -255,6 +255,7 @@ export async function comissoesRoutes(fastify: FastifyInstance, options: { prism
   });
 
   fastify.post('/comissoes/regras', async (request, reply) => {
+    if (!requireGestor(request, reply)) return; // auditoria 22/12/2026 (#94)
     const body = z.object({
       nome: z.string().min(1),
       responsavel_id: z.string(),
@@ -269,6 +270,7 @@ export async function comissoesRoutes(fastify: FastifyInstance, options: { prism
   });
 
   fastify.patch('/comissoes/regras/:id', async (request, reply) => {
+    if (!requireGestor(request, reply)) return; // auditoria 22/12/2026 (#94)
     const { id } = request.params as { id: string };
     const body = z.object({
       percentual: z.number().optional(),
@@ -754,6 +756,7 @@ export async function comissoesRoutes(fastify: FastifyInstance, options: { prism
   });
 
   fastify.patch('/comissoes/:id', async (request, reply) => {
+    if (!requireGestor(request, reply)) return; // auditoria 22/12/2026 (#94)
     const { id } = request.params as { id: string };
     const body = z.object({
       status: z.enum(['PENDENTE', 'APROVADA', 'PAGA', 'CANCELADA']).optional()
@@ -771,6 +774,7 @@ export async function comissoesRoutes(fastify: FastifyInstance, options: { prism
 
   // Auto-calcular comissões de contratos do mês
   fastify.post('/comissoes/calcular-mes', async (request, reply) => {
+    if (!requireGestor(request, reply)) return; // auditoria 22/12/2026 (#94)
     const body = z.object({ periodo: z.string() }).safeParse(request.body);
     if (!body.success) return reply.status(400).send({ status: 'error', message: 'Período inválido (formato YYYY-MM)' });
 

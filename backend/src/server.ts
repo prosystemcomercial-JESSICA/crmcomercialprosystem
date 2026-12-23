@@ -170,6 +170,20 @@ try {
   console.error('[BOOT] Falha ao registrar hook global de auth:', err?.message || err);
 }
 
+// 5b2) Trava geral de login (22/12/2026, cartões #93/#94): sem login, só passam as rotas
+// públicas de lib/rotas-publicas.ts (links de cliente, webhooks, TV, captação, login).
+// Fica fora do try acima de propósito: se o hook de auth falhar, tudo fica fechado (401),
+// nunca aberto. Rota nova nasce protegida.
+{
+  const { exigeLogin } = await import('./lib/rotas-publicas.js');
+  fastify.addHook('onRequest', async (request, reply) => {
+    if (exigeLogin(request.method, request.url, !!(request as any).user)) {
+      return reply.status(401).send({ status: 'error', code: 'NAO_AUTENTICADO', message: 'Não autenticado. Faça login novamente.' });
+    }
+  });
+  console.log('[BOOT] Trava geral de login ligada');
+}
+
 // 5c) Licença da Satelis (CRM vendido por assinatura, 22/12/2026). Sem SAAS_LICENCA_* no .env
 // (caso do CRM da própria Prosystem) é o "modo casa": nada muda. Regras em lib/licenca-saas.ts.
 let licencaSaas: ReturnType<typeof import('./lib/licenca-saas.js')['criarLicencaSaas']> | null = null;
