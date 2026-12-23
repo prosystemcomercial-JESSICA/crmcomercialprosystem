@@ -1,5 +1,6 @@
 'use client';
 
+import { SeloSatelis } from "@/components/ui/SeloSatelis";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
@@ -236,6 +237,7 @@ export default function LoginForm() {
           )}
         </button>
       </form>
+      <SeloSatelis className="mx-auto mt-4" />
 
       {/* Modal — Esqueci a senha */}
       {showForgot && (

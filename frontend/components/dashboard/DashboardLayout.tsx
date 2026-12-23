@@ -1,5 +1,6 @@
 'use client';
 
+import { SeloSatelis } from "@/components/ui/SeloSatelis";
 import { useAuth, ehSoPortalTecnico } from '@/lib/auth-context';
 import { useTheme } from '@/lib/theme-context';
 import { useRouter, usePathname } from 'next/navigation';
@@ -831,6 +832,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <NotificacoesApp />
             {soPortal ? null : children}
           </div>
+          <SeloSatelis className="mx-auto my-3" />
         </main>
       </div>
 
