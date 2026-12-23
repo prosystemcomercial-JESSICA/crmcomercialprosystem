@@ -1931,3 +1931,16 @@ O CRM da Prosystem não tem chave e não é afetado.
 - **Rafael avisa quando a revisão falha** ("revisão incompleta"), em vez de dizer que está tudo bem.
 - **Aviso de crédito das IAs:** se uma IA ficar sem crédito, você recebe um aviso por dia no WhatsApp.
 - **Tickets do Portal Técnico:** os comentários agora ficam salvos para toda a equipe.
+
+## Pesquisa de satisfação automática por e-mail (desde 23/12/2026)
+
+- **O que mudou:** o CRM voltou a pedir a opinião dos clientes sozinho, por **e-mail** (não usa o WhatsApp):
+  - **a cada 6 meses** para a base ativa, no máximo 20 e-mails por dia útil;
+  - **30 dias depois da virada** para quem é cliente novo;
+  - **no fim da implantação**, quando a demanda não tem WhatsApp do cliente.
+- **A resposta já cai na ficha certa:** o link do e-mail identifica a empresa, então ninguém precisa ligar a resposta à mão.
+- **Nota baixa:** abre um caso no **Churn** e marca o cliente em atenção. Isso também vale para quem responde "Ruim" ou "Regular" nos botões da pesquisa de 30 dias pelo WhatsApp.
+- **Nota alta:** a tela de obrigado convida o cliente a indicar alguém (50% na próxima mensalidade). A indicação vai para a Caroline e aparece em Ativos › Indicações.
+- **Quem não quer mais receber** clica no link do rodapé do e-mail e sai da lista.
+- **A pesquisa depois do atendimento técnico** continua no CRM de atendimento.
+- **Ligar, desligar ou mudar o limite:** peça ao Claude (script `scripts/nps-automatico.ts`).

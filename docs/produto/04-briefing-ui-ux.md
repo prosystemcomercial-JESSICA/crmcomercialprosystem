@@ -2576,3 +2576,10 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
   (oportunidades, com 💡). Abas com rolagem horizontal no celular. Linha do tempo vertical com ícone por tipo e destaque
   vermelho para alerta (caso de churn aberto, nota baixa). Componente `components/clientes/Visao360Cliente.tsx`.
 - Mensagens de retorno na ficha começam com "Erro" (vermelho) ou são de sucesso (verde), no mesmo lugar do "Salvo com sucesso".
+
+## NPS automático de volta (23/12/2026, cartão #128)
+
+- **/pesquisa com convite:** campo da razão social preenchido e travado (fundo cinza). Etapa 2 com título "⚡ Sobre o nosso suporte" e subtítulo "Pense nos atendimentos dos últimos meses" na semestral e na de 30 dias; o resto do formulário não muda.
+- **Tela de obrigado com nota alta:** caixa verde clara "🤝 Conhece alguém que também precisa de um bom sistema?", texto do prêmio (50% na próxima mensalidade), campos nome, WhatsApp e empresa (opcional), botão verde "Indicar". Depois de enviar, a caixa mostra a mensagem de agradecimento.
+- **Descadastro (`?sair=1`):** cartão único "Parar de receber a pesquisa?" com o botão "Sim, não quero mais receber"; depois, "Pronto ✓" com o telefone do suporte.
+- **E-mail:** cabeçalho azul-escuro com "ProSystem", um parágrafo, botão azul "Responder a pesquisa", rodapé com o telefone e o link de descadastro. Largura máxima de 520 px.

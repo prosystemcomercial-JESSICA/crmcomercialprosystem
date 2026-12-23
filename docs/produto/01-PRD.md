@@ -2663,3 +2663,19 @@ Entregas:
 
 Já existiam (cartões fechados sem mudança): motivo do descarte do Rafael volta para o agente (#111) e card de implantação
 agrupado em 4 blocos com próximo passo (#135).
+
+## NPS automático de volta (23/12/2026, cartão #128)
+
+**Causa da parada:** as 231 respostas (17/06 a 09/10, média 4,7) vinham do link `/pesquisa` que o suporte mandava à mão depois de cada atendimento. Em 09/10 o atendimento passou para o CRM de atendimento, e o link parou de sair. Os gatilhos automáticos daqui quase não disparavam: só 3 viradas registradas no portal, 7 boas-vindas e 3 pesquisas do fim da implantação, 2 delas sem WhatsApp de destino.
+
+**Decisões da Jessica (23/12/2026):** a pesquisa depois do atendimento técnico fica no CRM de atendimento (não volta para cá); a pesquisa semestral vai por **e-mail**, para não arriscar o número de WhatsApp (API não oficial).
+
+Requisitos entregues:
+- **Semestral por e-mail:** todo cliente ativo com mais de 90 dias de casa e sem resposta nem envio nos últimos 180 dias recebe um e-mail com o link da pesquisa. Um envio por endereço (o dono de várias lojas recebe uma vez). Pula quem tem caso de churn aberto e quem pediu para sair. Limite de 20 por dia útil, espalhados das 9h às 18h.
+- **30 dias depois da virada, por e-mail:** para a implantação que virou (ou foi instalada) há 30 a 60 dias e que não está no fluxo de botões do WhatsApp da Helena.
+- **Fim da implantação:** a pesquisa de 2 dias úteis depois da validação vai por e-mail quando a demanda não tem WhatsApp.
+- **Convite assinado no link:** a resposta cai direto na ficha do cliente, sem depender do nome digitado.
+- **Nota baixa abre caso de risco:** os botões Ruim/Regular da pesquisa de 30 dias pelo WhatsApp passam a abrir caso no Churn (um caso aberto por cliente), como o formulário já fazia.
+- **Nota alta pede indicação:** com score 80 ou mais e nota geral 4 ou 5, a tela de obrigado oferece a indicação premiada (50% na próxima mensalidade), que vai para a fila da Caroline.
+- **Descadastro:** o e-mail tem "Não quero mais receber esta pesquisa".
+- Nasce **desligado**: liga com `npx tsx scripts/nps-automatico.ts --ligar`, depois de conferir a simulação.

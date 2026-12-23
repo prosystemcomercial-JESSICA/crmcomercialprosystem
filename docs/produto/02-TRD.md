@@ -2639,3 +2639,15 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
   `podeEnviarUmaVez`); `ia-gemini.service.ts` bloqueia o Gemini 12 h em HTTP 402.
 - **Avisos:** `enviarAvisoGestao` pula o WhatsApp quando o telefone tem menos de 10 dígitos ou é só zeros.
 - Nenhuma mudança de schema do banco.
+
+## NPS automático de volta (23/12/2026, cartão #128)
+
+**Causa da parada:** as 231 respostas (17/06 a 09/10, média 4,7) vinham do link `/pesquisa` que o suporte mandava à mão depois de cada atendimento. Em 09/10 o atendimento passou para o CRM de atendimento, e o link parou de sair. Os gatilhos automáticos daqui quase não disparavam: só 3 viradas registradas no portal, 7 boas-vindas e 3 pesquisas do fim da implantação, 2 delas sem WhatsApp de destino.
+
+- **Puro:** `backend/src/lib/nps-automatico.ts`: convite HMAC-SHA256 (`<clienteId>.<S|V|I>.<assinatura>`, segredo `JWT_SECRET`), `escolherSemestral`, `elegivelPosVirada`, `pedeIndicacao`, `emailPesquisa`. Testes: `tests/nps-automatico.test.ts` (12).
+- **Serviço:** `backend/src/services/nps-automatico.service.ts` (`rodarNpsAutomatico`, `sairDaPesquisa`, `linkConvite`, `clienteDaImplantacao`, `obterConfigNps`/`salvarConfigNps`). Chamado pelo agendador do `server.ts` (a cada 10 min, dias úteis, 9h às 18h), até 4 e-mails por rodada e `por_dia` (padrão 20) por dia. Envio por `enviarEmailInformativo` (SMTP), remetente "Prosystem Sistemas".
+- **Rotas públicas novas** (abertas pela regra `/publico/` de `lib/rotas-publicas.ts`, protegidas pelo convite): `GET /publico/pesquisa/convite?t=`, `POST /publico/pesquisa/sair`, `POST /publico/pesquisa/indicar` (usa `cadastrarIndicacaoDeCliente` da Caroline). `POST /pesquisa/responder` aceita `t`.
+- `assistente-posvenda.service.ts` (`passarNotaParaMila`): nota 1 ou 2 abre `CasoChurn` (`created_by: pesquisa-satisfacao`) se o CNPJ casa com um único cliente ativo sem caso aberto.
+- `implantacao-portal.service.ts`: pesquisa do fim da implantação com convite no link e e-mail quando não há WhatsApp (registrada em `ImplantacaoComunicacao`, canal EMAIL).
+- **Sem mudança de banco.** Marcas em `ConfiguracaoIntegracao`: `nps.automatico` (liga/desliga e limite), `nps.envio.<cliente>`, `nps.virada.<implantação>`, `nps.sair.<cliente>`.
+- Script: `backend/scripts/nps-automatico.ts` (simulação, `--ligar`, `--desligar`, `--por-dia=N`).

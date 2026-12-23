@@ -2644,3 +2644,19 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 | Avisos sem telefone de mentira | #95 | `c4a2b7cb` | Pronto; ver cartão #95 |
 
 Roteiro de conferência depois de publicar: no relatório da noite.
+
+## NPS automático de volta (23/12/2026, cartão #128)
+
+**Causa da parada:** as 231 respostas (17/06 a 09/10, média 4,7) vinham do link `/pesquisa` que o suporte mandava à mão depois de cada atendimento. Em 09/10 o atendimento passou para o CRM de atendimento, e o link parou de sair. Os gatilhos automáticos daqui quase não disparavam: só 3 viradas registradas no portal, 7 boas-vindas e 3 pesquisas do fim da implantação, 2 delas sem WhatsApp de destino.
+
+**Decisões da Jessica (23/12/2026):** a pesquisa depois do atendimento técnico fica no CRM de atendimento (não volta para cá); a pesquisa semestral vai por **e-mail**, para não arriscar o número de WhatsApp (API não oficial).
+
+| Item | Situação |
+| --- | --- |
+| Semestral por e-mail (20/dia, um por endereço, descadastro) | Pronto, nasce desligado; ligar depois da simulação |
+| 30 dias depois da virada por e-mail | Pronto |
+| Fim da implantação por e-mail quando não há WhatsApp | Pronto |
+| Convite assinado no link (resposta na ficha certa) | Pronto |
+| Nota baixa dos botões do WhatsApp abre caso de risco | Pronto |
+| Nota alta pede indicação na tela de obrigado | Pronto |
+| Pesquisa depois do atendimento técnico | Fica no CRM de atendimento (decisão da Jessica); ligação entre os dois sistemas é cartão no Satelis Central |

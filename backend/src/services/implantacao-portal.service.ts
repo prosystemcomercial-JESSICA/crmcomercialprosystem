@@ -833,7 +833,24 @@ export async function rodarPortal(prisma: PrismaClient, agora = new Date()) {
     for (const v of validadas) {
       if (cota <= 0 || ehLegado(v) || somarDiasUteis(v.validado_em!, 2) > agora) continue;
       await prisma.implantacao.update({ where: { id: v.id }, data: { pesquisa_enviada_em: agora } });
-      await avisarClienteAgenda(prisma, v, 'PESQUISA', `${saudacaoCliente(v)} Aqui é da Prosystem. A ${v.modulo === 'SERVICO' ? 'demanda' : 'implantação'} da ${v.cliente_razao_social} foi concluída. Leva 1 minuto: como foi o nosso atendimento? ${URL_FRONT()}/pesquisa`); cota--;
+      // Link com convite assinado (cartão #128): a resposta cai na ficha do cliente certo.
+      const { clienteDaImplantacao, linkConvite } = await import('./nps-automatico.service');
+      const cli = await clienteDaImplantacao(prisma, v).catch(() => null);
+      const link = linkConvite(cli?.id, 'I');
+      await avisarClienteAgenda(prisma, v, 'PESQUISA', `${saudacaoCliente(v)} Aqui é da Prosystem. A ${v.modulo === 'SERVICO' ? 'demanda' : 'implantação'} da ${v.cliente_razao_social} foi concluída. Leva 1 minuto: como foi o nosso atendimento? ${link}`); cota--;
+      // Sem WhatsApp do cliente na demanda: a pesquisa vai por e-mail (antes ficava "sem destino").
+      const col: any = v.coleta || {};
+      if ((await obterConfigPortal(prisma)).avisos_cliente && !numeroWhatsapp(v.contato_whatsapp || col.contato_telefone || '')) {
+        const { emailValido, emailPesquisa, linkPesquisa } = await import('@/lib/nps-automatico');
+        const destino = [v.contato_email, col.contato_email, cli?.email].find(emailValido);
+        if (destino) {
+          const sair = cli ? `${link}&sair=1` : linkPesquisa(URL_FRONT(), null);
+          const { assunto, html } = emailPesquisa({ origem: 'I', empresa: v.cliente_razao_social, link, linkSair: sair });
+          const { enviarEmailInformativo } = await import('./email.service');
+          const ok = await enviarEmailInformativo(destino.trim(), assunto, html, 'Prosystem Sistemas');
+          await prisma.implantacaoComunicacao.create({ data: { implantacao_id: v.id, marco: 'PESQUISA', canal: 'EMAIL', destino: destino.trim(), status: ok ? 'ENVIADO' : 'ERRO', texto: 'Pesquisa de satisfação do fim da implantação (e-mail com link).', erro: ok ? undefined : 'falha no envio' } }).catch(() => null);
+        }
+      }
     }
   }
 

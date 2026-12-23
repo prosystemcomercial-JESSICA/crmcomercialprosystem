@@ -2623,3 +2623,13 @@ No CRM da Prosystem (modo casa), esse fluxo não existe.
 - **Rafael, revisão 12h e 17h:** lote sem resposta da IA → nova tentativa → se falhar, o documento e o WhatsApp dizem
   "Revisão incompleta: N de M grupos sem avaliação".
 - **Portal técnico › Tickets:** comentar no ticket grava no servidor; quem abrir o ticket em outro computador vê.
+
+## NPS automático de volta (23/12/2026, cartão #128)
+
+1. Todo dia útil, das 9h às 18h, o agendador escolhe até 4 clientes por rodada (limite de 20 por dia): primeiro as implantações com 30 a 60 dias de virada fora do fluxo do WhatsApp, depois a base para a semestral.
+2. O cliente recebe o e-mail "Como está sendo a Prosystem para você?" com o botão **Responder a pesquisa** (`/pesquisa?t=<convite>`).
+3. A página abre com a razão social já preenchida (travada). Na semestral e na de 30 dias, a etapa 2 fala "Sobre o nosso suporte: pense nos atendimentos dos últimos meses".
+4. Ao enviar: a resposta liga na ficha do cliente; nota baixa ou problema não resolvido abre caso no Churn e marca risco de atenção.
+5. Nota alta (score 80+ e nota geral 4 ou 5): a tela de obrigado mostra **🤝 Conhece alguém...?** O cliente informa nome e WhatsApp; vira lead de indicação na fila da Caroline e evento na ficha do cliente.
+6. "Não quero mais receber esta pesquisa" abre `/pesquisa?t=...&sair=1`, que pede confirmação e marca o descadastro.
+7. Pesquisa de 30 dias pelo WhatsApp (botões): Ruim ou Regular agora também abre caso no Churn.

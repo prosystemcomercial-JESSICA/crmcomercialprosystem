@@ -1,7 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiClient } from '@/lib/api-client';
+
+// NPS automático (cartão #128): o link do e-mail traz ?t=<convite> (empresa já identificada) e ?sair=1 (descadastro).
+type Convite = { t: string; empresa: string; origem: 'S' | 'V' | 'I' };
+/** Nota alta pede indicação (mesma regra de backend/src/lib/nps-automatico.ts). */
+const pedeIndicacao = (score: number, notaGeral: number) => score >= 80 && notaGeral >= 4;
 
 // Paleta ProSystem
 const C = {
@@ -73,7 +78,45 @@ function BotaoOpcao({ label, sub, cor, ativo, onClick, emoji }: {
 }
 
 // ── Tela de conclusão ─────────────────────────────────────────────────────────
-function Obrigado({ score, categoria, interesseComercial }: { score: number; categoria: string; interesseComercial?: string }) {
+function Indicar({ convite }: { convite: string }) {
+  const [nome, setNome] = useState('');
+  const [telefone, setTelefone] = useState('');
+  const [empresa, setEmpresa] = useState('');
+  const [estado, setEstado] = useState<'form' | 'enviando' | 'ok'>('form');
+  const [msg, setMsg] = useState('');
+  const enviar = async () => {
+    setMsg('');
+    if (nome.trim().length < 2) { setMsg('Informe o nome de quem você indica.'); return; }
+    if (telefone.replace(/\D/g, '').length < 10) { setMsg('Informe o WhatsApp com DDD.'); return; }
+    setEstado('enviando');
+    try {
+      const r = await apiClient.client.post('/publico/pesquisa/indicar', { t: convite, nome, telefone, empresa: empresa || undefined });
+      setMsg(r.data?.message || 'Obrigado pela indicação!'); setEstado('ok');
+    } catch (e: any) {
+      setMsg(e?.response?.data?.message || 'Não deu para registrar agora. Tente de novo.'); setEstado('form');
+    }
+  };
+  const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: '11px 13px', borderRadius: 10, border: `1.5px solid ${C.border}`, fontSize: 14, marginBottom: 8, color: C.text, background: '#fff' };
+  return (
+    <div style={{ background: '#F0FAF3', border: `1px solid ${C.green}55`, borderRadius: 14, padding: '16px 18px', marginBottom: 20, textAlign: 'left' }}>
+      <p style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: C.text }}>🤝 Conhece alguém que também precisa de um bom sistema?</p>
+      {estado === 'ok' ? (
+        <p style={{ margin: '6px 0 0', fontSize: 14, color: C.green, fontWeight: 700 }}>{msg}</p>
+      ) : (<>
+        <p style={{ margin: '0 0 12px', fontSize: 13, color: C.sub, lineHeight: 1.5 }}>Indique para a Prosystem. Se a indicação fechar, você ganha <b>50% de desconto na próxima mensalidade</b>.</p>
+        <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome de quem você indica" style={inp} />
+        <input value={telefone} onChange={e => setTelefone(e.target.value)} placeholder="WhatsApp com DDD" inputMode="tel" style={inp} />
+        <input value={empresa} onChange={e => setEmpresa(e.target.value)} placeholder="Empresa (opcional)" style={inp} />
+        {msg && <p style={{ margin: '0 0 8px', fontSize: 13, color: C.red }}>{msg}</p>}
+        <button onClick={enviar} disabled={estado === 'enviando'} style={{ width: '100%', padding: '12px', borderRadius: 10, border: 'none', background: C.green, color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer', opacity: estado === 'enviando' ? 0.6 : 1 }}>
+          {estado === 'enviando' ? 'Enviando…' : 'Indicar'}
+        </button>
+      </>)}
+    </div>
+  );
+}
+
+function Obrigado({ score, categoria, interesseComercial, convite, notaGeral }: { score: number; categoria: string; interesseComercial?: string; convite?: string; notaGeral?: number }) {
   const config = {
     excelente: { emoji: '🏆', cor: C.green, titulo: 'Uau! Que avaliação incrível!', msg: 'Ficamos muito felizes com sua experiência! Sua resposta nos motiva a continuar entregando o melhor para a sua empresa.' },
     bom:       { emoji: '😊', cor: C.blue2, titulo: 'Obrigado pela sua avaliação!', msg: 'Identificamos alguns pontos que podem ser melhorados e nosso time vai acompanhar para garantir uma experiência ainda melhor.' },
@@ -103,6 +146,8 @@ function Obrigado({ score, categoria, interesseComercial }: { score: number; cat
           </p>
         </div>
       )}
+
+      {convite && pedeIndicacao(score, notaGeral || 0) && <Indicar convite={convite} />}
 
       {/* Instagram */}
       <a href="https://www.instagram.com/prosystemoficial/" target="_blank" rel="noreferrer"
@@ -174,6 +219,31 @@ export default function PesquisaPublicaPage() {
 
   const [resultado, setResultado] = useState<{ score: number; categoria: string; interesseComercial?: string } | null>(null);
   const [erro, setErro] = useState('');
+
+  // Convite do e-mail (?t=) e descadastro (?sair=1)
+  const [convite, setConvite] = useState<Convite | null>(null);
+  const [sair, setSair] = useState<'nao' | 'pergunta' | 'enviando' | 'feito' | 'erro'>('nao');
+  const [tSair, setTSair] = useState('');
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const t = q.get('t') || '';
+    if (!t) return;
+    if (q.get('sair') === '1') { setTSair(t); setSair('pergunta'); return; }
+    apiClient.client.get('/publico/pesquisa/convite', { params: { t } })
+      .then(r => {
+        const d = r.data?.data;
+        if (!d?.empresa) return;
+        setConvite({ t, empresa: d.empresa, origem: d.origem });
+        setIdentificacao(d.empresa);
+      })
+      .catch(() => { /* convite inválido: segue a pesquisa normal, com a empresa digitada */ });
+  }, []);
+  const confirmarSair = async () => {
+    setSair('enviando');
+    try { await apiClient.client.post('/publico/pesquisa/sair', { t: tSair }); setSair('feito'); } catch { setSair('erro'); }
+  };
+  // Semestral e 30 dias: a etapa 2 fala do suporte em geral, não de um atendimento específico.
+  const geral = convite?.origem === 'S' || convite?.origem === 'V';
 
   const FERRAMENTAS_LISTA = [
     { k: 'plus',        l: 'Plano Plus',              d: 'Recursos avançados de gestão', emoji: '⭐' },
@@ -277,6 +347,7 @@ export default function PesquisaPublicaPage() {
       conhece_gerencial: ferramentasMap.gerencial,
       interesse_comercial: (interesseComercial as any) || undefined,
       recado: recado || undefined,
+      t: convite?.t,
     }).catch((e: any) => console.error('[pesquisa] erro ao enviar background:', e?.message));
   };
 
@@ -296,7 +367,27 @@ export default function PesquisaPublicaPage() {
     return (
       <div style={wrap}>
         <div style={card}>
-          <Obrigado score={resultado.score} categoria={resultado.categoria} interesseComercial={resultado.interesseComercial} />
+          <Obrigado score={resultado.score} categoria={resultado.categoria} interesseComercial={resultado.interesseComercial} convite={convite?.t} notaGeral={notaGeral} />
+        </div>
+      </div>
+    );
+  }
+
+  if (sair !== 'nao') {
+    return (
+      <div style={wrap}>
+        <div style={{ ...card, padding: '40px 32px', textAlign: 'center' }}>
+          {sair === 'feito' ? (<>
+            <h1 style={{ color: C.text, fontSize: 21, fontWeight: 800, margin: '0 0 10px' }}>Pronto ✓</h1>
+            <p style={{ color: C.sub, fontSize: 15, lineHeight: 1.6, margin: 0 }}>Você não vai mais receber a pesquisa de satisfação por e-mail. Se precisar de algo, nosso suporte segue à disposição: (27) 3327-6739.</p>
+          </>) : (<>
+            <h1 style={{ color: C.text, fontSize: 21, fontWeight: 800, margin: '0 0 10px' }}>Parar de receber a pesquisa?</h1>
+            <p style={{ color: C.sub, fontSize: 15, lineHeight: 1.6, margin: '0 0 22px' }}>Você não vai mais receber a pesquisa de satisfação da Prosystem por e-mail.</p>
+            {sair === 'erro' && <p style={{ color: C.red, fontSize: 13, margin: '0 0 12px' }}>Não deu para confirmar agora. Tente de novo.</p>}
+            <button onClick={confirmarSair} disabled={sair === 'enviando'} style={{ padding: '12px 26px', borderRadius: 10, border: 'none', background: C.blue, color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', opacity: sair === 'enviando' ? 0.6 : 1 }}>
+              {sair === 'enviando' ? 'Confirmando…' : 'Sim, não quero mais receber'}
+            </button>
+          </>)}
         </div>
       </div>
     );
@@ -320,8 +411,8 @@ export default function PesquisaPublicaPage() {
             <p style={{ margin: 0, fontSize: 13, color: C.sky }}>Leva menos de 2 minutos e nos ajuda a melhorar cada dia.</p>
           </>}
           {etapa === 2 && <>
-            <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 800 }}>⚡ Sobre o atendimento</h1>
-            <p style={{ margin: 0, fontSize: 13, color: C.sky }}>Conte como foi esse atendimento específico.</p>
+            <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 800 }}>⚡ {geral ? 'Sobre o nosso suporte' : 'Sobre o atendimento'}</h1>
+            <p style={{ margin: 0, fontSize: 13, color: C.sky }}>{geral ? 'Pense nos atendimentos dos últimos meses.' : 'Conte como foi esse atendimento específico.'}</p>
           </>}
           {etapa === 3 && <>
             <h1 style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 800 }}>🏢 Sua experiência com a ProSystem</h1>
@@ -340,8 +431,8 @@ export default function PesquisaPublicaPage() {
             <>
               <div style={sBloco}>
                 <p style={sTitulo}>Razão social da sua empresa <span style={{ color: C.red }}>*</span></p>
-                <input value={identificacao} onChange={e => setIdentificacao(e.target.value)}
-                  placeholder="Ex.: Farmácia Bom Preço Ltda" style={sInput} autoFocus />
+                <input value={identificacao} onChange={e => setIdentificacao(e.target.value)} readOnly={!!convite}
+                  placeholder="Ex.: Farmácia Bom Preço Ltda" style={convite ? { ...sInput, background: C.bg, color: C.sub } : sInput} autoFocus={!convite} />
               </div>
 
               <div style={sBloco}>

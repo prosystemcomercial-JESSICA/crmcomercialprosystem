@@ -128,6 +128,21 @@ export async function passarNotaParaMila(prisma: PrismaClient, d: { propostaId: 
   if (atencao && digitos.length === 14) {
     const mascara = digitos.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
     marcados = (await prisma.cliente.updateMany({ where: { cnpj: { in: [digitos, mascara] }, situacao: 'ATIVA' }, data: { risco_atencao: true } })).count;
+    // Nota baixa abre caso de risco no Churn (cartão #128), como o formulário da pesquisa. Um só caso aberto por cliente.
+    const clientes = await prisma.cliente.findMany({ where: { cnpj: { in: [digitos, mascara] }, situacao: 'ATIVA' }, select: { id: true }, take: 2 });
+    if (clientes.length === 1) {
+      const { STATUS_CASO_ABERTO } = await import('@/lib/nps-automatico');
+      const aberto = await prisma.casoChurn.findFirst({ where: { clienteId: clientes[0].id, status: { in: STATUS_CASO_ABERTO } }, select: { id: true } });
+      if (!aberto) {
+        await prisma.casoChurn.create({
+          data: {
+            clienteId: clientes[0].id, status: 'NOVO', risk_score: d.nota === 1 ? 80 : 55, created_by: 'pesquisa-satisfacao',
+            motivo_principal: `Pesquisa de 30 dias pelo WhatsApp: ${d.nota === 1 ? 'experiência ruim' : 'experiência regular'}`,
+            descricao: `📊 ${d.empresa} respondeu a pesquisa de satisfação do pós-venda (botões do WhatsApp): ${NOME_NOTA[d.nota]}.\nLigar para entender o que está pesando.`,
+          },
+        }).catch(e => console.error('[POSVENDA] abrir caso de risco:', e?.message));
+      }
+    }
   }
   const { registrarAcaoAgente } = await import('@/lib/assistente/escritorio');
   registrarAcaoAgente('helena', `passou para a Mila a nota de ${d.empresa}`);

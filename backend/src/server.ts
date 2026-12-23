@@ -501,6 +501,9 @@ async function iniciarSchedulerAssistente() {
         // Fase 4: pós-venda (se ligado) e fila de campanhas (~24/h).
         const { rodarPosVenda } = await import('./services/assistente-posvenda.service.js');
         await rodarPosVenda(prismaClient!, agora).catch((e: any) => console.error('[POSVENDA]', e?.message));
+        // NPS automático por e-mail (cartão #128): 30 dias após a virada e semestral, com limite por dia.
+        const { rodarNpsAutomatico } = await import('./services/nps-automatico.service.js');
+        await rodarNpsAutomatico(prismaClient!, agora).catch((e: any) => console.error('[NPS]', e?.message));
         const { processarFilaCampanhas } = await import('./services/assistente-campanhas.service.js');
         await processarFilaCampanhas(prismaClient!).catch((e: any) => console.error('[CAMPANHA]', e?.message));
       }

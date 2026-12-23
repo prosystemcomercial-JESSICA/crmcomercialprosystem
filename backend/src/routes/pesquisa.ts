@@ -163,10 +163,62 @@ const RespostaSchema = z.object({
   conhece_plano: z.coerce.boolean().optional(),
   observacao: z.string().optional(),
   sugestoes: z.string().optional(),
+  // Convite assinado do e-mail (NPS automático, cartão #128): liga a resposta ao cliente certo.
+  t: z.string().max(200).optional(),
 });
+
+/** Cliente do convite assinado (link do e-mail da pesquisa), ou null. */
+async function clienteDoConvite(prisma: PrismaClient, t: string | null | undefined) {
+  if (!t) return null;
+  const { lerConvite } = await import('@/lib/nps-automatico');
+  const { segredoNps } = await import('../services/nps-automatico.service');
+  const c = lerConvite(t, segredoNps());
+  if (!c) return null;
+  const cli = await prisma.cliente.findUnique({ where: { id: c.clienteId }, select: { id: true, nome: true, razao_social: true, nome_fantasia: true } }).catch(() => null);
+  return cli ? { ...cli, origem: c.origem } : null;
+}
 
 export async function pesquisaRoutes(fastify: FastifyInstance, options: { prisma: PrismaClient }) {
   const { prisma } = options;
+
+  // ===== PÚBLICO — convite do e-mail: a tela já mostra o nome da empresa (cartão #128) =====
+  fastify.get('/publico/pesquisa/convite', async (request, reply) => {
+    const t = String((request.query as any)?.t || '');
+    const c = await clienteDoConvite(prisma, t);
+    if (!c) return reply.status(404).send({ status: 'error', message: 'Convite inválido' });
+    return reply.send({ status: 'success', data: { empresa: c.razao_social || c.nome_fantasia || c.nome || '', origem: c.origem } });
+  });
+
+  // ===== PÚBLICO — "Não quero mais receber esta pesquisa" (link do e-mail) =====
+  fastify.post('/publico/pesquisa/sair', async (request, reply) => {
+    const t = String((request.body as any)?.t || '');
+    const { sairDaPesquisa } = await import('../services/nps-automatico.service');
+    const ok = await sairDaPesquisa(prisma, t);
+    if (!ok) return reply.status(404).send({ status: 'error', message: 'Convite inválido' });
+    return reply.send({ status: 'success', message: 'Pronto: você não vai mais receber esta pesquisa por e-mail.' });
+  });
+
+  // ===== PÚBLICO — nota alta pede indicação: o cliente do convite indica alguém (indicação premiada) =====
+  fastify.post('/publico/pesquisa/indicar', async (request, reply) => {
+    const b = z.object({
+      t: z.string().min(10).max(200),
+      nome: z.string().trim().min(2, 'Informe o nome de quem você indica').max(120),
+      telefone: z.string().trim().min(10, 'Informe o WhatsApp com DDD').max(30),
+      empresa: z.string().trim().max(200).optional().nullable(),
+    }).safeParse(request.body);
+    if (!b.success) return reply.status(400).send({ status: 'error', message: b.error.issues[0]?.message || 'Dados inválidos' });
+    const c = await clienteDoConvite(prisma, b.data.t);
+    if (!c) return reply.status(404).send({ status: 'error', message: 'Convite inválido' });
+    try {
+      const { cadastrarIndicacaoDeCliente } = await import('../services/caroline.service');
+      const clienteNome = c.nome_fantasia || c.razao_social || c.nome || null;
+      await cadastrarIndicacaoDeCliente(prisma, { clienteId: c.id, clienteNome, nome: b.data.nome, telefone: b.data.telefone, empresa: b.data.empresa || null, userId: 'pesquisa-satisfacao', userNome: 'a pesquisa de satisfação' });
+      await (prisma as any).eventoCliente.create({ data: { cliente_id: c.id, tipo: 'OBSERVACAO', titulo: `🤝 Indicou ${b.data.nome}${b.data.empresa ? ` (${b.data.empresa})` : ''} pela pesquisa de satisfação`, descricao: 'Indicação premiada: 50% na próxima mensalidade se o indicado fechar.' } }).catch(() => {});
+      return reply.status(201).send({ status: 'success', message: 'Obrigado pela indicação! Nossa equipe vai entrar em contato com quem você indicou.' });
+    } catch (e: any) {
+      return reply.status(400).send({ status: 'error', message: e?.message || 'Não deu para registrar a indicação.' });
+    }
+  });
 
   // ===== PÚBLICO — cliente responde a pesquisa =====
   fastify.post('/pesquisa/responder', async (request, reply) => {
@@ -266,7 +318,9 @@ export async function pesquisaRoutes(fastify: FastifyInstance, options: { prisma
     // ── 3) Pós-processamento em background (não bloqueia o cliente) ───────────
     setImmediate(async () => {
       try {
-        const cliente = await buscarClienteExato(prisma, d.identificacao);
+        // Com convite (link do e-mail), o cliente já vem certo; sem convite, casa pelo nome digitado.
+        const doConvite = await clienteDoConvite(prisma, d.t);
+        const cliente = doConvite ? { id: doConvite.id, nome: doConvite.razao_social || doConvite.nome || '' } : await buscarClienteExato(prisma, d.identificacao);
 
         // Vincula a pesquisa ao cliente encontrado
         if (cliente) {

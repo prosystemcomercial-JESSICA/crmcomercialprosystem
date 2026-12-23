@@ -2601,3 +2601,16 @@ Sem tabela ou coluna nova. Novos usos:
 - `SdrLead.dados.pausa_cliente = { motivo, trecho, em }` e `dados.parado_contexto = 'vendeu_loja'`.
 - `ConfiguracaoIntegracao` chave `envio.ia.sem_credito.<ia>.<motivo>.<dia>` (aviso único do crédito de IA).
 - Rotas novas: `GET /clientes/:id/linha-do-tempo`, `GET/POST /tickets/:id/comentarios`.
+
+## NPS automático de volta (23/12/2026, cartão #128)
+
+**Sem tabela nova nem coluna nova.** Chaves novas em `ConfiguracaoIntegracao`:
+
+| Chave | Valor | Para quê |
+| --- | --- | --- |
+| `nps.automatico` | `{"ativo":true,"por_dia":20}` | Liga/desliga a pesquisa por e-mail e o limite do dia (ausente = desligado) |
+| `nps.envio.<clienteId>` | `{"email","por","em"}` | Último envio semestral (`updated_at` conta os 180 dias e o limite do dia); todas as lojas do mesmo e-mail são marcadas |
+| `nps.virada.<implantacaoId>` | `{"cliente","email","em"}` | Pesquisa de 30 dias depois da virada já enviada |
+| `nps.sair.<clienteId>` | `{"email","em"}` | Descadastro da pesquisa por e-mail |
+
+Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `created_by = pesquisa-satisfacao`), `ImplantacaoComunicacao` (marco `PESQUISA`, canal `EMAIL`), `Indicacao`/`Lead`/`SdrLead`/`EventoCliente` (indicação pela tela de obrigado).

@@ -151,3 +151,25 @@ O Dashboard Executivo também mostra um **NPS rápido**, com a mesma conta.
 ## 8. Resumo em uma frase
 
 O cliente responde em 4 etapas pelo celular, o CRM calcula uma nota de 0 a 100, avisa a gestão quando algo está errado e abre caso de churn nos críticos. A nota geral vira o NPS, que o painel mostra com promotores, neutros, detratores e os comentários mais recentes.
+
+---
+
+## 9. Quando a pesquisa sai sozinha (desde 23/12/2026, cartão #128)
+
+Até 09/10 o link era mandado à mão pelo suporte depois de cada atendimento. Com o atendimento no CRM de atendimento, a
+pesquisa **depois do atendimento técnico fica lá** (decisão da Jessica, 23/12/2026). Aqui o CRM manda sozinho, **por
+e-mail** (para não gastar o número de WhatsApp):
+
+| Gatilho | Para quem | Canal |
+| --- | --- | --- |
+| 30 dias depois da virada | Implantação virada/instalada há 30 a 60 dias, fora do fluxo de botões da Helena | E-mail |
+| 30 dias depois das boas-vindas (já existia) | Proposta com boas-vindas da Helena | Botões do WhatsApp (Ótima/Regular/Ruim) |
+| Fim da implantação (já existia) | 2 dias úteis depois da validação | WhatsApp; **e-mail quando não há WhatsApp** |
+| A cada 6 meses | Cliente ativo com mais de 90 dias de casa, sem resposta nem envio em 180 dias, sem caso de churn aberto | E-mail (20 por dia útil, um por endereço) |
+
+- O link leva um **convite assinado**: a resposta cai direto na ficha do cliente (fim das "não casadas" nesses envios).
+- **Nota baixa** abre caso no Churn (formulário e, agora, os botões Ruim/Regular).
+- **Nota alta** (score 80+ e nota geral 4 ou 5): a tela de obrigado pede uma indicação premiada, que vai para a Caroline.
+- Rodapé do e-mail: "Não quero mais receber esta pesquisa".
+- Ligar, desligar e limite do dia: `npx tsx scripts/nps-automatico.ts [--ligar | --desligar] [--por-dia=N]` (sem
+  argumento, só mostra a simulação).
