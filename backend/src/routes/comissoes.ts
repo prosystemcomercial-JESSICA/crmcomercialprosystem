@@ -828,64 +828,7 @@ export async function comissoesRoutes(fastify: FastifyInstance, options: { prism
     return reply.send({ status: 'success', data: { criadas, periodo } });
   });
 
-  // ===== INDICAÇÕES =====
-  fastify.get('/indicacoes', async (request, reply) => {
-    const query = z.object({ status: z.string().optional() }).safeParse(request.query);
-    const where: any = {};
-    if (query.data?.status) where.status = query.data.status;
-
-    const indicacoes = await prisma.indicacao.findMany({
-      where,
-      include: {
-        cliente_indicador: { select: { id: true, nome: true, empresa: true } },
-        lead: { select: { id: true, nome: true, status: true, valor_estimado: true } }
-      },
-      orderBy: { created_at: 'desc' }
-    });
-
-    const stats = {
-      total: indicacoes.length,
-      convertidas: indicacoes.filter(i => i.status === 'CONVERTIDO').length,
-      pendentes: indicacoes.filter(i => i.status === 'PENDENTE').length,
-      bonus_total: indicacoes.filter(i => i.bonus_pago).reduce((s, i) => s + i.bonus_valor, 0)
-    };
-
-    return reply.send({ status: 'success', data: { indicacoes, stats } });
-  });
-
-  fastify.post('/indicacoes', async (request, reply) => {
-    const body = z.object({
-      cliente_indicador_id: z.string(),
-      nome_indicado: z.string().min(1),
-      email_indicado: z.string().email().optional(),
-      telefone_indicado: z.string().optional(),
-      empresa_indicado: z.string().optional(),
-      bonus_valor: z.number().default(0),
-      observacoes: z.string().optional()
-    }).safeParse(request.body);
-
-    if (!body.success) return reply.status(400).send({ status: 'error', message: 'Dados inválidos' });
-    const indicacao = await prisma.indicacao.create({ data: body.data });
-    return reply.status(201).send({ status: 'success', data: indicacao });
-  });
-
-  fastify.patch('/indicacoes/:id', async (request, reply) => {
-    const { id } = request.params as { id: string };
-    const body = z.object({
-      status: z.enum(['PENDENTE', 'CONTATO', 'CONVERTIDO', 'PERDIDO']).optional(),
-      lead_id: z.string().optional(),
-      bonus_pago: z.boolean().optional(),
-      bonus_valor: z.number().optional(),
-      observacoes: z.string().optional()
-    }).safeParse(request.body);
-
-    if (!body.success) return reply.status(400).send({ status: 'error', message: 'Dados inválidos' });
-    try {
-      const indicacao = await prisma.indicacao.update({ where: { id }, data: body.data });
-      return reply.send({ status: 'success', data: indicacao });
-    } catch (err: any) {
-      if (err.code === 'P2025') return reply.status(404).send({ status: 'error', message: 'Indicação não encontrada' });
-      throw err;
-    }
-  });
+  // Indicações de clientes: as rotas antigas GET/POST/PATCH /indicacoes (sem guarda
+  // de gestão e sem tela) foram removidas em 23/12/2026. Use /ativos/indicacoes
+  // (routes/ativos.ts, só gestão) — a Caroline cria as indicações pelo WhatsApp.
 }

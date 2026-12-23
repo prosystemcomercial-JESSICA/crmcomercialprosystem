@@ -2679,3 +2679,8 @@ Requisitos entregues:
 - **Nota alta pede indicação:** com score 80 ou mais e nota geral 4 ou 5, a tela de obrigado oferece a indicação premiada (50% na próxima mensalidade), que vai para a fila da Caroline.
 - **Descadastro:** o e-mail tem "Não quero mais receber esta pesquisa".
 - Nasce **desligado**: liga com `npx tsx scripts/nps-automatico.ts --ligar`, depois de conferir a simulação.
+
+### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
+
+- As indicações feitas por clientes ficam só em **Ativos › Indicações**, que é exclusiva da gestão.
+- Saíram as rotas antigas de Indicação, que não tinham tela e aceitavam qualquer usuário logado. Nada muda para quem usa o CRM.

@@ -2651,3 +2651,10 @@ Pedido da Jessica: "vamos colocar um limitador de gasto diário também na chave
 - `implantacao-portal.service.ts`: pesquisa do fim da implantação com convite no link e e-mail quando não há WhatsApp (registrada em `ImplantacaoComunicacao`, canal EMAIL).
 - **Sem mudança de banco.** Marcas em `ConfiguracaoIntegracao`: `nps.automatico` (liga/desliga e limite), `nps.envio.<cliente>`, `nps.virada.<implantação>`, `nps.sair.<cliente>`.
 - Script: `backend/scripts/nps-automatico.ts` (simulação, `--ligar`, `--desligar`, `--por-dia=N`).
+
+### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
+
+- Removidas de `routes/comissoes.ts` as rotas `GET /indicacoes`, `POST /indicacoes` e `PATCH /indicacoes/:id`: não tinham `requireGestor` nem tela.
+- Removidos do `frontend/lib/api-client.ts` os métodos sem uso `getIndicacoes`, `createIndicacao` e `updateIndicacao`.
+- Caminho oficial: `GET /ativos/indicacoes` e `POST /ativos/indicacoes/:id/premio` (`routes/ativos.ts`, com `requireGestor`), via `services/indicacoes-clientes.service.ts`. A Caroline continua criando a `Indicacao` pelo WhatsApp (`caroline.service.ts`).
+- A tela `/indicacoes` do frontend é o módulo Cross-sell e não usava essas rotas.

@@ -2633,3 +2633,11 @@ No CRM da Prosystem (modo casa), esse fluxo não existe.
 5. Nota alta (score 80+ e nota geral 4 ou 5): a tela de obrigado mostra **🤝 Conhece alguém...?** O cliente informa nome e WhatsApp; vira lead de indicação na fila da Caroline e evento na ficha do cliente.
 6. "Não quero mais receber esta pesquisa" abre `/pesquisa?t=...&sair=1`, que pede confirmação e marca o descadastro.
 7. Pesquisa de 30 dias pelo WhatsApp (botões): Ruim ou Regular agora também abre caso no Churn.
+
+### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
+
+1. O cliente indica alguém na conversa com a Caroline (WhatsApp); ela cria a indicação e o lead.
+2. A gestão acompanha em **Ativos › Indicações** a situação do lead indicado.
+3. Se fechar, a gestão marca o prêmio como aplicado.
+
+Não existe mais outro caminho para criar ou alterar indicações.

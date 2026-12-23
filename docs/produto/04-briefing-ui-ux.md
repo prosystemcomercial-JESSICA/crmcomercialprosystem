@@ -2583,3 +2583,7 @@ Chat do agente (`ChatAgente.tsx`): botão "❓ Perguntar" virou "💬 Conversar"
 - **Tela de obrigado com nota alta:** caixa verde clara "🤝 Conhece alguém que também precisa de um bom sistema?", texto do prêmio (50% na próxima mensalidade), campos nome, WhatsApp e empresa (opcional), botão verde "Indicar". Depois de enviar, a caixa mostra a mensagem de agradecimento.
 - **Descadastro (`?sair=1`):** cartão único "Parar de receber a pesquisa?" com o botão "Sim, não quero mais receber"; depois, "Pronto ✓" com o telefone do suporte.
 - **E-mail:** cabeçalho azul-escuro com "ProSystem", um parágrafo, botão azul "Responder a pesquisa", rodapé com o telefone e o link de descadastro. Largura máxima de 520 px.
+
+### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
+
+- Sem mudança de tela. A aba **🤝 Indicações** em Ativos (só gestão) continua sendo a única tela de indicações de clientes.

@@ -754,10 +754,8 @@
     <table>
       <thead><tr><th>Método</th><th>Rota</th><th>Roles</th><th>Descrição</th></tr></thead>
       <tbody>
-        <tr><td><span class="method GET">GET</span></td><td><code>/api/indicacoes</code></td><td><span class="perm perm-all">Todos*</span></td><td>VENDEDOR: só suas. Params: parceiroId, status, vendedorId</td></tr>
-        <tr><td><span class="method POST">POST</span></td><td><code>/api/indicacoes</code></td><td><span class="perm perm-all">Todos</span></td><td>Lançar indicação — herda comissão padrão do parceiro</td></tr>
-        <tr><td><span class="method PATCH">PATCH</span></td><td><code>/api/indicacoes/:id/status</code></td><td><span class="perm perm-super">SUPERVISAO+</span></td><td>Atualizar status — ao CONVERTIDA: calcula comissão automaticamente</td></tr>
-        <tr><td><span class="method PATCH">PATCH</span></td><td><code>/api/indicacoes/:id/aprovar</code></td><td><span class="perm perm-super">SUPERVISAO+</span></td><td>Confirmar aprovação da supervisão</td></tr>
+        <tr><td><span class="method GET">GET</span></td><td><code>/api/ativos/indicacoes</code></td><td><span class="perm perm-super">Gestão</span></td><td>Indicações feitas por clientes (situação do lead indicado e prêmio). As rotas antigas <code>/api/indicacoes</code> foram removidas em 23/12/2026.</td></tr>
+        <tr><td><span class="method POST">POST</span></td><td><code>/api/ativos/indicacoes/:id/premio</code></td><td><span class="perm perm-super">Gestão</span></td><td>Marca o prêmio da indicação como aplicado ou não (<code>{ aplicado }</code>)</td></tr>
       </tbody>
     </table>
   </section>

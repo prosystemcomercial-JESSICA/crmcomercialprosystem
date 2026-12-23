@@ -2614,3 +2614,9 @@ Sem tabela ou coluna nova. Novos usos:
 | `nps.sair.<clienteId>` | `{"email","em"}` | Descadastro da pesquisa por e-mail |
 
 Usos novos de tabelas existentes: `CasoChurn` (nota Ruim/Regular dos botões, `created_by = pesquisa-satisfacao`), `ImplantacaoComunicacao` (marco `PESQUISA`, canal `EMAIL`), `Indicacao`/`Lead`/`SdrLead`/`EventoCliente` (indicação pela tela de obrigado).
+
+### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
+
+- Sem mudança no banco: a tabela `Indicacao` continua igual.
+- Rotas removidas: `GET /indicacoes`, `POST /indicacoes`, `PATCH /indicacoes/:id` (em `routes/comissoes.ts`, sem guarda de gestão).
+- Rotas que ficam: `GET /ativos/indicacoes` e `POST /ativos/indicacoes/:id/premio`, só gestão.

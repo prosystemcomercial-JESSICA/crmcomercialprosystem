@@ -1098,19 +1098,6 @@ class ApiClient {
     return this.client.get('/comissoes/regras');
   }
 
-  // Indicações endpoints
-  async getIndicacoes(params?: { status?: string }) {
-    return this.client.get('/indicacoes', { params });
-  }
-
-  async createIndicacao(data: any) {
-    return this.client.post('/indicacoes', data);
-  }
-
-  async updateIndicacao(id: string, data: any) {
-    return this.client.patch(`/indicacoes/${id}`, data);
-  }
-
   async getUsuarios() {
     return this.client.get('/usuarios');
   }

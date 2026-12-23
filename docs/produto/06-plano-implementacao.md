@@ -2660,3 +2660,8 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 | Nota baixa dos botões do WhatsApp abre caso de risco | Pronto |
 | Nota alta pede indicação na tela de obrigado | Pronto |
 | Pesquisa depois do atendimento técnico | Fica no CRM de atendimento (decisão da Jessica); ligação entre os dois sistemas é cartão no Satelis Central |
+
+### Atualização 23/12/2026: rotas antigas de Indicação removidas (cartão #32)
+
+- [x] Remover as rotas antigas `/indicacoes` de `routes/comissoes.ts` e os métodos sem uso do `api-client`.
+- [x] Atualizar `docs/api-reference.html` com as rotas de `/ativos/indicacoes`.
