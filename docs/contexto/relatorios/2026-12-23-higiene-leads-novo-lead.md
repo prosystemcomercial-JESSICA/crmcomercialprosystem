@@ -52,3 +52,10 @@ fila por pontuação.
      scripts/higienizar-leads.ts --gravar`. Isso separa cerca de 1.100 leads, sem apagar nenhum.
 - **Achado de passagem:** `ehClienteAtivo` (`caroline.service.ts`) lê `Cliente.status`, que não existe (o campo é
   `situacao`). Por isso, cliente inativo conta como ativo para os agentes. A limpeza usa `situacao`.
+
+## Gravação (23/12/2026, autorizada pela Jessica)
+
+- 1.102 separados: 1 já cliente, 514 duplicados, 583 sem WhatsApp e 4 fora do perfil. Cada um tem etiqueta e anotação no histórico. 1.278 ficaram em "Novo lead".
+- Nenhum lead apagado. Os 160 com exclusão lógica são de antes.
+- Cópia das etapas de antes: `/root/backups-deploy/leads-novo-antes-limpeza-121.json` (servidor).
+- Defeito achado na conferência e corrigido: numa segunda rodada, o lead que ficou viraria duplicado do que saiu. Agora quem já foi separado fica fora da busca de duplicados. A simulação de uma nova rodada separa 0.

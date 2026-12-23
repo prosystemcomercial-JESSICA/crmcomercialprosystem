@@ -63,8 +63,10 @@ export async function higienizarLeads(prisma: PrismaClient, opts: { gravar?: boo
     || [l.responsavel_telefone, l.telefone].some(t => fim8(t).length === 8 && numerosComAgente.has(fim8(t)));
 
   const foiTrabalhado = new Map(todos.map(l => [l.id, trabalhado(l)]));
-  const candidatos: CandidatoDuplicado[] = todos.map(l => ({ ...l, trabalhado: foiTrabalhado.get(l.id)! || jaMarcados.has(l.id) }));
-  const duplicadoDe = escolherDuplicados(candidatos);
+  const candidatos: CandidatoDuplicado[] = todos.map(l => ({ ...l, trabalhado: foiTrabalhado.get(l.id)! }));
+  // Quem já foi separado na limpeza (ou tem a etiqueta) não entra na busca de duplicados: senão, numa segunda rodada,
+  // o lead que ficou viraria "duplicado" do que saiu (achado na conferência de 23/12/2026).
+  const duplicadoDe = escolherDuplicados(candidatos.filter(l => !jaMarcados.has(l.id) && l.etapa_comercial !== ETAPA_SEPARADO));
   const ctx = { telefonesClientes, cnpjsClientes, numerosSemWhatsapp, duplicadoDe };
 
   const naoTrabalhados = candidatos.filter(l => !foiTrabalhado.get(l.id) && l.etapa_comercial === 'NOVO_LEAD');
