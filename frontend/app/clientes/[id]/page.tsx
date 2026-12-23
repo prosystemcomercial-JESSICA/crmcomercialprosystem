@@ -6,6 +6,7 @@ import { useRouter, useParams } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { apiClient } from '@/lib/api-client';
 import DocumentosCliente from '@/components/clientes/DocumentosCliente';
+import { useLinhaDoTempo, ResumoCliente360, LinhaDoTempoCliente } from '@/components/clientes/Visao360Cliente';
 
 // Motivo de saída em lista fechada (30/11/2026): mesma lista de backend/src/lib/motivos-saida.ts.
 const MOTIVOS_SAIDA = ['Fechou a loja / encerrou', 'Loja vendida / nova gestão', 'Migração de rede / grupo', 'Indicação da contabilidade', 'Trocou de sistema (funções)', 'Deixou de usar sem avisar', 'Não chegou a usar', 'Preço', 'Suporte / atendimento', 'Erros / adaptação ao sistema', 'Inadimplência', 'Troca de CNPJ (continua cliente)', 'Não informou o motivo', 'Outros'];
@@ -110,7 +111,7 @@ interface ClienteDetalhe {
   }[];
 }
 
-type TabName = 'cadastro' | 'contatos' | 'historico' | 'endereco' | 'info' | 'financeiro' | 'ativos';
+type TabName = 'linha' | 'cadastro' | 'contatos' | 'historico' | 'endereco' | 'info' | 'financeiro' | 'ativos';
 
 // ─── Helpers ──────────────────────────────────────────────────
 function fmtDate(s?: string) {
@@ -296,6 +297,7 @@ export default function ClienteDetailPage() {
   const id = params?.id as string;
 
   const [activeTab, setActiveTab] = useState<TabName>('cadastro');
+  const linhaTempo = useLinhaDoTempo(id);
   const [cliente, setCliente] = useState<ClienteDetalhe | null>(null);
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -412,6 +414,10 @@ export default function ClienteDetailPage() {
     }
   }, [id]);
 
+  // Retorno visível de toda ação (auditoria 22/12/2026, #147): antes vários erros iam só para o console.
+  const avisar = (msg: string) => { setSaveMsg(msg); setTimeout(() => setSaveMsg(m => (m === msg ? '' : m)), 5000); };
+  const motivoErro = (e: any) => e?.response?.data?.message || e?.message || 'tente de novo';
+
   const handleSave = async () => {
     setSaving(true); setSaveMsg('');
     try {
@@ -444,26 +450,26 @@ export default function ClienteDetailPage() {
       setShowDesativar(false); setDesativaMotivo(''); setDesativaMrr('');
       setDesativaCategoria(''); setDesativaConfirmado(''); setDesativaRecuperavel(''); setDesativaContato('');
       fetchCliente();
-    } catch (e: any) { console.error('Falha ao desativar', e); }
+    } catch (e: any) { setDesativaErro('Não foi possível desativar: ' + motivoErro(e)); }
   };
   const reativarCliente = async () => {
     if (!confirm('Reativar este cliente?')) return;
-    try { await apiClient.reativarCliente(id as string); fetchCliente(); }
-    catch (e: any) { console.error('Falha ao reativar', e); }
+    try { await apiClient.reativarCliente(id as string); fetchCliente(); avisar('Cliente reativado.'); }
+    catch (e: any) { avisar('Erro ao reativar: ' + motivoErro(e)); }
   };
   const abrirTrocaCnpj = () => {
     setTrocaForm({ cnpj_novo: '', razao_social_nova: cliente?.razao_social || '', nome_fantasia_nova: cliente?.fantasia || '', inscricao_nova: '', motivo: '' });
     setShowTrocaCnpj(true);
   };
   const trocarCnpj = async () => {
-    if (!trocaForm.cnpj_novo.trim()) { console.warn('Informe o novo CNPJ.'); return; }
+    if (!trocaForm.cnpj_novo.trim()) { avisar('Erro: informe o novo CNPJ.'); return; }
     setTrocandoCnpj(true);
     try {
       await apiClient.trocarCnpjCliente(id as string, trocaForm);
       setShowTrocaCnpj(false);
       fetchCliente();
-      console.warn('CNPJ trocado. Os dados antigos foram guardados no histórico.');
-    } catch (e: any) { console.error('Falha ao trocar o CNPJ', e); }
+      avisar('CNPJ trocado. Os dados antigos foram guardados no histórico.');
+    } catch (e: any) { avisar('Erro ao trocar o CNPJ: ' + motivoErro(e)); }
     finally { setTrocandoCnpj(false); }
   };
 
@@ -492,14 +498,15 @@ export default function ClienteDetailPage() {
       const res = await apiClient.client.post(`/clientes/${id}/contatos`, { nome: novoNome, telefone: novoTelefone, cargo: novoCargo || undefined });
       setContatos(prev => [...prev, res.data.data]);
       setNovoNome(''); setNovoTelefone(''); setNovoCargo('');
-    } catch { } finally { setAddingContato(false); }
+      avisar('Contato adicionado.');
+    } catch (e: any) { avisar('Erro ao adicionar o contato: ' + motivoErro(e)); } finally { setAddingContato(false); }
   };
 
   const handleRemoveContato = async (cid: string) => {
     try {
       await apiClient.client.delete(`/clientes/${id}/contatos/${cid}`);
       setContatos(prev => prev.filter(c => c.id !== cid));
-    } catch { }
+    } catch (e: any) { avisar('Erro ao remover o contato: ' + motivoErro(e)); }
   };
 
   const handleSaveSolicitacao = async () => {
@@ -510,7 +517,7 @@ export default function ClienteDetailPage() {
       setSolicitacoes(prev => [res.data.data, ...prev]);
       setShowSolModal(false);
       setSolForm({ contato_solicitante: '', contato_telefone: '', usuario_responsavel: '', tipo_servico: '', subtipo: '', prioridade: 'MEDIA', status: 'ABERTA', descricao: '', observacao_interna: '' });
-    } catch { } finally { setSavingSol(false); }
+    } catch (e: any) { avisar('Erro ao salvar a solicitação: ' + motivoErro(e)); } finally { setSavingSol(false); }
   };
 
   const handleBuscarCEP = async () => {
@@ -550,6 +557,7 @@ export default function ClienteDetailPage() {
   const planoAtual = (form.ferramentas || []).find(f => f.startsWith('Plano ')) || '—';
 
   const TABS: { key: TabName; label: string }[] = [
+    { key: 'linha', label: `🕒 Linha do tempo${linhaTempo.dados ? ` (${linhaTempo.dados.itens.length})` : ''}` },
     { key: 'cadastro', label: 'Cadastro' },
     { key: 'contatos', label: `Contatos (${contatos.length})` },
     // 'historico' (Solicitações de serviço) escondida: a tabela SolicitacaoServico nunca foi criada em produção.
@@ -747,8 +755,11 @@ export default function ClienteDetailPage() {
           </div>
         )}
 
+        {/* ─── Resumo 360 (22/12/2026) ─────────── */}
+        <ResumoCliente360 resumo={linhaTempo.dados?.resumo} erro={linhaTempo.erro} />
+
         {/* ─── Tabs ───────────────────────────── */}
-        <div className="flex gap-1 border-b" style={{ borderColor: 'var(--t-card-border)' }}>
+        <div className="flex gap-1 border-b overflow-x-auto whitespace-nowrap" style={{ borderColor: 'var(--t-card-border)' }}>
           {TABS.map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)}
               className={`px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors ${activeTab === t.key ? 'border-b-2 -mb-px' : 'opacity-60 hover:opacity-90'}`}
@@ -759,6 +770,8 @@ export default function ClienteDetailPage() {
             </button>
           ))}
         </div>
+
+        {activeTab === 'linha' && <LinhaDoTempoCliente itens={linhaTempo.dados?.itens} erro={linhaTempo.erro} />}
 
         {/* ═══════════════════════════════════════
             TAB: CADASTRO

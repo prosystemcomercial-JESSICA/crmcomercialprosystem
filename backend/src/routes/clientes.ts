@@ -667,6 +667,47 @@ export async function clientesRoutes(fastify: FastifyInstance, options: { prisma
     return reply.send({ status: 'success', data: lista });
   });
 
+  // Linha do tempo única + resumo 360 da ficha (auditoria 22/12/2026, #145 e #146).
+  // Junta conversas, propostas, contratos, implantações, vendas adicionais, churn, pesquisas,
+  // eventos, documentos e trocas de CNPJ. Só leitura; cada fonte com catch para a ficha abrir sempre.
+  fastify.get('/clientes/:id/linha-do-tempo', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const { montarLinhaDoTempo, resumo360, digitos, variacoesTelefone } = await import('@/lib/cliente-linha-tempo');
+    const cliente: any = await prisma.cliente.findUnique({ where: { id } });
+    if (!cliente) return reply.status(404).send({ status: 'error', message: 'Cliente não encontrado' });
+    const cnpj = digitos(cliente.cnpj);
+    const semCnpj = cnpj.length < 11;
+    const SQL_CNPJ = (col: string) => `REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(${col},''),'.',''),'/',''),'-',''),' ','')`;
+    const vazio = () => [] as any[];
+
+    const [eventos, casos, vendas, pesquisas, documentos, trocasCnpj, implantacoes, contratos, propostas, conversasBase] = await Promise.all([
+      prisma.eventoCliente.findMany({ where: { cliente_id: id }, orderBy: { created_at: 'desc' }, take: 60, select: { tipo: true, titulo: true, descricao: true, feito_por_nome: true, created_at: true } }).catch(vazio),
+      prisma.casoChurn.findMany({ where: { clienteId: id }, orderBy: { created_at: 'desc' }, take: 20, select: { status: true, motivo_principal: true, descricao: true, data_abertura_real: true, created_at: true } }).catch(vazio),
+      prisma.vendaAdicional.findMany({ where: { cliente_id: id }, orderBy: { created_at: 'desc' }, take: 40, select: { status: true, plano_anterior: true, plano_novo: true, descricao_servico: true, valor_venda: true, vendedor_nome: true, data_venda: true, data_confirmacao: true, created_at: true } }).catch(vazio),
+      prisma.pesquisaSatisfacao.findMany({ where: { cliente_id: id }, orderBy: { created_at: 'desc' }, take: 20, select: { nota_geral: true, critico: true, alerta_motivo: true, respondente_nome: true, created_at: true } }).catch(vazio),
+      prisma.clienteDocumento.findMany({ where: { cliente_id: id }, orderBy: { created_at: 'desc' }, take: 30, select: { nome: true, tipo: true, enviado_por_nome: true, created_at: true } }).catch(vazio),
+      prisma.historicoCnpjCliente.findMany({ where: { cliente_id: id }, orderBy: { created_at: 'desc' }, take: 10, select: { cnpj_anterior: true, cnpj_novo: true, motivo: true, created_at: true } }).catch(vazio),
+      prisma.$queryRawUnsafe(`SELECT tipo_servico, etapa_execucao, status, tecnico_nome, data_instalacao, data_conclusao, created_at FROM Implantacao WHERE cliente_id = ? ${semCnpj ? '' : `OR ${SQL_CNPJ('cliente_cnpj')} = ?`} ORDER BY created_at DESC LIMIT 30`, ...(semCnpj ? [id] : [id, cnpj])).catch(vazio) as Promise<any[]>,
+      prisma.$queryRawUnsafe(`SELECT numero_contrato, plano_contratado, software_nome, mensalidade, status, zapsign_status, data_contrato, created_at FROM ContratoComercial WHERE cliente_id = ? ${semCnpj ? '' : `OR ${SQL_CNPJ('cnpj')} = ?`} ORDER BY created_at DESC LIMIT 20`, ...(semCnpj ? [id] : [id, cnpj])).catch(vazio) as Promise<any[]>,
+      semCnpj ? Promise.resolve([] as any[]) : (prisma.$queryRawUnsafe(`SELECT status, plano_selecionado, titulo_proposta, vendedor_nome, valor_final, created_at FROM PropostaComercial WHERE ${SQL_CNPJ('cnpj')} = ? ORDER BY created_at DESC LIMIT 20`, cnpj).catch(vazio) as Promise<any[]>),
+      prisma.whatsappConversa.findMany({
+        where: { OR: [{ cliente_id: id }, { contato_numero: { in: variacoesTelefone(cliente.telefone, cliente.telefone1, cliente.telefone2, cliente.responsavel_celular) } }] },
+        take: 10, select: { id: true, contato_nome: true, contato_numero: true },
+      }).catch(vazio),
+    ]);
+
+    const conversas = await Promise.all((conversasBase as any[]).map(async (c: any) => {
+      const [ult, total] = await Promise.all([
+        prisma.whatsappMensagem.findFirst({ where: { conversaId: c.id }, orderBy: { created_at: 'desc' }, select: { created_at: true, direcao: true, conteudo: true, tipo: true } }).catch(() => null),
+        prisma.whatsappMensagem.count({ where: { conversaId: c.id } }).catch(() => 0),
+      ]);
+      return { ...c, ultima_em: ult?.created_at || null, ultima_direcao: ult?.direcao || null, ultima_texto: ult ? (ult.tipo && ult.tipo !== 'texto' && !ult.conteudo ? `[${ult.tipo}]` : ult.conteudo) : null, total };
+    }));
+
+    const dados = { cliente, eventos, casos, vendas, pesquisas, documentos, trocasCnpj, implantacoes, contratos, propostas, conversas } as any;
+    return reply.send({ status: 'success', data: { itens: montarLinhaDoTempo(dados), resumo: resumo360(dados) } });
+  });
+
   // Get cliente by id (full)
   fastify.get('/clientes/:id', async (request, reply) => {
     const { id } = request.params as { id: string };

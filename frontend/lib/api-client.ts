@@ -1753,6 +1753,9 @@ class ApiClient {
   async getPesquisas(filtros?: { critico?: boolean; cliente_id?: string }) {
     return this.client.get('/pesquisa', { params: filtros || {} });
   }
+  // Ficha 360 (22/12/2026): linha do tempo única e resumo do cliente.
+  async getLinhaTempoCliente(clienteId: string) { return this.client.get(`/clientes/${clienteId}/linha-do-tempo`); }
+
   async getPesquisasCliente(clienteId: string) {
     return this.client.get(`/pesquisa/cliente/${clienteId}`);
   }
