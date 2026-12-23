@@ -165,7 +165,11 @@ export async function enviarAvisoGestao(prisma: PrismaClient, tipo: TipoAviso, t
       // Nunca a mesma mensagem duas vezes para a mesma pessoa em 6 h (reinício, rodada repetida…).
       const { podeEnviarUmaVez, hashTexto } = await import('./envio-unico.service');
       if (!(await podeEnviarUmaVez(prisma, `aviso.${g.id}.${hashTexto(texto)}`, 6))) continue;
-      await evo.enviarTexto(inst.instance_token, g.telefone!, texto).catch((e: any) => console.error(`[AVISO] ${tipo} → ${g.nome}:`, e?.message));
+      // Telefone de mentira (ex.: conta de teste com 5500000000000) não recebe WhatsApp: só a notificação.
+      // Antes gerava erro no log várias vezes por dia (auditoria 22/12/2026, #95).
+      const digitosTel = String(g.telefone || '').replace(/\D/g, '');
+      const telefoneFalso = digitosTel.length < 10 || /^(55)?0+$/.test(digitosTel);
+      if (!telefoneFalso) await evo.enviarTexto(inst.instance_token, g.telefone!, texto).catch((e: any) => console.error(`[AVISO] ${tipo} → ${g.nome}:`, e?.message));
       // Mesmo aviso como notificação no celular (app instalado), abrindo a tela certa.
       const { enviarPush } = await import('./push.service');
       const linhas = texto.replace(/\*/g, '').split('\n').filter(Boolean);
