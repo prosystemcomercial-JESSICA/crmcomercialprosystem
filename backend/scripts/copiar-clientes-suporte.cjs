@@ -21,6 +21,11 @@ const { PrismaClient } = require('@prisma/client');
 
 const pasta = process.argv.slice(2).find(a => !a.startsWith('--')) || '/root/copia-crm-suporte';
 const gravar = process.argv.includes('--gravar');
+const HOJE = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+// Trava do radar diário: leitura estranha (vazia, cortada) ou mudança grande demais de uma vez não grava nada.
+// Na correção inicial use --sem-trava. Limites: --max-situacao=N (padrão 25), --max-novos=N (padrão 40), --max-mensalidade=N (padrão 60).
+const arg = (n, d) => { const a = process.argv.find(x => x.startsWith(`--${n}=`)); return a ? Number(a.split('=')[1]) : d; };
+const semTrava = process.argv.includes('--sem-trava');
 const dig = (s) => String(s ?? '').replace(/\D/g, '');
 const vazio = (v) => v === null || v === undefined || String(v).trim() === '';
 const chaveTel = (s) => { let d = dig(s); if (d.startsWith('55') && d.length >= 12) d = d.slice(2); if (d.length >= 10) return d.slice(0, 2) + d.slice(-8); return d.length >= 8 ? d.slice(-8) : ''; };
@@ -93,11 +98,11 @@ function dadosDoSuporte(e) {
       if (item.dados.cnpj && !vazio(c.cnpj)) item.trocaCnpj = { de: c.cnpj, para: item.dados.cnpj };
       if (item.dados.situacao) {
         item.situacao = item.dados.situacao;
-        if (item.situacao === 'INATIVA') { if (vazio(c.inativado_em)) item.dados.inativado_em = new Date(); if (vazio(c.motivo_inativacao)) item.dados.motivo_inativacao = 'Inativo no sistema de suporte (crm.prosystemnet.com), cópia de 23/12/2026'; }
+        if (item.situacao === 'INATIVA') { if (vazio(c.inativado_em)) item.dados.inativado_em = new Date(); if (vazio(c.motivo_inativacao)) item.dados.motivo_inativacao = 'Inativo no sistema de suporte (crm.prosystemnet.com), cópia de ' + HOJE; }
       }
     } else if (!c) {
       item.dados = { ...d, nome: d.nome_fantasia || d.razao_social || `Cliente ${d.codigo || e.id}`, data_entrada: d.data_implantacao || null };
-      if (d.situacao === 'INATIVA') { item.dados.inativado_em = new Date(); item.dados.motivo_inativacao = 'Inativo no sistema de suporte (crm.prosystemnet.com), cópia de 23/12/2026'; }
+      if (d.situacao === 'INATIVA') { item.dados.inativado_em = new Date(); item.dados.motivo_inativacao = 'Inativo no sistema de suporte (crm.prosystemnet.com), cópia de ' + HOJE; }
     }
     if (Object.keys(item.dados).length || !c) item.dados.suporte_sincronizado_em = new Date();
 
@@ -142,7 +147,19 @@ function dadosDoSuporte(e) {
   console.log('Campos alterados:', JSON.stringify(porCampo));
   console.log(`Contatos novos: ${plano.reduce((s, i) => s + i.contatosCriar.length, 0)}. Contatos atualizados: ${plano.reduce((s, i) => s + i.contatosAtualizar.length, 0)}.`);
   console.log('Novos:', novos.map(i => `${i.dados.nome} (${i.dados.situacao})`).join('; '));
+  const nSit = plano.filter(i => i.situacao).length, nMens = porCampo.mensalidade_base || 0;
+  const travas = [];
+  if (E.length < 1000) travas.push(`leitura com só ${E.length} empresas (esperado mais de 1.000)`);
+  if (C.length < 500) travas.push(`leitura com só ${C.length} contatos`);
+  if (nSit > arg('max-situacao', 25)) travas.push(`${nSit} trocas de situação`);
+  if (novos.length > arg('max-novos', 40)) travas.push(`${novos.length} clientes novos`);
+  if (nMens > arg('max-mensalidade', 60)) travas.push(`${nMens} mensalidades mudando`);
+  if (travas.length && !semTrava) {
+    console.log(`TRAVA: nada foi gravado (${travas.join('; ')}). Confira e, se estiver certo, rode à mão com --gravar --sem-trava.`);
+    await p.$disconnect(); process.exitCode = 3; return;
+  }
   if (!gravar) { console.log('Prévia apenas. Rode com --gravar para aplicar.'); await p.$disconnect(); return; }
+  if (!plano.length) { console.log('Nada mudou no suporte desde a última cópia.'); await p.$disconnect(); return; }
 
   // Backup do que vai mudar
   const ids = plano.filter(i => i.c).map(i => i.c.id);
@@ -159,7 +176,7 @@ function dadosDoSuporte(e) {
       if (i.c) {
         id = i.c.id;
         if (Object.keys(i.dados).length) await tx.cliente.update({ where: { id }, data: i.dados });
-        if (i.trocaCnpj) await tx.historicoCnpjCliente.create({ data: { cliente_id: id, cnpj_anterior: i.trocaCnpj.de, razao_social_anterior: i.c.razao_social, nome_fantasia_anterior: i.c.nome_fantasia, inscricao_anterior: i.c.inscricao_estadual, cnpj_novo: i.trocaCnpj.para, razao_social_nova: i.dados.razao_social || i.c.razao_social, nome_fantasia_nova: i.dados.nome_fantasia || i.c.nome_fantasia, motivo: 'CNPJ conforme o sistema de suporte (crm.prosystemnet.com), cópia de 23/12/2026', trocado_por_nome: 'Cópia do suporte' } });
+        if (i.trocaCnpj) await tx.historicoCnpjCliente.create({ data: { cliente_id: id, cnpj_anterior: i.trocaCnpj.de, razao_social_anterior: i.c.razao_social, nome_fantasia_anterior: i.c.nome_fantasia, inscricao_anterior: i.c.inscricao_estadual, cnpj_novo: i.trocaCnpj.para, razao_social_nova: i.dados.razao_social || i.c.razao_social, nome_fantasia_nova: i.dados.nome_fantasia || i.c.nome_fantasia, motivo: 'CNPJ conforme o sistema de suporte (crm.prosystemnet.com), cópia de ' + HOJE, trocado_por_nome: 'Cópia do suporte' } });
         if (i.situacao) await tx.eventoCliente.create({ data: { cliente_id: id, tipo: i.situacao === 'ATIVA' ? 'REATIVACAO' : 'DESATIVACAO', titulo: i.situacao === 'ATIVA' ? 'Reativado conforme o sistema de suporte' : 'Desativado conforme o sistema de suporte', descricao: `No crm.prosystemnet.com: ${i.e.status}${Number(i.e.ativo) === 1 ? '' : ' (desligado)'}.`, feito_por_nome: 'Cópia do suporte' } });
         if (i.mudancas.length) await tx.eventoCliente.create({ data: { cliente_id: id, tipo: 'OBSERVACAO', titulo: 'Cadastro atualizado com os dados do sistema de suporte', descricao: i.mudancas.filter(m => !['suporte_id', 'suporte_status', 'observacoes_suporte'].includes(m.campo)).map(m => `${m.campo}: ${mostra(m.de)} → ${mostra(m.para)}`).join('\n').slice(0, 60000), metadados: { origem: 'crm.prosystemnet.com', suporte_id: i.e.id, mudancas: i.mudancas.map(m => ({ campo: m.campo, de: mostra(m.de), para: mostra(m.para) })) }, feito_por_nome: 'Cópia do suporte' } });
       } else {

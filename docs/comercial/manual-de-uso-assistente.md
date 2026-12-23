@@ -1994,9 +1994,16 @@ Cada pessoa vê só as abas do seu cargo. Quem tem uma aba só vê o item com o 
 - Na aba **Contatos** aparecem os contatos de cada loja que estavam no suporte (selo "suporte"), com o que cada um pode pedir (acesso remoto, alteração fiscal, financeiro, serviços pagos).
 - Na **Linha do tempo** fica registrado o que mudou em cada cliente (antes → depois).
 
+<<<<<<< HEAD
 ## Telas mais leves: Leads, Agenda, Propostas, Indicações e Portal Técnico (desde 23/12/2026)
 
 - Essas telas agora abrem mais rápido, principalmente no celular: o navegador baixa só o que aparece primeiro e deixa as janelas e abas para quando você clicar nelas.
 - **O que você vai notar:** na primeira vez que abrir uma janela (por exemplo, o painel de um lead, a Nova Atividade, a Nova Proposta ou o Registrar Venda) ou uma aba (por exemplo, Resultado Anual em Indicações), aparece "Abrindo…" ou "Carregando…" por um instante. Da segunda vez em diante abre na hora.
 - **Nada mais muda:** os botões, os campos e o que cada tela faz continuam iguais.
 - Em algumas abas, ao sair e voltar, o que estava digitado na busca ou nos filtros recomeça do zero (Base de Conhecimento e CSAT no Portal Técnico, Relatório na Agenda).
+=======
+### Atualização 23/12/2026: radar diário de clientes
+
+- Todo dia às 6h o Comercial confere o cadastro de clientes no crm.prosystemnet.com e atualiza ativos, inativos, dados e contatos, sem duplicar. Para mudar o cadastro de um cliente, mude no sistema de suporte: o Comercial acompanha no dia seguinte.
+- Se a conferência achar algo estranho (mudança grande demais de uma vez) ou falhar, ela não grava nada e você recebe um aviso no WhatsApp.
+>>>>>>> 12831d84 (feat(clientes): radar diário dos clientes do sistema de suporte, com trava e aviso (#175))
