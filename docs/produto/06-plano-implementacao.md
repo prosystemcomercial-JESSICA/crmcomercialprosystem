@@ -2708,7 +2708,6 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 - Para atualizar de novo no futuro, repetir 1, 4 e 5: o casamento por `suporte_id` evita duplicar.
 - Fora do escopo: sincronização automática (o suporte é outro sistema e não pode ser alterado; se ela quiser, cartão próprio).
 
-<<<<<<< HEAD
 ## Telas grandes divididas e carregadas sob demanda (23/12/2026, cartão #155): feito
 
 - [x] Dividir `app/leads/page.tsx`, `components/implantacao/Portal.tsx`, `app/portal-tecnico/page.tsx`, `app/agenda/page.tsx`, `app/propostas-comerciais/page.tsx` e `app/indicacoes/page.tsx` em partes, sem mudar o código movido.
@@ -2717,8 +2716,6 @@ Roteiro de conferência depois de publicar: no relatório da noite.
 - [x] Medir antes e depois na compilação de produção (Indicações −59%, Portal Técnico −47%, Escritório −31%, Leads −10%, Agenda −8%, Propostas −6%).
 - [x] Teste de tela `e2e/telas-divididas.spec.ts` com a API simulada.
 - **Próximos passos possíveis (não feitos):** o painel do lead (`_partes/PainelLead.tsx`, cerca de 1.000 linhas) e o formulário de proposta (`_partes/FormularioProposta.tsx`, cerca de 820) podem ser divididos por aba; o Escritório (`app/escritorio/page.tsx`) ainda baixa 141 KB ao abrir.
-=======
 ### Atualização 23/12/2026: radar diário de clientes (cartão #175)
 
 - Feito: radar 1x por dia (06:00) com trava de segurança e aviso. O espelho maior (insatisfação, fila, técnicos, 3x por dia) é o cartão #180, adiado para 15/01/2027.
->>>>>>> 12831d84 (feat(clientes): radar diário dos clientes do sistema de suporte, com trava e aviso (#175))
