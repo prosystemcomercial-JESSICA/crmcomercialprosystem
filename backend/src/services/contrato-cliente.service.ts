@@ -29,10 +29,7 @@ async function acharExistente(prisma: PrismaClient, ct: any, codigo?: string) {
  * Cria o Cliente do contrato ou atualiza o que já existe (sem duplicar), grava `cliente_id` no contrato
  * e na implantação do contrato. Idempotente.
  */
-export async function gerarClienteDoContrato(
-  prisma: PrismaClient, contratoId: string, extras: ExtrasCliente = {},
-  opcoes: { soVazios?: boolean } = {},
-): Promise<ResultadoClienteContrato> {
+export async function gerarClienteDoContrato(prisma: PrismaClient, contratoId: string, extras: ExtrasCliente = {}): Promise<ResultadoClienteContrato> {
   const ct: any = await prisma.contratoComercial.findUnique({ where: { id: contratoId } });
   if (!ct) return null;
 
@@ -48,12 +45,9 @@ export async function gerarClienteDoContrato(
 
   let cliente: any;
   if (existente) {
-    // Atualiza só campos vazios + sempre setup/mensalidade/plano do contrato (na assinatura, o contrato é o mais novo).
-    // soVazios (recuperação de contratos antigos): plano/mensalidade/setup também só se estiverem vazios, para não
-    // apagar valores mais novos vindos do suporte/ERP.
-    const upd: any = opcoes.soVazios ? {} : { mensalidade_base: dados.mensalidade_base, valor_instalacao: dados.valor_instalacao, plano: dados.plano };
-    const campos = ['codigo', 'telefone', 'telefone2', 'email', 'segmento', 'grupo_tecnico', ...(opcoes.soVazios ? ['plano', 'mensalidade_base', 'valor_instalacao'] : [])];
-    for (const k of campos) {
+    // Atualiza só campos vazios + sempre setup/mensalidade/plano do contrato.
+    const upd: any = { mensalidade_base: dados.mensalidade_base, valor_instalacao: dados.valor_instalacao, plano: dados.plano };
+    for (const k of ['codigo', 'telefone', 'telefone2', 'email', 'segmento', 'grupo_tecnico']) {
       if (dados[k] && (existente[k] == null || existente[k] === '')) upd[k] = dados[k];
     }
     Object.keys(upd).forEach(k => upd[k] == null && delete upd[k]);
