@@ -1977,3 +1977,12 @@ Cada pessoa vê só as abas do seu cargo. Quem tem uma aba só vê o item com o 
 - Desde a noite de 22/12, o CRM exige login em tudo o que não é link de cliente. Nesse meio-tempo, o botão **Baixar PDF** do contrato (Contratos) e o **termo de renegociação** (Casos de churn) abriam uma aba com erro.
 - Agora os dois voltaram a funcionar: o contrato vai para a pasta Downloads com o nome do arquivo, e o termo abre numa aba nova. Só sai para quem está logado.
 - Se o navegador bloquear a aba do termo, libere as janelas pop-up para o CRM.
+
+### Atualização 23/12/2026: cliente novo entra na base sozinho quando o contrato é assinado
+
+- **Antes:** o cliente só entrava na base se alguém clicasse em **Gerar cadastro do cliente no CRM** no contrato assinado. Quase ninguém clicava, e de 26/10 a 22/12 nenhum cliente novo apareceu na ficha, no CS, nos Ativos e no churn.
+- **Agora:** assinou o contrato (pela ZapSign ou marcado como Assinado), o cliente entra na base na hora, já ligado à implantação, com os dados do contrato e a data da assinatura como "cliente desde". Contrato de troca de CNPJ não cria cliente novo.
+- **O que falta você fazer:** o código do cliente no ERP. No contrato assinado, clique em **Completar cadastro (código do ERP, contatos, grupo)** e informe o código, os telefones e o grupo técnico. Também dá para abrir a ficha direto pelo link **Abrir ficha**.
+- **Planilha do ERP:** se você importar a planilha, o cliente que entrou pelo contrato é achado pelo CNPJ e ganha o código, sem criar outro cadastro.
+- **Recuo/distrato:** se o cliente desistir antes da instalação, o cadastro criado pelo contrato fica inativo com o motivo "Não chegou a usar".
+- Os clientes dos contratos 51, 56, 57 e 58/2026, que tinham ficado de fora, foram colocados na base em 23/12/2026.

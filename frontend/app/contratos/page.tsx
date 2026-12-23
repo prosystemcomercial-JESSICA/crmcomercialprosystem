@@ -1051,8 +1051,16 @@ export default function ContratosPage() {
                 {/* Gerar cliente */}
                 {selected.status === 'ASSINADO' && (
                   <div className="pt-2" style={{ borderTop: '1px solid var(--t-card-border)' }}>
-                    {(selected as any).cliente_id ? (
-                      <p className="text-xs font-semibold" style={{ color: '#16a34a' }}>Cadastro de cliente já gerado no CRM.</p>
+                    {/* Desde 23/12/2026 (cartão #127) o cadastro nasce sozinho na assinatura; aqui a gestão completa o código do ERP, contatos e grupo. */}
+                    {(selected as any).cliente_id && !showGerarCliente ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs font-semibold" style={{ color: '#16a34a' }}>Cliente já está na base do CRM.</p>
+                        <a href={`/clientes/${(selected as any).cliente_id}`} className="text-xs font-semibold underline" style={{ color: 'var(--t-primary)' }}>Abrir ficha</a>
+                        <button onClick={abrirGerarCliente} className="h-7 px-3 rounded-lg text-xs font-semibold"
+                          style={{ color: 'var(--t-primary)', background: 'transparent', border: '1px solid var(--t-card-border)' }}>
+                          Completar cadastro (código do ERP, contatos, grupo)
+                        </button>
+                      </div>
                     ) : !showGerarCliente ? (
                       <button onClick={abrirGerarCliente}
                         className="flex items-center gap-1.5 h-8 px-4 rounded-lg text-xs font-bold text-white"
@@ -1061,7 +1069,7 @@ export default function ContratosPage() {
                       </button>
                     ) : (
                       <div className="space-y-3">
-                        <p className="text-xs font-bold" style={{ color: 'var(--t-text-primary)' }}>Gerar cadastro de {selected.razao_social}</p>
+                        <p className="text-xs font-bold" style={{ color: 'var(--t-text-primary)' }}>{(selected as any).cliente_id ? 'Completar cadastro de' : 'Gerar cadastro de'} {selected.razao_social}</p>
                         <div className="grid grid-cols-2 gap-2">
                           <div><label className="text-[10px]" style={{ color: 'var(--t-text-muted)' }}>Código *</label>
                             <input value={gcForm.codigo} onChange={e => setGcForm((f: any) => ({ ...f, codigo: e.target.value }))}
@@ -1099,7 +1107,7 @@ export default function ContratosPage() {
                           <button onClick={handleGerarCliente} disabled={gerandoCli || !gcForm.codigo.trim()}
                             className="text-xs px-4 py-1.5 rounded-lg font-bold text-white disabled:opacity-50"
                             style={{ background: '#16a34a' }}>
-                            {gerandoCli ? 'Gerando…' : 'Gerar cadastro'}
+                            {gerandoCli ? 'Salvando…' : (selected as any).cliente_id ? 'Salvar no cadastro' : 'Gerar cadastro'}
                           </button>
                         </div>
                       </div>

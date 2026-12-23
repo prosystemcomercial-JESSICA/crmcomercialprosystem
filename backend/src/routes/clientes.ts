@@ -322,10 +322,15 @@ export async function clientesRoutes(fastify: FastifyInstance, options: { prisma
     const porCodigo = new Map<string, string>();
     const porEmail = new Map<string, string>();
     const porCnpj = new Map<string, string>();
+    // Cadastro sem código do ERP (criado na assinatura do contrato, cartão #127): achado pelo CNPJ em dígitos,
+    // para a planilha completar o código em vez de criar outro cliente.
+    const semCodigoPorCnpj = new Map<string, string>();
     for (const e of existentes) {
       if (e.codigo) porCodigo.set(e.codigo, e.id);
       if (e.email) porEmail.set(e.email.toLowerCase(), e.id);
       if (e.cnpj) porCnpj.set(e.cnpj, e.id);
+      const dig = (e.cnpj || '').replace(/\D/g, '');
+      if (!e.codigo && dig.length >= 11) semCodigoPorCnpj.set(dig, e.id);
     }
 
     for (let i = 0; i < clientes.length; i++) {
@@ -405,9 +410,15 @@ export async function clientesRoutes(fastify: FastifyInstance, options: { prisma
 
         // Chave de dedupe: código (preferido) → email → CNPJ — via mapas (sem query).
         const cnpjKey = txtId(c.cnpj);
-        const existenteId = codigoRaw ? porCodigo.get(codigoRaw)
+        let existenteId = codigoRaw ? porCodigo.get(codigoRaw)
           : (emailValido ? porEmail.get(emailValido.toLowerCase())
           : (cnpjKey ? porCnpj.get(cnpjKey) : undefined));
+        // Código novo na planilha, mas o cliente já entrou pelo contrato (sem código): mesmo CNPJ → mesmo cliente.
+        const cnpjDig = (cnpjKey || '').replace(/\D/g, '');
+        if (!existenteId && codigoRaw && cnpjDig.length >= 11) {
+          existenteId = semCodigoPorCnpj.get(cnpjDig);
+          if (existenteId) { semCodigoPorCnpj.delete(cnpjDig); porCodigo.set(codigoRaw, existenteId); }
+        }
         const temChave = !!(codigoRaw || emailValido || cnpjKey);
 
         // Registra um cliente recém-criado nos mapas (dedupe dentro do lote).
